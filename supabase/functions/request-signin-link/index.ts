@@ -50,10 +50,11 @@ Deno.serve(async (req) => {
     await admin.from("signin_link_requests").delete().lt("at", new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString());
 
     const { data: link, error: le } = await admin.auth.admin.generateLink({
-      type: "invite", email: m.email, options: { redirectTo: SITE + "set-password.html" },
+      type: "invite", email: m.email,
     });
-    if (le || !link?.properties?.action_link) return reply({ ok: true });
-    const actionLink = link.properties.action_link;
+    if (le || !link?.properties?.hashed_token) return reply({ ok: true });
+    // our own page, not Supabase's one-time address, so email scanners cannot use the link up
+    const actionLink = `${SITE}set-password.html#token_hash=${encodeURIComponent(link.properties.hashed_token)}&type=invite`;
 
     const intro = [
       `Hello ${m.first_name},`,

@@ -41,14 +41,15 @@ Deno.serve(async (req) => {
 
     // make the one-time "set up your password" link (this also creates the sign-in account)
     const { data: link, error: le } = await admin.auth.admin.generateLink({
-      type: "invite", email: m.email, options: { redirectTo: SITE + "set-password.html" },
+      type: "invite", email: m.email,
     });
-    if (le || !link?.properties?.action_link) {
+    if (le || !link?.properties?.hashed_token) {
       const msg = le?.message ?? "";
       const already = /already|registered|exists/i.test(msg);
       return reply({ error: already ? "That person already has a website account. Ask them to use Forgot password on the sign-in page." : (msg || "The sign-in link could not be made.") }, already ? 409 : 500);
     }
-    const actionLink = link.properties.action_link;
+    // our own page, not Supabase's one-time address, so email scanners cannot use the link up
+    const actionLink = `${SITE}set-password.html#token_hash=${encodeURIComponent(link.properties.hashed_token)}&type=invite`;
 
     const through = m.paid_through_year ? `Your membership runs through December 31, ${m.paid_through_year}.` : "";
     const intro = [
