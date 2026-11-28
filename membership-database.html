@@ -34,6 +34,8 @@
 <div class="saverow"><button type="button" class="btn-save" id="r-go">Send a renewal reminder&hellip;</button><a class="cancel" href="membership-export.html?filter=notrenewed">Download this list (CSV)</a></div>
 <div class="delconfirm hidden" id="r-conf" role="alertdialog" aria-labelledby="r-q" style="background:var(--mist);border-color:#C9D6EE"><p id="r-q"></p><div class="saverow"><button type="button" class="btn-save" id="r-yes">Yes, send</button><button type="button" class="btn-cancel" id="r-no">Cancel</button></div></div>
 <p class="msg ok hidden" id="r-msg" role="status"></p></section>
+<button type="button" class="btn-save" id="add" style="align-self:flex-start" disabled>Add a member</button>
+<div id="newslot"></div>
 <nav class="azbar" aria-label="Jump to last name letter"><span>Last name begins with</span><span id="az"></span></nav>
 <div id="groups"></div>
 <p class="sub hidden" id="none">No members match.</p>
@@ -80,7 +82,8 @@
 <div class="f" style="max-width:496px"><label for="m-other">Other</label><input class="field" id="m-other" maxlength="300"></div>
 <p class="sub" id="m-roles"></p>
 <div class="saverow"><button type="submit" class="btn-save" id="save">Save changes</button>
-<span id="saved" class="saved hidden" role="status"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>Saved.</span>
+<button type="button" class="btn-cancel hidden" id="add-cancel">Cancel</button>
+<span id="saved" class="saved hidden" role="status"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg><span id="saved-t">Saved.</span></span>
 <span id="save-err" class="msg err hidden" role="alert"></span></div>
 </form>
 
@@ -101,7 +104,7 @@
 <script>
 QGPCShell.start({need:function(c){return c.isSuper||c.has('membership_chair');}},function(c){
   var $=function(i){return document.getElementById(i)};
-  var rows=[],sel=null,roleMap={},labels={},nyrTarget=null,firstLoad=true;
+  var rows=[],sel=null,adding=false,roleMap={},labels={},nyrTarget=null,firstLoad=true;
   function note(t){var n=$('note');n.textContent=t||'';n.classList.toggle('hidden',!t);}
   function say(id,t){var e=$(id);e.textContent=t||'';e.classList.toggle('hidden',!t);}
   var SL={active:'Active',grace:'Grace period',inactive:'Inactive'};
@@ -172,7 +175,8 @@ QGPCShell.start({need:function(c){return c.isSuper||c.has('membership_chair');}}
   function paintList(){
     paintBar();
     var holder=$('holder'),det=$('detail');
-    holder.appendChild(det);det.classList.add('hidden');
+    // while a new member is being typed in, the form stays where it is
+    if(!adding){holder.appendChild(det);det.classList.add('hidden');}
     var g=$('groups');g.textContent='';
     var shown=rows.filter(match),by={};
     shown.forEach(function(r){(by[letterOf(r)]=by[letterOf(r)]||[]).push(r);});
@@ -197,7 +201,7 @@ QGPCShell.start({need:function(c){return c.isSuper||c.has('membership_chair');}}
         m.appendChild(n);m.appendChild(t);
         var ch=document.createElement('span');ch.className='chip '+chipCls(r.status);ch.textContent=SL[r.status]||r.status;
         b.appendChild(m);b.appendChild(ch);
-        b.addEventListener('click',function(){sel=(sel===r.id?null:r.id);say('save-err','');$('saved').classList.add('hidden');$('delconfirm').classList.add('hidden');say('del-err','');paintList();paintForm();
+        b.addEventListener('click',function(){adding=false;sel=(sel===r.id?null:r.id);say('save-err','');$('saved').classList.add('hidden');$('delconfirm').classList.add('hidden');say('del-err','');paintList();paintForm();
           if(sel){var d=$('detail');if(d.scrollIntoView)d.scrollIntoView({block:'nearest',behavior:'smooth'});}});
         li.appendChild(b);ul.appendChild(li);
       });
@@ -207,20 +211,31 @@ QGPCShell.start({need:function(c){return c.isSuper||c.has('membership_chair');}}
     });
   }
   function cur(){return rows.filter(function(r){return r.id===sel;})[0];}
+  // a blank record for "Add a member": a new member starts as Regular, joined and paid through this year
+  function blank(){var y=new Date().getFullYear();return {first_name:'',last_name:'',email:'',membership_type:'Regular',member_since:y,paid_through_year:y,interests:[]};}
+  function formMode(){
+    $('delzone').classList.toggle('hidden',adding);$('m-status').classList.toggle('hidden',adding);
+    $('add-cancel').classList.toggle('hidden',!adding);$('save').textContent=adding?'Add member':'Save changes';
+    Array.prototype.forEach.call(document.querySelectorAll('#mf .fmt-hint'),function(h){h.parentNode.removeChild(h);});
+    Array.prototype.forEach.call(document.querySelectorAll('#mf [aria-invalid]'),function(x){x.removeAttribute('aria-invalid');});
+  }
   function paintForm(){
-    var r=cur();$('detail').classList.toggle('hidden',!r);if(!r)return;
-    $('m-title').textContent=r.first_name+' '+r.last_name;
-    $('m-sub').textContent=r.email;
-    var ch=$('m-status');ch.textContent=SL[r.status]||r.status;ch.className='chip '+chipCls(r.status);
+    var r=adding?blank():cur();$('detail').classList.toggle('hidden',!r);if(!r)return;
+    formMode();
+    $('m-title').textContent=adding?'New member':r.first_name+' '+r.last_name;
+    $('m-sub').textContent=adding?'First name, last name and email are required.':r.email;
+    var ch=$('m-status');ch.textContent=SL[r.status]||r.status||'';ch.className='chip '+chipCls(r.status)+(adding?' hidden':'');
     $('m-first').value=r.first_name||'';$('m-last').value=r.last_name||'';$('m-email').value=r.email||'';
     var hasAcct=!!r.auth_user_id;$('m-email').disabled=hasAcct;
-    $('m-email-help').textContent=hasAcct?'This member has a sign-in account, so the email cannot be changed here.':'No sign-in account yet, so the email can be corrected here.';
+    $('m-email-help').textContent=adding?'Each member needs their own email address.':hasAcct?'This member has a sign-in account, so the email cannot be changed here.':'No sign-in account yet, so the email can be corrected here.';
     $('m-cell').value=r.cell_phone||'';$('m-fb').value=r.facebook_name||'';
     $('m-street').value=r.street_address||'';$('m-city').value=r.city||'';$('m-state').value=r.state||'';$('m-zip').value=r.zip||'';
     $('m-nodir').checked=!!r.directory_opt_out;$('m-bm').value=r.birthday_month||'';$('m-bd').value=r.birthday_day||'';
     $('m-type').value=r.membership_type;$('m-since').value=r.member_since||'';$('m-paid').value=r.paid_through_year||'';
     var mine=r.interests||[];checks().forEach(function(x){x.checked=mine.indexOf(x.value)>-1;});
     $('m-other').value=r.interests_other||'';
+    $('delconfirm').classList.add('hidden');
+    if(adding){$('m-roles').textContent='Adding a member does not send an email. To set up a website password, they choose \u201cForgot password?\u201d on the sign-in page and enter this email address.';return;}
     var rl=(roleMap[r.id]||[]).map(function(k){return labels[k]||k;});
     $('m-roles').textContent='Roles: '+(rl.length?rl.join(', '):'none')+(r.auth_user_id?'':'  ·  Not signed up for a website account yet.');
     var rk=roleMap[r.id]||[],why='',can=true;
@@ -228,12 +243,11 @@ QGPCShell.start({need:function(c){return c.isSuper||c.has('membership_chair');}}
     else if((c.member&&r.id===c.member.id)){can=false;why='You cannot delete your own record.';}
     else if(rk.indexOf('administrator')>-1&&!c.isSuper){can=false;why='Only the Superuser can delete an Administrator.';}
     $('del').classList.toggle('hidden',!can);$('del-why').textContent=why;$('del-why').classList.toggle('hidden',!why);
-    $('delconfirm').classList.add('hidden');
   }
   ['q','fstatus','ftype'].forEach(function(id){$(id).addEventListener('input',paintList);$(id).addEventListener('change',paintList);});
   $('mf').addEventListener('submit',function(e){
     e.preventDefault();say('save-err','');$('saved').classList.add('hidden');
-    var r=cur();if(!r)return;
+    var isNew=adding,r=isNew?blank():cur();if(!r)return;
     var first=$('m-first').value.trim(),last=$('m-last').value.trim(),email=$('m-email').value.trim().toLowerCase();
     if(!first||!last){say('save-err','Please enter a first and last name.');return;}
     if(!r.auth_user_id&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){say('save-err','Please enter a valid email address.');return;}
@@ -253,14 +267,27 @@ QGPCShell.start({need:function(c){return c.isSuper||c.has('membership_chair');}}
       membership_type:$('m-type').value,member_since:since?+since:null,paid_through_year:paid?+paid:null,
       interests:checks().filter(function(x){return x.checked;}).map(function(x){return x.value;}).concat(keep),interests_other:v('m-other')};
     if(!r.auth_user_id)patch.email=email;
-    $('save').disabled=true;
-    QGPC.sb.from('members').update(patch).eq('id',r.id).select('id').then(function(x){
-      $('save').disabled=false;
+    $('save').disabled=true;$('add-cancel').disabled=true;
+    var q=isNew?QGPC.sb.from('members').insert(patch):QGPC.sb.from('members').update(patch).eq('id',r.id);
+    q.select('id').then(function(x){
+      $('save').disabled=false;$('add-cancel').disabled=false;
       if(x.error||!x.data||!x.data.length){say('save-err',(x.error&&/duplicate|unique/i.test(x.error.message))?'Another member already uses that email address.':'We could not save. Please try again.');return;}
-      load(true);
+      // after adding, show the new record in its place in the list, with filters cleared so it is not hidden
+      if(isNew){adding=false;sel=x.data[0].id;$('q').value='';$('fstatus').value='';$('ftype').value='';}
+      load(isNew?'Member added.':'Saved.');
     });
   });
+  function closeAdd(){adding=false;say('save-err','');paintList();paintForm();$('add').focus();window.scrollTo(0,0);}
+  $('add').addEventListener('click',function(){
+    adding=false;sel=null;say('save-err','');say('del-err','');$('saved').classList.add('hidden');note('');
+    paintList();
+    adding=true;$('newslot').appendChild($('detail'));paintForm();
+    var d=$('detail');if(d.scrollIntoView)d.scrollIntoView({block:'start',behavior:'smooth'});
+    $('m-first').focus({preventScroll:true});
+  });
+  $('add-cancel').addEventListener('click',closeAdd);
   $('dback').addEventListener('click',function(){
+    if(adding){closeAdd();return;}
     var id=sel;sel=null;say('save-err','');$('saved').classList.add('hidden');paintList();paintForm();
     var b=id&&document.querySelector('.dcard[data-id="'+id+'"]');
     if(b){b.focus();if(b.scrollIntoView)b.scrollIntoView({block:'center'});}else window.scrollTo(0,0);
@@ -276,10 +303,10 @@ QGPCShell.start({need:function(c){return c.isSuper||c.has('membership_chair');}}
     QGPC.sb.rpc('delete_member',{p_id:r.id}).then(function(x){
       $('del-yes').disabled=false;
       if(x.error){say('del-err',x.error.message||'We could not delete this member.');return;}
-      sel=null;$('delconfirm').classList.add('hidden');load(false);note('');
+      sel=null;$('delconfirm').classList.add('hidden');load();note('');
     });
   });
-  function load(keepSel){
+  function load(done){
     Promise.all([
       QGPC.sb.from('members_with_status').select('*').order('last_name').order('first_name').limit(2000),
       QGPC.sb.from('member_roles').select('member_id,role_key'),
@@ -295,11 +322,12 @@ QGPCShell.start({need:function(c){return c.isSuper||c.has('membership_chair');}}
         if(f==='notrenewed'||f==='inactive'||f==='active'||f==='grace')$('fstatus').value=f;}
       rows=res[0].data||[];roleMap={};(res[1].data||[]).forEach(function(x){(roleMap[x.member_id]=roleMap[x.member_id]||[]).push(x.role_key);});
       labels={};(res[2].data||[]).forEach(function(x){labels[x.role_key]=x.label;});
-      paintList();paintForm();
-      if(keepSel){$('saved').classList.remove('hidden');}
+      paintList();paintForm();$('add').disabled=false;
+      if(done){$('saved-t').textContent=done;$('saved').classList.remove('hidden');
+        var d=$('detail');if(d.scrollIntoView)d.scrollIntoView({block:'nearest'});}
     });
   }
-  QGPCInterests.load(QGPC.sb).then(function(x){QGPCInterests.render($('m-ints'),'interest',x.names);load(false);});
+  QGPCInterests.load(QGPC.sb).then(function(x){QGPCInterests.render($('m-ints'),'interest',x.names);load();});
 });
 </script>
 </body></html>
