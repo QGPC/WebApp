@@ -21,15 +21,15 @@
       });
     },
     MONTHS:MONTHS, el:el, nice:nice,
-    // Home card choices. Quarter and year are calendar ones (Jan-Mar, Apr-Jun, ...).
-    // -> {first, last (month numbers), label for the heading, within for "Nothing is assigned to you ..."}
+    // Home card choices: this month, or a run of 3 or 12 months starting with this one (may cross into next year).
+    // -> {months:[{year,month}], label for the heading, within for "Nothing is assigned to you ..."}
     period:function(key,now){
-      if(key==='year')return {first:1,last:12,label:String(now.year),within:'in '+now.year};
-      if(key==='quarter'){
-        var a=now.month-(now.month-1)%3,span=MONTHS[a-1]+' to '+MONTHS[a+1];
-        return {first:a,last:a+2,label:span+' '+now.year,within:'from '+span};
-      }
-      return {first:now.month,last:now.month,label:MONTHS[now.month-1]+' '+now.year,within:'in '+MONTHS[now.month-1]};
+      var n=key==='next12'?12:key==='next3'?3:1,months=[];
+      for(var i=0;i<n;i++){var x=now.month-1+i;months.push({year:now.year+Math.floor(x/12),month:x%12+1});}
+      var a=months[0],b=months[n-1];
+      if(n===1){var one=MONTHS[a.month-1]+' '+a.year;return {months:months,label:one,within:'in '+MONTHS[a.month-1]};}
+      var from=MONTHS[a.month-1]+(a.year===b.year?'':' '+a.year),to=MONTHS[b.month-1]+' '+b.year;
+      return {months:months,label:from+' to '+to,within:'in the next '+n+' months'};
     },
     now:function(){var d=today();return {year:+d.slice(0,4),month:+d.slice(5,7)};},
     // Any Executive Board or committee chair role (everything except the two site administration roles).
@@ -86,7 +86,7 @@
       if(future&&!d){
         // The database refuses a check before the month starts, so show no check boxes yet.
         if(!groups.length)body.appendChild(el('span','td-sub','Assigned to: '+T.assigned(t,o.data.holders)));
-        body.appendChild(el('span','td-prog','Can be checked off starting '+MONTHS[t.month-1]+' 1.'));
+        body.appendChild(el('span','td-prog','Can be checked off starting '+MONTHS[t.month-1]+' 1'+(o.year===now.year?'':', '+o.year)+'.'));
         return li;
       }
 
