@@ -167,6 +167,8 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('president')||c.has('v
     p.appendChild(el('p','msg-body',v.message));
     p.appendChild(el('p',null,'— '+(st?st.sender_name+(st.sender_role?', '+st.sender_role:''):'')));
     p.appendChild(el('p','foot','Quilter’s Guild of Parker County. You are receiving this email because you are a member of the Quilter’s Guild of Parker County.'));
+    if(v.reply_to!=='sender'){var nr=el('p',null,'DO NOT REPLY!  This email address is not monitored.');nr.style.fontWeight='700';nr.style.whiteSpace='pre-wrap';p.appendChild(nr);
+      QGPC.sb.from('guild_contact').select('email').limit(1).then(function(r){var em=r.data&&r.data[0]&&r.data[0].email;if(!em)return;var a=el('a',null,'Contact us here');a.href='mailto:'+em;nr.appendChild(document.createTextNode('  If you have any questions, '));nr.appendChild(a);nr.appendChild(document.createTextNode('.'));});}
     p.classList.remove('hidden');p.scrollIntoView({behavior:'smooth',block:'nearest'});
   };
   $('b-test').onclick=function(){

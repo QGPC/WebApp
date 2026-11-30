@@ -26,15 +26,30 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 
 type Member = { id: string; first_name: string; last_name: string; email: string };
 
-function build(message: string, name: string, role: string) {
+function build(message: string, name: string, role: string, foot: { text: string; html: string } | null) {
   const sig = `— ${name}${role ? ", " + role : ""}`;
-  const text = `${message}\n\n${sig}\n${GUILD}\n\n${FOOTER}`;
+  const text = `${message}\n\n${sig}\n${GUILD}\n\n${FOOTER}${foot ? "\n\n" + foot.text : ""}`;
   const paras = message.split(/\n{2,}/).map((p) =>
     `<p style="margin:0 0 14px;line-height:1.5">${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:16px;color:#1F2433">${paras}` +
     `<p style="margin:18px 0 0">${esc(sig)}<br>${esc(GUILD)}</p>` +
-    `<p style="margin:22px 0 0;font-size:13px;color:#5A5F6E">${esc(FOOTER)}</p></div>`;
+    `<p style="margin:22px 0 0;font-size:13px;color:#5A5F6E">${esc(FOOTER)}</p>` +
+    (foot ? foot.html : "") + `</div>`;
   return { text, html };
+}
+
+// Closing statement. "Contact us here" goes to the Guild email address saved on the Site Appearance page.
+async function noReply(db: any) {
+  const { data } = await db.from("guild_contact").select("email").limit(1);
+  const email = String(data?.[0]?.email ?? "").trim();
+  const warn = "DO NOT REPLY!  This email address is not monitored.";
+  const ask = "If you have any questions,";
+  const attr = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  return {
+    text: email ? `${warn}  ${ask} Contact us here: ${email}` : warn,
+    html: `<p style="margin:18px 0 0;font-weight:700;white-space:pre-wrap">${warn}` +
+      (email ? `  ${ask} <a href="mailto:${attr(email)}">Contact us here</a>.` : "") + `</p>`,
+  };
 }
 
 Deno.serve(async (req) => {
@@ -51,6 +66,7 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const action = String(body?.action ?? "");
     const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const foot = await noReply(admin);
 
     const me = (await caller.rpc("current_member_id")).data as string | null;
     if (!me) return reply({ error: "No membership record is linked to this account." }, 403);
@@ -92,7 +108,7 @@ Deno.serve(async (req) => {
       return nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user: gmailUser, pass } });
     };
     const headerFor = (to: string, subj: string, rt: string, n: string, r: string, msg: string) => {
-      const b = build(msg, n, r);
+      const b = build(msg, n, r, rt === "sender" && self?.email ? null : foot);
       return {
         from: `"${GUILD}" <${gmailUser}>`, to, subject: subj,
         ...(rt === "sender" && self?.email ? { replyTo: `"${n}" <${self.email}>` } : {}),

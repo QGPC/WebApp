@@ -24,11 +24,26 @@ const DAY = 86400000;
 // calendar date in Texas for a moment in time, as yyyy-mm-dd
 const txDate = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
 
+// Closing statement. "Contact us here" goes to the Guild email address saved on the Site Appearance page.
+async function noReply(db: any) {
+  const { data } = await db.from("guild_contact").select("email").limit(1);
+  const email = String(data?.[0]?.email ?? "").trim();
+  const warn = "DO NOT REPLY!  This email address is not monitored.";
+  const ask = "If you have any questions,";
+  const attr = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  return {
+    text: email ? `${warn}  ${ask} Contact us here: ${email}` : warn,
+    html: `<p style="margin:18px 0 0;font-weight:700;white-space:pre-wrap">${warn}` +
+      (email ? `  ${ask} <a href="mailto:${attr(email)}">Contact us here</a>.` : "") + `</p>`,
+  };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
     const url = Deno.env.get("SUPABASE_URL")!;
     const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const foot = await noReply(admin);
 
     // who is asking?
     const secret = Deno.env.get("CRON_SECRET");
@@ -92,7 +107,7 @@ Deno.serve(async (req) => {
         "",
         `To make one, sign in at ${SITE}, open Site Administration, and choose Backups. It takes about a minute. Put the backup's password in the Guild's password manager. A backup made by any Superuser or Administrator clears this reminder for everyone.`,
         "",
-        "Do not reply to this message with a password or a backup file.",
+        "Never email a backup password or a backup file.",
         "",
         GUILD + " website",
       ];
@@ -101,8 +116,8 @@ Deno.serve(async (req) => {
           from: `"${GUILD}" <${user}>`,
           to: p.email,
           subject: "Time to back up the Guild website",
-          text: lines.join("\n"),
-          html: lines.map((l) => (l === "" ? "<br>" : `<p style="margin:0 0 8px">${esc(l)}</p>`)).join(""),
+          text: [...lines, "", foot.text].join("\n"),
+          html: lines.map((l) => (l === "" ? "<br>" : `<p style="margin:0 0 8px">${esc(l)}</p>`)).join("") + `${foot.html}`,
         });
         okCount++;
       } catch (e) {

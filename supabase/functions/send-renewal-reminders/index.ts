@@ -19,6 +19,20 @@ const reply = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+// Closing statement. "Contact us here" goes to the Guild email address saved on the Site Appearance page.
+async function noReply(db: any) {
+  const { data } = await db.from("guild_contact").select("email").limit(1);
+  const email = String(data?.[0]?.email ?? "").trim();
+  const warn = "DO NOT REPLY!  This email address is not monitored.";
+  const ask = "If you have any questions,";
+  const attr = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  return {
+    text: email ? `${warn}  ${ask} Contact us here: ${email}` : warn,
+    html: `<p style="margin:18px 0 0;font-weight:700;white-space:pre-wrap">${warn}` +
+      (email ? `  ${ask} <a href="mailto:${attr(email)}">Contact us here</a>.` : "") + `</p>`,
+  };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
@@ -39,6 +53,7 @@ Deno.serve(async (req) => {
     const exclude: string[] = Array.isArray(body?.exclude) ? body.exclude.map(String) : [];
 
     const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const foot = await noReply(admin);
     const { data: cfg } = await admin.from("site_config").select("*").limit(1).single();
     if (!cfg?.renewals_open) return reply({ error: "The Renew Membership button is off. Turn it on (Membership Page Admin) before sending reminders, so members can actually renew." }, 409);
 
@@ -118,8 +133,8 @@ Deno.serve(async (req) => {
           from: `"Quilter's Guild of Parker County" <${user}>`,
           to: m.email,
           subject: `Time to renew your Quilter's Guild of Parker County membership for ${target}`,
-          text: lines.join("\n"),
-          html: lines.map((l) => (l === "" ? "<br>" : `<p style="margin:0 0 8px">${esc(l)}</p>`)).join(""),
+          text: [...lines, "", foot.text].join("\n"),
+          html: lines.map((l) => (l === "" ? "<br>" : `<p style="margin:0 0 8px">${esc(l)}</p>`)).join("") + `${foot.html}`,
         });
         await admin.from("renewal_reminders").insert({ member_id: m.id, target_year: target, sent_by: me.data ?? null });
         sent++;

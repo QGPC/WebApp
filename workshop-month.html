@@ -308,7 +308,7 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('workshop_chair')||c.h
     var when=[longDate(m.ws_date),m.ws_time].filter(Boolean).join(', '),where=m.ws_place||m.prog_place||'';
     var l=['This is a friendly reminder that '+(m.ws_title||'the workshop')+' is coming up'+(when?' on '+when.replace(/\.$/,''):'')+'.'];
     if(where)l.push('Where: '+where);
-    l.push('If you can no longer come, please reply to this email so we can offer your spot to someone on the waitlist.');
+    l.push('If you can no longer come, please use the Contact us here link at the bottom of this email so we can offer your spot to someone on the waitlist.');
     l.push('We look forward to seeing you!');
     return l.join('\n\n');
   }

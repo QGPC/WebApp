@@ -15,6 +15,20 @@ const reply = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+// Closing statement. "Contact us here" goes to the Guild email address saved on the Site Appearance page.
+async function noReply(db: any) {
+  const { data } = await db.from("guild_contact").select("email").limit(1);
+  const email = String(data?.[0]?.email ?? "").trim();
+  const warn = "DO NOT REPLY!  This email address is not monitored.";
+  const ask = "If you have any questions,";
+  const attr = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  return {
+    text: email ? `${warn}  ${ask} Contact us here: ${email}` : warn,
+    html: `<p style="margin:18px 0 0;font-weight:700;white-space:pre-wrap">${warn}` +
+      (email ? `  ${ask} <a href="mailto:${attr(email)}">Contact us here</a>.` : "") + `</p>`,
+  };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
@@ -34,6 +48,7 @@ Deno.serve(async (req) => {
     if (message.length > 4000) return reply({ error: "That reminder is too long." }, 400);
 
     const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const foot = await noReply(admin);
     const { data: m } = await admin.from("program_months").select("id, ws_title").eq("id", monthId).single();
     if (!m) return reply({ error: "That workshop was not found." }, 404);
     const { data: regs } = await admin.from("workshop_registrations")
@@ -49,10 +64,10 @@ Deno.serve(async (req) => {
     const failed: string[] = [];
     for (const r of regs) {
       const first = String(r.name || "").trim().split(/\s+/)[0] || "there";
-      const text = `Hello ${first},\n\n${message}\n\n${GUILD}`;
+      const text = `Hello ${first},\n\n${message}\n\n${GUILD}\n\n${foot.text}`;
       const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:16px;color:#1F2433"><p style="margin:0 0 14px;line-height:1.5">Hello ${esc(first)},</p>` +
         message.split(/\n{2,}/).map((p) => `<p style="margin:0 0 14px;line-height:1.5">${esc(p).replace(/\n/g, "<br>")}</p>`).join("") +
-        `<p style="margin:18px 0 0">${esc(GUILD)}</p></div>`;
+        `<p style="margin:18px 0 0">${esc(GUILD)}</p>${foot.html}</div>`;
       try {
         await t.sendMail({ from: `"${GUILD}" <${gmailUser}>`, to: r.email, subject: `Reminder: ${title}`, text, html });
         sent++;

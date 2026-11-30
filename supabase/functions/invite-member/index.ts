@@ -15,6 +15,20 @@ const reply = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+// Closing statement. "Contact us here" goes to the Guild email address saved on the Site Appearance page.
+async function noReply(db: any) {
+  const { data } = await db.from("guild_contact").select("email").limit(1);
+  const email = String(data?.[0]?.email ?? "").trim();
+  const warn = "DO NOT REPLY!  This email address is not monitored.";
+  const ask = "If you have any questions,";
+  const attr = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  return {
+    text: email ? `${warn}  ${ask} Contact us here: ${email}` : warn,
+    html: `<p style="margin:18px 0 0;font-weight:700;white-space:pre-wrap">${warn}` +
+      (email ? `  ${ask} <a href="mailto:${attr(email)}">Contact us here</a>.` : "") + `</p>`,
+  };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
@@ -33,6 +47,7 @@ Deno.serve(async (req) => {
     if (!member_id) return reply({ error: "Missing member." }, 400);
 
     const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const foot = await noReply(admin);
     const { data: m, error: me } = await admin.from("members").select("email, first_name, paid_through_year").eq("id", member_id).single();
     if (me || !m?.email) return reply({ error: "Member not found." }, 404);
 
@@ -68,12 +83,13 @@ Deno.serve(async (req) => {
       "Membership Chair",
       "Quilter's Guild of Parker County",
     ];
-    const text = [...intro, "", actionLink, "", ...outro].join("\n");
+    const text = [...intro, "", actionLink, "", ...outro, "", foot.text].join("\n");
     const p = (l: string) => (l === "" ? "<br>" : `<p style="margin:0 0 8px">${esc(l)}</p>`);
     const html = intro.map(p).join("")
       + `<p style="margin:14px 0"><a href="${esc(actionLink)}" style="display:inline-block;padding:12px 22px;border-radius:999px;background:#0157AE;color:#ffffff;font-weight:700;text-decoration:none">Set up my password</a></p>`
       + `<p style="margin:0 0 8px;font-size:13px;color:#5A5F6E">If the button does not work, copy this address into your browser:<br>${esc(actionLink)}</p>`
-      + outro.map(p).join("");
+      + outro.map(p).join("")
+      + `${foot.html}`;
 
     const transport = nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user, pass } });
     await transport.sendMail({
