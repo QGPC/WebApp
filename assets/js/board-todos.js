@@ -21,6 +21,16 @@
       });
     },
     MONTHS:MONTHS, el:el, nice:nice,
+    // Home card choices. Quarter and year are calendar ones (Jan-Mar, Apr-Jun, ...).
+    // -> {first, last (month numbers), label for the heading, within for "Nothing is assigned to you ..."}
+    period:function(key,now){
+      if(key==='year')return {first:1,last:12,label:String(now.year),within:'in '+now.year};
+      if(key==='quarter'){
+        var a=now.month-(now.month-1)%3,span=MONTHS[a-1]+' to '+MONTHS[a+1];
+        return {first:a,last:a+2,label:span+' '+now.year,within:'from '+span};
+      }
+      return {first:now.month,last:now.month,label:MONTHS[now.month-1]+' '+now.year,within:'in '+MONTHS[now.month-1]};
+    },
     now:function(){var d=today();return {year:+d.slice(0,4),month:+d.slice(5,7)};},
     // Any Executive Board or committee chair role (everything except the two site administration roles).
     isBoard:function(roles){return roles.some(function(k){return k!=='superuser'&&k!=='administrator';});},
@@ -62,6 +72,7 @@
     row:function(t,o){
       var key=t.id+'|'+o.year,d=o.data.done[key],ck=o.data.checks[key]||{},now=T.now();
       var need=T.required(t),mine=T.covers(t,o.roles);
+      var future=o.year>now.year||(o.year===now.year&&t.month>now.month);
       var li=el('li','td'+(d?' done':''));
       var body=el('div','td-body');
       var head=el('span','td-title',t.title);
@@ -72,6 +83,12 @@
       var groups=T.GROUPS.filter(function(g){return t.roles.indexOf(g.key)>-1;});
       if(groups.length)body.appendChild(el('span','td-sub','Assigned to: '+groups.map(function(g){return g.label;}).join(', ')));
       li.appendChild(body);
+      if(future&&!d){
+        // The database refuses a check before the month starts, so show no check boxes yet.
+        if(!groups.length)body.appendChild(el('span','td-sub','Assigned to: '+T.assigned(t,o.data.holders)));
+        body.appendChild(el('span','td-prog','Can be checked off starting '+MONTHS[t.month-1]+' 1.'));
+        return li;
+      }
 
       function names(k){return (o.data.holders&&o.data.holders[k])||[];}
       function failed(r){
