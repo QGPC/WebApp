@@ -27,21 +27,23 @@
     // parity: 'even', 'odd' or null (any year)
     fits:function(parity,year){return !parity||(year%2===0)===(parity==='even');},
     applies:function(t,year){return year>=t.first_year&&(t.last_year==null||year<=t.last_year)&&T.fits(t.year_parity,year);},
-    // -> {items, done:{'id|year':row}, holders:{role:[names]}}; rejects if the list cannot be read
+    // -> {items, done:{'id|year':row}, checks:{'id|year':{role:row}}, holders:{role:[names]}}; rejects if the list cannot be read
     load:function(){
       var sb=QGPC.sb;
       return Promise.all([
         sb.from('board_todos').select('*').order('month').order('created_at'),
         sb.from('board_todo_done').select('*'),
         sb.rpc('about_leaders'),
-        sb.from('roles').select('role_key,label,sort_order').order('sort_order')
+        sb.from('roles').select('role_key,label,sort_order').order('sort_order'),
+        sb.from('board_todo_checks').select('*')
       ]).then(function(r){
-        if(r[0].error||r[1].error||r[3].error)throw (r[0].error||r[1].error||r[3].error);
+        if(r[0].error||r[1].error||r[3].error||r[4].error)throw (r[0].error||r[1].error||r[3].error||r[4].error);
         T.ROLES=(r[3].data||[]).filter(function(x){return x.sort_order>=10;});
-        var done={},holders={};
+        var done={},checks={},holders={};
+        (r[4].data||[]).forEach(function(c){var k=c.todo_id+'|'+c.year;(checks[k]=checks[k]||{})[c.role_key]=c;});
         (r[1].data||[]).forEach(function(d){done[d.todo_id+'|'+d.year]=d;});
         ((r[2]&&r[2].data)||[]).forEach(function(x){(holders[x.role_key]=holders[x.role_key]||[]).push(x.first_name+' '+x.last_name);});
-        return {items:r[0].data||[],done:done,holders:holders};
+        return {items:r[0].data||[],done:done,checks:checks,holders:holders};
       });
     },
     assigned:function(t,holders){
@@ -51,53 +53,107 @@
           var n=holders&&holders[r.role_key];return r.label+(n?' ('+n.join(', ')+')':'');
         })).join(', ');
     },
-    // One task with its check box for one year.
+    // The roles that must each check a task off (groups spelled out).
+    required:function(t){return T.ROLES.filter(function(r){return T.covers(t,[r.role_key]);});},
+    shown:{},   // which "all roles" lists are open, kept across reloads
+    // One task for one year, with a check box for each assigned role.
     // o = {data, year, roles (of the viewer), manage, changed() reload, fail(text), yours: show a "Yours" tag}
+    // The database decides who may check, and marks the task complete once every role is checked.
     row:function(t,o){
-      var key=t.id+'|'+o.year,d=o.data.done[key],now=T.now();
-      var mine=T.covers(t,o.roles);
-      var can=o.manage||mine;
+      var key=t.id+'|'+o.year,d=o.data.done[key],ck=o.data.checks[key]||{},now=T.now();
+      var need=T.required(t),mine=T.covers(t,o.roles);
       var li=el('li','td'+(d?' done':''));
-      var lab=el('label','td-main');
-      var box=el('input');box.type='checkbox';box.checked=!!d;box.disabled=!can;
-      if(!can)box.title='Only the assigned role, the President or Vice President can mark this.';
-      var body=el('span','td-body');
+      var body=el('div','td-body');
       var head=el('span','td-title',t.title);
       if(o.yours&&mine)head.appendChild(el('span','chip blue','Yours'));
       if(!d&&(o.year<now.year||(o.year===now.year&&t.month<now.month)))head.appendChild(el('span','chip rust','Not done'));
       body.appendChild(head);
       if(t.details)body.appendChild(el('span','td-sub',t.details));
-      body.appendChild(el('span','td-sub','Assigned to: '+T.assigned(t,o.data.holders)));
-      if(d)body.appendChild(el('span','td-by','Completed by '+(d.completed_name||'a former member')+' on '+nice(d.completed_on)));
-      lab.appendChild(box);lab.appendChild(body);li.appendChild(lab);
-      function failed(){o.fail('That did not save. Please refresh the page and try again.');}
-      box.addEventListener('change',function(){
-        if(box.checked){
-          box.disabled=true;
-          QGPC.sb.from('board_todo_done').insert({todo_id:t.id,year:o.year}).then(function(r){
-            // 23505 = someone else ticked it first; reloading shows their name
-            if(r.error&&r.error.code!=='23505'){box.checked=false;box.disabled=false;failed();return;}
-            o.changed();
-          });
-        }else{
-          // Unticking throws away the name and date, so ask first.
-          box.checked=true;box.disabled=true;
-          var cf=el('div','confirm');
-          cf.appendChild(el('p',null,'Mark this as not done? The name and date will be removed.'));
-          var row=el('div','saverow');
-          var y=el('button','btn-del solid','Yes, not done');y.type='button';
-          var k=el('button','btn-cancel','Keep it');k.type='button';
-          k.onclick=function(){li.removeChild(cf);box.disabled=false;box.focus();};
-          y.onclick=function(){
-            y.disabled=true;
-            QGPC.sb.from('board_todo_done').delete().eq('todo_id',t.id).eq('year',o.year).select().then(function(r){
-              if(r.error||!r.data||!r.data.length){y.disabled=false;failed();return;}
-              o.changed();
-            });
-          };
-          row.appendChild(y);row.appendChild(k);cf.appendChild(row);li.appendChild(cf);y.focus();
+      var groups=T.GROUPS.filter(function(g){return t.roles.indexOf(g.key)>-1;});
+      if(groups.length)body.appendChild(el('span','td-sub','Assigned to: '+groups.map(function(g){return g.label;}).join(', ')));
+      li.appendChild(body);
+
+      function names(k){return (o.data.holders&&o.data.holders[k])||[];}
+      function failed(r){
+        var m=r&&r.error&&r.error.code==='P0001'&&r.error.message;
+        o.fail(m||'That did not save. Please refresh the page and try again.');
+      }
+      function send(fn,args,onFail){
+        QGPC.sb.rpc(fn,args).then(function(r){if(r.error){onFail();failed(r);return;}o.changed();});
+      }
+      // Removing a check or reopening throws away names and dates, so ask first.
+      function ask(question,yes,go,back){
+        var cf=el('div','confirm');
+        cf.appendChild(el('p',null,question));
+        var row=el('div','saverow');
+        var y=el('button','btn-del solid',yes);y.type='button';
+        var k=el('button','btn-cancel','Keep it');k.type='button';
+        k.onclick=function(){li.removeChild(cf);back();};
+        y.onclick=function(){y.disabled=true;go(function(){y.disabled=false;});};
+        row.appendChild(y);row.appendChild(k);cf.appendChild(row);li.appendChild(cf);y.focus();
+      }
+      function roleLine(r){
+        var c=ck[r.role_key],can=o.manage||o.roles.indexOf(r.role_key)>-1;
+        var lab=el('label','td-main');
+        var box=el('input');box.type='checkbox';box.checked=!!c;box.disabled=!can;
+        if(!can)box.title='Only that role, the President or Vice President can mark this.';
+        var txt=el('span','td-body');
+        var n=names(r.role_key);
+        txt.appendChild(el('span','td-role',r.label+(n.length?' ('+n.join(', ')+')':' (vacant)')));
+        if(c)txt.appendChild(el('span','td-by','Checked by '+(c.checked_name||'a former member')+' on '+nice(c.checked_on)));
+        lab.appendChild(box);lab.appendChild(txt);
+        var args={p_todo:t.id,p_year:o.year,p_role:r.role_key};
+        box.addEventListener('change',function(){
+          if(box.checked){
+            box.disabled=true;
+            send('check_board_todo',args,function(){box.checked=false;box.disabled=false;});
+          }else{
+            box.checked=true;box.disabled=true;
+            ask('Remove the check for '+r.label+'? The name and date will be removed'+(d?', and the task will show as not done.':'.'),'Yes, remove it',
+              function(retry){send('uncheck_board_todo',args,retry);},
+              function(){box.disabled=false;box.focus();});
+          }
+        });
+        var item=el('li');item.appendChild(lab);return item;
+      }
+      function list(roles){var u=el('ul','td-roles');roles.forEach(function(r){u.appendChild(roleLine(r));});return u;}
+
+      var rows;
+      if(d){
+        // A completed task stays complete, so only the roles that did check it are listed.
+        rows=need.filter(function(r){return ck[r.role_key];});
+        T.ROLES.forEach(function(r){if(ck[r.role_key]&&rows.indexOf(r)<0)rows.push(r);});
+        li.appendChild(el('span','td-by',rows.length?'Complete':'Completed by '+(d.completed_name||'a former member')+' on '+nice(d.completed_on)));
+      }else{
+        rows=need;
+        if(need.length>1){
+          var waiting=need.filter(function(r){return !ck[r.role_key];});
+          li.appendChild(el('span','td-prog',(need.length-waiting.length)+' of '+need.length+' roles checked.'
+            +(waiting.length<=4?' Waiting on: '+waiting.map(function(r){return r.label;}).join(', ')+'.':'')));
         }
-      });
+      }
+      if(rows.length>4){
+        // Long lists: your own roles stay in view, the rest sit behind a button.
+        var own=rows.filter(function(r){return o.roles.indexOf(r.role_key)>-1;});
+        var rest=rows.filter(function(r){return own.indexOf(r)<0;});
+        if(own.length)li.appendChild(list(own));
+        var more=el('details','td-more');
+        more.appendChild(el('summary',null,own.length?'Show the other '+rest.length+' roles':'Show all '+rest.length+' roles'));
+        more.appendChild(list(rest));more.open=!!T.shown[key];
+        more.addEventListener('toggle',function(){T.shown[key]=more.open;});
+        li.appendChild(more);
+      }else if(rows.length)li.appendChild(list(rows));
+
+      if(d&&!rows.length&&o.manage){
+        var re=el('button','nbtn','Mark as not done');re.type='button';re.setAttribute('aria-label','Mark '+t.title+' as not done');
+        re.onclick=function(){
+          re.disabled=true;
+          ask('Mark this as not done? The name and date will be removed.','Yes, not done',
+            function(retry){send('reopen_board_todo',{p_todo:t.id,p_year:o.year},retry);},
+            function(){re.disabled=false;re.focus();});
+        };
+        li.appendChild(re);
+      }
       return li;
     }
   };

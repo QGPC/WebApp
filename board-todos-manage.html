@@ -5,7 +5,7 @@
 <link rel="icon" href="assets/icons/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=20261118f">
+<link rel="stylesheet" href="assets/css/site.css?v=20261130a">
 <style>
 .months{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
 @media (max-width:820px){.months{grid-template-columns:1fr}}
@@ -73,7 +73,7 @@ button.acard[aria-expanded=true]{border:2px solid var(--cobalt);padding:17px;bac
 
 <section class="sn-sec hidden" id="st-panel" aria-labelledby="st-title">
 <h2 id="st-title">Board To-Do status</h2>
-<p>Each month&rsquo;s tasks through the current month. Check a box to mark a task done.</p>
+<p>Each month&rsquo;s tasks through the current month. Each assigned role has its own check box. A task is done when every role is checked.</p>
 <label class="ypick" style="align-self:flex-start">Year<select class="field" id="st-year" style="margin:0"></select></label>
 <p id="st-err" class="msg err hidden" role="alert" style="margin:0"></p>
 <p id="st-sum" role="status" style="margin:0;font-weight:600">Loading&hellip;</p>
@@ -111,12 +111,12 @@ button.acard[aria-expanded=true]{border:2px solid var(--cobalt);padding:17px;bac
 <script src="assets/js/auth.js?v=20261118f"></script>
 <script src="assets/js/tilebar.js?v=20261125d"></script>
 <script src="assets/js/shell.js?v=20261118f"></script>
-<script src="assets/js/board-todos.js?v=20261125c"></script>
+<script src="assets/js/board-todos.js?v=20261130a"></script>
 <script>
 QGPCShell.start({need:function(c){return c.isAdmin||c.has('president')||c.has('vice_president');}},function(c){
   var $=function(i){return document.getElementById(i)};
   var T=QGPCTodos,el=T.el,sb=QGPC.sb,now=T.now();
-  var data={items:[],done:{},holders:{}},editId=null,confirmId=null,yearTouched=false;
+  var data={items:[],done:{},checks:{},holders:{}},editId=null,confirmId=null,yearTouched=false;
   function say(t){var n=$('note');n.textContent=t;n.classList.remove('hidden');$('err').classList.add('hidden');}
   function bad(t){var n=$('err');n.textContent=t;n.classList.remove('hidden');$('note').classList.add('hidden');}
   function ferr(t){var f=$('f-err');f.textContent=t;f.classList.remove('hidden');}
@@ -176,7 +176,12 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('president')||c.has('v
     if(t.last_year==null)return how+', starting '+t.first_year;
     return how+' '+t.first_year+' to '+t.last_year;
   }
-  function doneYears(t){return Object.keys(data.done).filter(function(k){return k.indexOf(t.id+'|')===0;}).map(function(k){return +k.split('|')[1];});}
+  // Years with anything on record: completed, or partly checked off.
+  function doneYears(t){
+    var seen={};
+    Object.keys(data.done).concat(Object.keys(data.checks||{})).forEach(function(k){if(k.indexOf(t.id+'|')===0)seen[+k.split('|')[1]]=1;});
+    return Object.keys(seen).map(Number);
+  }
   // The last year to keep if a repeating item is stopped now, or null if there is nothing to keep.
   function keepThrough(t){
     if(isOnce(t))return null;
