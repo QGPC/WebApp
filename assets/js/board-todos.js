@@ -1,4 +1,5 @@
-// Board To-Do List: shared by the member home card, the President's Page and the list page.
+// Board To-Do List: shared by the member home card, the list page and My To-Do List
+// (which also hold each person's own items, see supabase/73).
 // Requires auth.js first.
 (function(){
   var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -37,7 +38,8 @@
     // parity: 'even', 'odd' or null (any year)
     fits:function(parity,year){return !parity||(year%2===0)===(parity==='even');},
     applies:function(t,year){return year>=t.first_year&&(t.last_year==null||year<=t.last_year)&&T.fits(t.year_parity,year);},
-    // -> {items, done:{'id|year':row}, checks:{'id|year':{role:row}}, holders:{role:[names]}}; rejects if the list cannot be read
+    // -> {items, done:{'id|year':row}, checks:{'id|year':{role:row}}, holders:{role:[names]},
+    //     own:[personal items], ownDone:{'id|year':row}, ownFailed}; rejects if the board list cannot be read
     load:function(){
       var sb=QGPC.sb;
       return Promise.all([
@@ -45,7 +47,9 @@
         sb.from('board_todo_done').select('*'),
         sb.rpc('about_leaders'),
         sb.from('roles').select('role_key,label,sort_order').order('sort_order'),
-        sb.from('board_todo_checks').select('*')
+        sb.from('board_todo_checks').select('*'),
+        sb.from('personal_todos').select('*').order('month').order('created_at'),   // the database returns only your own
+        sb.from('personal_todo_done').select('*')
       ]).then(function(r){
         if(r[0].error||r[1].error||r[3].error||r[4].error)throw (r[0].error||r[1].error||r[3].error||r[4].error);
         T.ROLES=(r[3].data||[]).filter(function(x){return x.sort_order>=10;});
@@ -53,7 +57,11 @@
         (r[4].data||[]).forEach(function(c){var k=c.todo_id+'|'+c.year;(checks[k]=checks[k]||{})[c.role_key]=c;});
         (r[1].data||[]).forEach(function(d){done[d.todo_id+'|'+d.year]=d;});
         ((r[2]&&r[2].data)||[]).forEach(function(x){(holders[x.role_key]=holders[x.role_key]||[]).push(x.first_name+' '+x.last_name);});
-        return {items:r[0].data||[],done:done,checks:checks,holders:holders};
+        // If only the personal lists fail, the board list still shows.
+        var ownFailed=!!(r[5].error||r[6].error),ownDone={};
+        if(!ownFailed)(r[6].data||[]).forEach(function(d){ownDone[d.todo_id+'|'+d.year]=d;});
+        return {items:r[0].data||[],done:done,checks:checks,holders:holders,
+          own:ownFailed?[]:(r[5].data||[]),ownDone:ownDone,ownFailed:ownFailed};
       });
     },
     assigned:function(t,holders){
@@ -172,6 +180,108 @@
         li.appendChild(re);
       }
       return li;
-    }
+    },
+
+    // ---------- personal items (only their owner sees them on the site) ----------
+    // One time = starts and ends in the same year (an even/odd item stopped after one year still repeats by kind).
+    isOnce:function(t){return !t.year_parity&&t.last_year===t.first_year;},
+    often:function(t){
+      if(T.isOnce(t))return 'One time: '+t.first_year;
+      var how=t.year_parity==='even'?'Even years':t.year_parity==='odd'?'Odd years':'Every year';
+      if(t.last_year==null)return how+', starting '+t.first_year;
+      return how+' '+t.first_year+' to '+t.last_year;
+    },
+    // One personal item for one year. o = {data, year, changed() reload, fail(text)}
+    ownRow:function(t,o){
+      var d=o.data.ownDone[t.id+'|'+o.year],now=T.now();
+      var future=o.year>now.year||(o.year===now.year&&t.month>now.month);
+      var li=el('li','td'+(d?' done':''));
+      var lab=el(future&&!d?'div':'label','td-main'),body=el('span','td-body');
+      var head=el('span','td-title',t.title);
+      head.appendChild(el('span','chip gray','Personal'));
+      if(!d&&(o.year<now.year||(o.year===now.year&&t.month<now.month)))head.appendChild(el('span','chip rust','Not done'));
+      body.appendChild(head);
+      if(t.details)body.appendChild(el('span','td-sub',t.details));
+      if(d)body.appendChild(el('span','td-by','Done on '+nice(d.done_on)));
+      else if(future)body.appendChild(el('span','td-prog','Can be checked off starting '+MONTHS[t.month-1]+' 1'+(o.year===now.year?'':', '+o.year)+'.'));
+      if(!future||d){
+        var box=el('input');box.type='checkbox';box.checked=!!d;
+        box.addEventListener('change',function(){
+          var want=box.checked,q=QGPC.sb.from('personal_todo_done');
+          box.disabled=true;
+          (want?q.insert({todo_id:t.id,year:o.year}):q.delete().eq('todo_id',t.id).eq('year',o.year)).then(function(r){
+            if(r.error){box.checked=!want;box.disabled=false;o.fail((r.error.code==='P0001'&&r.error.message)||'That did not save. Please refresh the page and try again.');return;}
+            o.changed();
+          });
+        });
+        lab.appendChild(box);
+      }
+      lab.appendChild(body);li.appendChild(lab);
+      return li;
+    },
+    // Add or change a personal item. o = {item (when editing), saved(record), cancel()}. Returns the form.
+    ownForm:function(o){
+      var t=o.item,now=T.now(),n=++T.forms,touched=!!t;
+      var f=el('form','ptform');f.noValidate=true;
+      function field(parent,tag,id,label){
+        var l=el('label',null,label);l.htmlFor=id+n;parent.appendChild(l);
+        var x=el(tag,'field');x.id=id+n;parent.appendChild(x);return x;
+      }
+      function opt(sel,v,text){var x=el('option',null,text);x.value=v;sel.appendChild(x);}
+      f.appendChild(el('h3',null,t?'Edit my item':'Add my own item'));
+      f.appendChild(el('p','td-sub','Only you see your own items on the site.'));
+      var title=field(f,'input','pt-title','Task (required)');title.maxLength=150;title.autocomplete='off';
+      var det=field(f,'textarea','pt-det','Details (optional)');det.maxLength=600;det.rows=2;
+      var row=el('div','ptrow');f.appendChild(row);
+      function cell(){var c=el('div');row.appendChild(c);return c;}
+      var month=field(cell(),'select','pt-month','Month');
+      MONTHS.forEach(function(m,i){opt(month,i+1,m);});
+      var rep=field(cell(),'select','pt-rep','How often');
+      [['once','One time only'],['yearly','Every year'],['even','Even years'],['odd','Odd years']].forEach(function(x){opt(rep,x[0],x[1]);});
+      var yc=cell(),year=field(yc,'select','pt-year','Year');
+      function parity(){return rep.value==='even'||rep.value==='odd'?rep.value:null;}
+      // The year list offers only years that suit the How often choice, newest first.
+      function years(sel){
+        var p=parity();year.textContent='';
+        if(!T.fits(p,sel))sel++;
+        var lo=Math.min(now.year-(p?2:1),sel),hi=Math.max(now.year+(p?5:3),sel);
+        for(var y=hi;y>=lo;y--)if(T.fits(p,y))opt(year,y,String(y));
+        year.value=sel;
+        yc.firstChild.textContent=rep.value==='once'?'Year':'Starting year';
+      }
+      // A month already past this year most likely means the next one.
+      function suggest(){return +month.value<now.month?now.year+1:now.year;}
+      title.value=t?t.title:'';det.value=t&&t.details?t.details:'';
+      month.value=t?t.month:now.month;
+      rep.value=!t||T.isOnce(t)?'once':t.year_parity||'yearly';
+      years(t?t.first_year:suggest());
+      month.addEventListener('change',function(){if(!touched)years(suggest());});
+      year.addEventListener('change',function(){touched=true;});
+      rep.addEventListener('change',function(){years(touched?+year.value:suggest());});
+      var err=el('p','msg err hidden');err.setAttribute('role','alert');f.appendChild(err);
+      function bad(text){err.textContent=text;err.classList.remove('hidden');}
+      var acts=el('div','saverow');
+      var save=el('button','btn-save','Save item');save.type='submit';
+      var cancel=el('button','btn-cancel','Cancel');cancel.type='button';cancel.onclick=function(){o.cancel();};
+      acts.appendChild(save);acts.appendChild(cancel);f.appendChild(acts);
+      f.addEventListener('submit',function(e){
+        e.preventDefault();
+        if(!title.value.trim()){bad('Please type the task.');title.focus();return;}
+        var y=+year.value,last=null;
+        if(rep.value==='once')last=y;
+        // keep the end year of an item that was stopped earlier
+        else if(t&&t.last_year!=null&&!T.isOnce(t)&&t.last_year>=y)last=t.last_year;
+        var rec={title:title.value.trim(),details:det.value.trim()||null,month:+month.value,first_year:y,last_year:last,year_parity:parity()};
+        save.disabled=true;err.classList.add('hidden');
+        var tb=QGPC.sb.from('personal_todos');
+        (t?tb.update(rec).eq('id',t.id):tb.insert(rec)).select().then(function(r){
+          if(r.error||!r.data||!r.data.length){save.disabled=false;bad('That did not save. Please try again.');return;}
+          o.saved(rec);
+        });
+      });
+      f.focusFirst=function(){title.focus();};
+      return f;
+    },
+    forms:0
   };
 })();

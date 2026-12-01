@@ -390,6 +390,11 @@ ul.td-roles{list-style:none;margin:0;padding:0;display:flex;flex-direction:colum
 .td>.nbtn{align-self:flex-start}
 .tdpick{max-width:240px;margin:0 0 12px}.tdpick select.field{margin:0}
 .td-month h3{margin:6px 0 0;font-size:var(--fs-lg)}
+.ptacts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.ptform{border:2px solid var(--cobalt);border-radius:14px;padding:18px;margin-top:12px;background:#fff;display:flex;flex-direction:column}
+.ptform h3{margin:0;font-size:var(--fs-xl)}.ptform>label,.ptrow label{display:block;margin:10px 0 0;font-weight:600;font-size:var(--fs-md)}
+.ptform textarea.field{min-height:70px}
+.ptrow{display:flex;gap:16px;flex-wrap:wrap}.ptrow>div{flex:1 1 160px;min-width:0}
 
 /* President's Page and chair pages: cards that each open their own page, then who can use the page (2026-11-25) */
 .hubsec{display:flex;flex-direction:column;gap:14px}.hubsec>h2{margin:0;font-size:var(--fs-xl)}

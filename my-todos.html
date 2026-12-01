@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My To-Do List</title>
+<link rel="icon" href="assets/icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=20261201a">
+<style>
+.sn-sec{background:#fff;border:1px solid var(--edge);border-radius:18px;padding:28px;display:flex;flex-direction:column;gap:18px}
+.sn-sec h2{margin:0;font:400 var(--fs-2xl) 'Young Serif',Georgia,serif}
+.sn-sec>p{margin:0;color:var(--muted);font-size:var(--fs-md)}
+.stm{border:1px solid var(--edge);border-radius:12px;padding:0 16px}
+.stm summary{min-height:48px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;cursor:pointer;font-weight:600}
+.stm summary .n{font-size:var(--fs-sm);color:var(--muted);font-weight:400}
+.stm ul.tdlist{padding:0 0 16px}
+ul.mine{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+ul.mine li{border:1px solid var(--edge);border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;gap:6px;overflow-wrap:anywhere}
+ul.mine b{font-size:var(--fs-lg);font-weight:600}
+ul.mine .sub{font-size:var(--fs-sm);color:var(--muted);white-space:pre-wrap}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+@media (max-width:480px){.sn-sec{padding:18px}.stm{padding:0 10px}}
+</style>
+</head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-head"><div class="wrap">
+<div class="head-top">
+<a class="brand" href="home.html"><img src="assets/icons/icon-104.png" alt=""><span><b>Quilter&rsquo;s Guild</b><span>of Parker County</span></span></a>
+<nav class="head-actions" aria-label="Home and account">
+<a class="homelink" href="home.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"></path></svg>Home</a>
+<span class="whoami"><span class="avatar sm" id="avatar" aria-hidden="true"></span><span class="who"><b id="who-name">&nbsp;</b><small id="who-role"></small></span></span>
+<button type="button" class="pill out" id="out">Sign out</button>
+</nav></div></div></header>
+<main id="main">
+<section class="banner hst" aria-labelledby="pg-title"><div class="banner-in" style="padding:32px 24px 40px;align-items:center;justify-content:space-between;gap:20px">
+<div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0"><span class="eyebrow">Board &amp; committee chairs</span>
+<h1 id="pg-title" style="margin:0">My To-Do List</h1><p class="stat-line">Board tasks assigned to you, and your own items, month by month.</p></div>
+</div></section>
+<div class="mwrap" style="max-width:900px" id="content">
+<a class="backlink" href="home.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to Home</a>
+<p id="note" class="msg ok hidden" role="status" style="margin:0"></p>
+<p id="err" class="msg err hidden" role="alert" style="margin:0"></p>
+<p id="loading" role="status" style="margin:0">Loading your list&hellip;</p>
+
+<section class="sn-sec" aria-labelledby="st-title">
+<h2 id="st-title">Status</h2>
+<p>A board task shows as &ldquo;Your part done&rdquo; once your roles are checked, even while other roles are still waiting.</p>
+<label class="ypick" style="align-self:flex-start">Year<select class="field" id="st-year" style="margin:0"></select></label>
+<p id="st-sum" role="status" style="margin:0;font-weight:600">Loading&hellip;</p>
+<div id="st-months" style="display:flex;flex-direction:column;gap:10px"></div>
+</section>
+
+<section class="sn-sec" aria-labelledby="own-title">
+<h2 id="own-title">My own items</h2>
+<p>Only you see these on the site. They are not part of the Board To-Do List.</p>
+<div><button type="button" class="btn-save" id="new-btn" disabled>Add my own item</button></div>
+<div id="form-box"></div>
+<ul class="mine" id="own-list"></ul>
+<p class="hidden" id="own-none">You have not added any items of your own.</p>
+</section>
+</div>
+</main>
+<footer class="site-foot"><div class="wrap">
+<div><b>Quilter&rsquo;s Guild of Parker County</b>
+<span>[Mailing address] &middot; [City], TX [ZIP]</span><br>
+<a href="privacy.html">Privacy Notice</a></div>
+<span style="align-self:flex-end">&copy; 2026 Quilter&rsquo;s Guild of Parker County</span>
+</div></footer>
+<script src="assets/js/supabase-js-2.119.0.js"></script>
+<script src="assets/js/config.js?v=20261118f"></script>
+<script src="assets/js/auth.js?v=20261118f"></script>
+<script src="assets/js/tilebar.js?v=20261125d"></script>
+<script src="assets/js/shell.js?v=20261118f"></script>
+<script src="assets/js/board-todos.js?v=20261201a"></script>
+<script>
+QGPCShell.start({need:function(c){return c.full&&(c.isAdmin||QGPCTodos.isBoard(c.roles));}},function(c){
+  var $=function(i){return document.getElementById(i)};
+  var T=QGPCTodos,el=T.el,sb=QGPC.sb,now=T.now();
+  var manage=c.isAdmin||c.has('president')||c.has('vice_president');
+  var data=null,year=now.year,open={},confirmId=null;
+  function say(t){var n=$('note');n.textContent=t;n.classList.remove('hidden');$('err').classList.add('hidden');}
+  function bad(t){var n=$('err');n.textContent=t;n.classList.remove('hidden');$('note').classList.add('hidden');n.scrollIntoView({block:'nearest'});}
+  function load(){
+    return T.load().then(function(d){
+      data=d;$('loading').classList.add('hidden');
+      if(d.ownFailed)bad('We couldn’t load your own items. Please refresh the page.');
+      $('new-btn').disabled=d.ownFailed;
+      years();drawStatus();drawOwn();
+    },function(){$('loading').classList.add('hidden');$('st-sum').textContent='';bad('Could not load your list. Please refresh and try again.');});
+  }
+  // Board tasks assigned to my roles, then my own items.
+  function mine(){
+    return data.items.filter(function(t){return T.covers(t,c.roles);}).map(function(t){return {t:t,own:false};})
+      .concat(data.own.map(function(t){return {t:t,own:true};}));
+  }
+  // Is my part finished for the chosen year?
+  function done(x){
+    var key=x.t.id+'|'+year;
+    if(x.own)return !!data.ownDone[key];
+    if(data.done[key])return true;
+    var ck=data.checks[key]||{};
+    return T.required(x.t).filter(function(r){return c.roles.indexOf(r.role_key)>-1;}).every(function(r){return ck[r.role_key];});
+  }
+  function years(){
+    var lo=now.year;
+    mine().forEach(function(x){if(x.t.first_year<lo)lo=x.t.first_year;});
+    var s=$('st-year');s.textContent='';
+    for(var y=now.year+1;y>=lo;y--){var o=el('option',null,String(y));o.value=y;s.appendChild(o);}   // newest first
+    if(year<lo)year=now.year;
+    s.value=year;
+  }
+  function drawStatus(){
+    var box=$('st-months');box.textContent='';
+    var all=mine(),total=0,fin=0,late=0,ahead=0;
+    T.MONTHS.forEach(function(name,i){
+      var m=i+1,list=all.filter(function(x){return x.t.month===m&&T.applies(x.t,year);});
+      if(!list.length)return;
+      var past=year<now.year||(year===now.year&&m<now.month),future=year>now.year||(year===now.year&&m>now.month);
+      var n=list.filter(done).length,left=list.length-n,key=year+'-'+m;
+      if(future)ahead+=list.length;else{total+=list.length;fin+=n;if(past)late+=left;}
+      var d=el('details','stm'),sm=el('summary',null,name);
+      sm.appendChild(el('span','n',future?list.length+' upcoming':n+' of '+list.length+' done'));
+      if(past&&left)sm.appendChild(el('span','chip rust',left+' not done'));
+      d.appendChild(sm);
+      d.open=key in open?open[key]:((past&&left>0)||(year===now.year&&m===now.month));
+      d.addEventListener('toggle',function(){open[key]=d.open;});
+      var ul=el('ul','tdlist');
+      list.forEach(function(x){
+        if(x.own){ul.appendChild(T.ownRow(x.t,{data:data,year:year,changed:load,fail:bad}));return;}
+        var row=T.row(x.t,{data:data,year:year,roles:c.roles,manage:manage,changed:load,fail:bad});
+        // Say so when my part is in but the task still waits on others.
+        if(!data.done[x.t.id+'|'+year]&&!future&&done(x)){
+          var head=row.querySelector('.td-title'),chip=head.querySelector('.chip.rust');
+          if(chip)head.removeChild(chip);
+          head.appendChild(el('span','chip blue','Your part done'));
+        }
+        ul.appendChild(row);
+      });
+      d.appendChild(ul);box.appendChild(d);
+    });
+    var parts=[];
+    if(total)parts.push(fin+' of '+total+' done '+(year<now.year?'in '+year:'so far in '+year)+(late?'; '+late+' from earlier months not done':'')+'.');
+    if(ahead)parts.push(ahead+' upcoming'+(year>now.year?' in '+year:'')+'.');
+    $('st-sum').textContent=parts.join(' ')||'Nothing on your list for '+year+'.';
+  }
+  $('st-year').addEventListener('change',function(){year=+this.value;drawStatus();});
+
+  // ---- my own items: add, change, stop or delete ----
+  function closeForm(){$('form-box').textContent='';}
+  function openForm(item){
+    confirmId=null;drawOwn();closeForm();$('note').classList.add('hidden');$('err').classList.add('hidden');
+    var f=T.ownForm({item:item,cancel:function(){closeForm();$('new-btn').focus();},
+      saved:function(rec){closeForm();say((item?'Changes saved to ':'Added to ')+T.MONTHS[rec.month-1]+'.');load();$('note').scrollIntoView({block:'nearest'});}});
+    $('form-box').appendChild(f);f.focusFirst();f.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+  function drawOwn(){
+    var ul=$('own-list');ul.textContent='';
+    $('own-none').classList.toggle('hidden',data.own.length>0||data.ownFailed);
+    data.own.forEach(function(t){
+      var li=el('li');
+      li.appendChild(el('b',null,t.title));
+      if(t.details)li.appendChild(el('span','sub',t.details));
+      li.appendChild(el('span','sub',T.MONTHS[t.month-1]+' · '+T.often(t)));
+      var act=el('div','acts');
+      var e=el('button','nbtn','Edit');e.type='button';e.setAttribute('aria-label','Edit '+t.title);e.onclick=function(){openForm(t);};
+      var x=el('button','nbtn del','Delete');x.type='button';x.setAttribute('aria-label','Delete '+t.title);x.onclick=function(){closeForm();confirmId=t.id;drawOwn();};
+      act.appendChild(e);act.appendChild(x);li.appendChild(act);
+      if(confirmId===t.id)li.appendChild(confirmBox(t));
+      ul.appendChild(li);
+    });
+  }
+  function doneYears(t){
+    return Object.keys(data.ownDone).filter(function(k){return k.indexOf(t.id+'|')===0;}).map(function(k){return +k.split('|')[1];});
+  }
+  // The last year to keep if a repeating item is stopped now, or null if there is nothing to keep.
+  function keepThrough(t){
+    if(T.isOnce(t))return null;
+    var y=doneYears(t);
+    y.push(t.month<now.month||data.ownDone[t.id+'|'+now.year]?now.year:now.year-1);
+    var last=Math.max.apply(null,y);
+    if(!T.fits(t.year_parity,last))last--;
+    if(t.last_year!=null&&t.last_year<=last)return null;
+    return last>=t.first_year?last:null;
+  }
+  function confirmBox(t){
+    var cf=el('div','confirm'),keep=keepThrough(t),n=doneYears(t).length;
+    cf.appendChild(el('p',null,(keep!=null?'Stop repeating keeps the record through '+keep+'. ':'')+
+      'Delete completely removes the item'+(n?' and its check marks ('+n+(n===1?' year':' years')+')':'')+'. That can’t be undone.'));
+    var row=el('div','saverow');
+    function run(q,msg){
+      Array.prototype.forEach.call(row.children,function(b){b.disabled=true;});
+      q.select().then(function(r){
+        confirmId=null;
+        if(r.error||!r.data||!r.data.length)bad('That did not save. Please try again.');else say(msg);
+        load();
+      });
+    }
+    if(keep!=null){
+      var s=el('button','btn-save','Stop repeating');s.type='button';
+      s.onclick=function(){run(sb.from('personal_todos').update({last_year:keep}).eq('id',t.id),'Stopped after '+keep+'. Earlier years are kept.');};
+      row.appendChild(s);
+    }
+    var d=el('button','btn-del solid','Delete completely');d.type='button';
+    d.onclick=function(){run(sb.from('personal_todos').delete().eq('id',t.id),'Deleted.');};
+    var k=el('button','btn-cancel','Keep it');k.type='button';k.onclick=function(){confirmId=null;drawOwn();};
+    row.appendChild(d);row.appendChild(k);cf.appendChild(row);return cf;
+  }
+  $('new-btn').onclick=function(){openForm(null);};
+  load();
+});
+</script>
+</body></html>
