@@ -14,14 +14,14 @@
 
 
 .yearcard{background:#fff;border-radius:18px;padding:14px 34px 18px;text-align:center;min-width:200px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
-.yearcard span{display:block;font-size:var(--fs-md);font-weight:700;color:var(--muted-dark)}
-.yearcard label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:var(--fs-md);align-items:center;margin-top:8px}
-.yearcard select{min-height:46px;min-width:140px}
+.yearcard label{display:block;font-size:var(--fs-md);font-weight:700;color:var(--muted-dark)}
+.yearcard select.bigyear{font:400 clamp(3.5rem,9vw,5.5rem)/1.1 'Young Serif',Georgia,serif;color:var(--cobalt);background:#fff;border:2px solid var(--cobalt);border-radius:14px;padding:2px 12px;min-width:220px;cursor:pointer;text-align:center;text-align-last:center}
+.yearcard select.bigyear:focus-visible{outline:3px solid var(--persimmon);outline-offset:2px}
 @media (min-width:1100px){.banner-in.ybn{position:relative;min-height:270px}.banner-in.ybn .yearcard{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}}
 @media (max-width:1099px){.yearcard{align-self:center}}
-.yearcard b{display:block;font:400 clamp(3.5rem,9vw,5.5rem)/1.05 'Young Serif',Georgia,serif;color:var(--cobalt)}
-.mlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
-.mi{border:1px solid var(--edge);border-radius:14px;padding:16px 18px;background:#fff;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.mlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:700px){.mlist{grid-template-columns:1fr}}
+.mi{border:1px solid var(--edge);border-radius:14px;padding:16px 18px;background:#fff;display:flex;gap:12px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap;min-width:0}
 .mi .mn{font:400 var(--fs-lg) 'Young Serif',Georgia,serif;display:block}
 .mi .ln{display:block;font-size:var(--fs-md);color:var(--ink);margin-top:2px}
 .mi .ln b{font-weight:700}
@@ -54,7 +54,7 @@
 <section class="banner hst" aria-labelledby="pg-title"><div class="banner-in ybn" style="padding:32px 24px 40px;align-items:center;justify-content:space-between;gap:20px">
 <div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0"><span class="eyebrow">Program Chair</span>
 <h1 id="pg-title" style="margin:0">Program Planning</h1><p class="stat-line">Plan each month&rsquo;s program and workshop.</p></div>
-<div class="yearcard"><span>Planning year</span><b id="yr-big" role="status" aria-live="polite">&nbsp;</b><label>Change year<select class="field" id="year"></select></label></div>
+<div class="yearcard"><label for="year">Planning year</label><select id="year" class="bigyear"></select></div>
 </div></section>
 <div class="mwrap" style="max-width:900px" id="content">
 <a class="backlink" href="program-chair.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to Program Chair</a>
@@ -106,7 +106,7 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('program_chair');}},fu
     sel.value=year;
   }
   function draw(){
-    $('yr-h').textContent='The year at a glance, '+year;$('yr-big').textContent=year;document.title='Program Planning '+year;
+    $('yr-h').textContent='The year at a glance, '+year;document.title='Program Planning '+year;
     var ul=$('list');ul.textContent='';var np=0,nd=0;
     for(var m=1;m<=12;m++){
       var r=rows[key(year,m)],li=el('li','mi'),tx=el('span');tx.style.cssText='flex:1 1 280px;min-width:0';
