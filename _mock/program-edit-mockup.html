@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MOCKUP: Plan a month</title>
+<link rel="icon" href="../assets/icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261118f">
+<style>
+.nform{border:1px solid var(--edge);border-radius:14px;padding:22px;background:#fff;display:flex;flex-direction:column;gap:16px}
+.nform h2{margin:0;font:400 var(--fs-xl) 'Young Serif',Georgia,serif}
+.nform label.l{display:block;font-weight:600;font-size:var(--fs-md);margin:0 0 6px}
+.nform .hint{margin:4px 0 0;font-size:var(--fs-sm);color:var(--muted)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px}
+.radios{display:flex;gap:22px;flex-wrap:wrap}.radios label{display:flex;gap:8px;align-items:center;font-weight:600;min-height:44px}
+.radios input,.chk input{width:22px;height:22px}
+.chk{display:flex;gap:10px;align-items:center;font-weight:600;min-height:44px}
+.drop{border:2px dashed #9AA6C4;border-radius:12px;padding:10px 18px;font-weight:600;color:var(--cobalt);cursor:pointer;display:inline-flex;min-height:44px;align-items:center;background:var(--mist-lt)}
+.tile2{border:1px solid var(--edge);border-radius:12px;background:var(--mist);padding:10px 16px;display:flex;flex-direction:column;gap:2px}
+.tile2 span{font-size:var(--fs-sm);font-weight:600;color:var(--muted-dark)}.tile2 b{font-size:var(--fs-xl);color:var(--cobalt)}.tile2 small{font-size:var(--fs-sm);color:var(--muted)}
+
+/* ---- NEW: the Program / Workshop buttons ---- */
+.mockbar{background:#FFF1D6;color:#7A4B00;border-radius:10px;padding:10px 14px;font-size:var(--fs-sm);font-weight:600}
+.switch{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sw{appearance:none;text-align:left;font:inherit;cursor:pointer;border:2px solid var(--cobalt);background:#fff;color:var(--ink);border-radius:16px;padding:14px 18px;display:flex;gap:14px;align-items:center;min-height:84px}
+.sw .ic{flex:none;width:46px;height:46px;border-radius:12px;background:var(--mist);color:var(--cobalt);display:flex;align-items:center;justify-content:center}
+.sw b{display:block;font:400 var(--fs-lg) 'Young Serif',Georgia,serif}
+.sw small{display:block;font-size:var(--fs-sm);color:var(--muted-dark);margin-top:2px}
+.sw[aria-selected="true"]{background:var(--cobalt);color:#fff}
+.sw[aria-selected="true"] small{color:#E4ECFA}
+.sw[aria-selected="true"] .ic{background:#fff}
+.sw:focus-visible{outline:3px solid var(--persimmon);outline-offset:2px}
+@media (max-width:560px){.switch{grid-template-columns:1fr}}
+.pane[hidden]{display:none}
+.pane{display:flex;flex-direction:column;gap:16px}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap}
+.hrow .left{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.hrow .btns{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.hrow .btns .nbtn{justify-content:center}
+.nbtn[aria-expanded="true"]{background:var(--cobalt);color:#fff}
+
+/* ---- inline cost cards (open in place, no save needed) ---- */
+.acard{border:1px solid var(--edge);border-radius:14px;padding:18px 20px;background:var(--cream);display:flex;flex-direction:column;gap:14px}
+.acard[hidden]{display:none}
+.acard h3{margin:0;font:400 var(--fs-lg) 'Young Serif',Georgia,serif}
+.crow{display:grid;grid-template-columns:minmax(120px,2fr) minmax(80px,1fr) minmax(70px,1fr) minmax(90px,1fr) auto;gap:10px;align-items:end;border:1px solid var(--edge);border-radius:12px;padding:12px;background:#fff}
+.crow.ro{background:#F4F1EA}
+.crow label{display:block;font-size:var(--fs-sm);font-weight:600;color:var(--muted);margin-bottom:4px}
+.crow .calc{min-height:46px;display:flex;align-items:center;font-weight:700}
+.crow .calc.ro{font-weight:600;color:var(--muted-dark)}
+.clist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+@media (max-width:720px){.crow{grid-template-columns:1fr 1fr}.crow .x{grid-column:1/-1}}
+.panel{border:1px solid var(--edge);border-radius:12px;padding:14px 18px;background:#fff;display:flex;flex-direction:column;gap:8px}
+.panel .tr{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:baseline}
+.panel .tr.big{font-size:var(--fs-xl);font-weight:700;border-top:1px solid var(--edge);padding-top:10px;color:var(--cobalt)}
+.panel .tr.hl{background:var(--mist);border-radius:8px;padding:8px 10px;font-weight:700}
+.panel .note{margin:0;font-size:var(--fs-sm);color:var(--muted)}
+.tied{font-size:var(--fs-sm);font-weight:600;color:var(--muted-dark)}
+.fx{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.fx .r{text-align:right}.fx .r small{display:block;font-size:var(--fs-sm);font-weight:600;color:var(--muted)}.fx .r b{font-size:var(--fs-xl);color:var(--cobalt)}
+.saveline{border:1px solid var(--edge);border-radius:12px;background:var(--mist);padding:12px 16px;font-size:var(--fs-md)}
+.hidden{display:none!important}
+.pl{display:flex;flex-direction:column;gap:12px;margin-bottom:10px}
+.pi{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;border:1px solid var(--edge);border-radius:12px;padding:12px;background:#FBFAF6}
+.pi img{width:140px;max-height:140px;object-fit:contain;background:var(--sand);border-radius:8px}
+.pi .side{flex:1 1 240px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.pi .main{font-size:var(--fs-sm);font-weight:700;color:#1E5A33}
+</style>
+</head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-head"><div class="wrap">
+<div class="head-top">
+<a class="brand" href="#"><img src="../assets/icons/icon-104.png" alt=""><span><b>Quilter&rsquo;s Guild</b><span>of Parker County</span></span></a>
+<nav class="head-actions" aria-label="Home and account">
+<a class="homelink" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"></path></svg>Home</a>
+<span class="whoami"><span class="avatar sm" aria-hidden="true"></span><span class="who"><b>Rex</b><small>Program Chair</small></span></span>
+<button type="button" class="pill out">Sign out</button>
+</nav></div></div></header>
+<main id="main">
+<section class="banner hst" aria-labelledby="pg-title"><div class="banner-in" style="padding:32px 24px 40px;align-items:center;justify-content:space-between;gap:20px">
+<div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0"><span class="eyebrow">Program Chair</span>
+<h1 id="pg-title" style="margin:0">February 2027</h1><p class="stat-line">Choose Program or Workshop. Costs can be worked out before you save. Nothing shows until you publish.</p></div>
+</div></section>
+<div class="mwrap" style="max-width:900px" id="content">
+<a class="backlink" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to Program Planning</a>
+<p class="mockbar">MOCKUP only. Nothing here is saved. This is a brand-new month (never saved), to show that costs work first.</p>
+
+<form class="nform" id="form" novalidate onsubmit="return false">
+
+<!-- THE TWO BUTTONS -->
+<div class="switch" role="tablist" aria-label="What to plan">
+<button type="button" class="sw" role="tab" id="tab-prog" aria-selected="true" aria-controls="pane-prog">
+<span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
+<span><b>Program</b><small id="sw-prog-s">Monthly meeting · Total cost $0.00</small></span></button>
+<button type="button" class="sw" role="tab" id="tab-ws" aria-selected="false" aria-controls="pane-ws">
+<span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l9-9M13 11l-2-2 4-5 5 3-3 4-4 0zM4 20h4"/></svg></span>
+<span><b>Workshop</b><small id="sw-ws-s">No workshop yet · Total cost $0.00</small></span></button>
+</div>
+
+<!-- ========== PROGRAM ========== -->
+<section class="pane" id="pane-prog" role="tabpanel" aria-labelledby="tab-prog">
+<div class="hrow">
+<div class="left"><h2>Program</h2>
+<div class="tile2"><span>Total cost of the program</span><b id="pc-total">$0.00</b><small>Not shown to members.</small></div></div>
+<div class="btns"><button type="button" class="nbtn" id="pa-btn" aria-expanded="false" aria-controls="pa-card">Perform a Program Cost Analysis</button></div>
+</div>
+
+<div class="acard" id="pa-card" hidden>
+<h3>Program costs</h3>
+<div class="two" style="align-items:end">
+<div><label class="l" for="pg-fee">Program Fee ($)</label><input class="field" id="pg-fee" inputmode="decimal" placeholder="0">
+<p class="hint">The speaker&rsquo;s fee for the meeting program. Not shown to members.</p></div>
+<div><button type="button" class="nbtn" id="pm-btn" aria-expanded="false">Miscellaneous costs</button>
+<p class="hint">Travel, lodging, meals and anything else. Choose how much goes to the program.</p></div>
+</div>
+<div id="pm-box" class="hidden">
+<ul class="clist" id="pm-list"></ul>
+<div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap"><button type="button" class="nbtn solid" id="pm-add">Add a cost</button><button type="button" class="nbtn" id="pm-done">Done</button></div>
+</div>
+<div class="panel">
+<div class="tr"><span>Program Fee</span><b id="pt-fee">$0.00</b></div>
+<div class="tr"><span>Miscellaneous costs to the program</span><b id="pt-misc">$0.00</b></div>
+<div class="tr big"><span>Total cost of the program</span><b id="pt-all">$0.00</b></div>
+<p class="note">Not shown to members. Saved with the month.</p>
+</div>
+</div>
+
+<div class="two">
+<div><label class="l" for="p-date">Date</label><input class="field" type="date" id="p-date"></div>
+<div><label class="l" for="p-time">Time</label><input class="field" id="p-time" placeholder="e.g., 6:30 PM"></div>
+</div>
+<div><label class="l" for="p-place">Place</label><input class="field" id="p-place" placeholder="Leave blank to use the usual meeting place"></div>
+<div class="two">
+<div><label class="l" for="p-speaker">Speaker</label><input class="field" id="p-speaker"></div>
+<div><label class="l" for="p-site">Speaker&rsquo;s website (optional)</label><input class="field" id="p-site" placeholder="https://"></div>
+</div>
+<div><label class="l" for="p-title">Program title</label><input class="field" id="p-title"></div>
+<div><label class="l" for="p-about">About the program</label><textarea class="field" id="p-about" rows="5" style="min-height:120px"></textarea>
+<p class="hint">Type it or paste it in from a Word document.</p></div>
+<div><label class="l" for="p-bio">About the speaker</label><textarea class="field" id="p-bio" rows="4" style="min-height:100px"></textarea></div>
+<div><span class="l" style="display:block;font-weight:600;font-size:var(--fs-md);margin-bottom:6px">Speaker photos (optional)</span>
+<div class="pl" id="pp-list"></div>
+<label class="drop" for="pp-file">Add photos</label><input type="file" id="pp-file" accept="image/jpeg,image/png" multiple class="hidden">
+<p class="hint">JPG or PNG, up to 6. The first photo is the main one; use &ldquo;Make main&rdquo; to change it.</p></div>
+</section>
+
+<!-- ========== WORKSHOP ========== -->
+<section class="pane" id="pane-ws" role="tabpanel" aria-labelledby="tab-ws" hidden>
+<div class="hrow">
+<div class="left"><h2>Workshop</h2>
+<div class="tile2"><span>Total cost of the workshop</span><b id="wc-total">$0.00</b><small>Not shown to members.</small></div></div>
+<div class="btns"><button type="button" class="nbtn" id="wa-btn" aria-expanded="false" aria-controls="wa-card">Perform Workshop Cost Analysis</button>
+<button type="button" class="nbtn" id="wf-btn" aria-expanded="false" aria-controls="wf-card">Perform Workshop Fee Analysis</button></div>
+</div>
+<p class="hint" style="margin:0">Leave the workshop blank if there is none this month.</p>
+
+<div id="ws-body" style="display:flex;flex-direction:column;gap:16px">
+
+<div class="acard" id="wa-card" hidden>
+<h3>Workshop costs</h3>
+<div class="two" style="align-items:end">
+<div><label class="l" for="wk-fee">Workshop Fee ($)</label><input class="field" id="wk-fee" inputmode="decimal" placeholder="0">
+<p class="hint">The speaker&rsquo;s fee for teaching the workshop. Not shown to members.</p></div>
+<div><button type="button" class="nbtn" id="wm-btn" aria-expanded="false">Miscellaneous costs</button>
+<p class="hint">Costs shared with the program, plus any only the workshop has.</p></div>
+</div>
+<div id="wm-box" class="hidden">
+<ul class="clist" id="wm-list"></ul>
+<div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap"><button type="button" class="nbtn solid" id="wm-add">Add a workshop cost</button><button type="button" class="nbtn" id="wm-done">Done</button></div>
+<p class="hint">Costs from the program analysis are tied to it: change them on the Program side. The workshop gets 100 minus the program&rsquo;s percent.</p>
+</div>
+<div class="panel">
+<div class="tr"><span>Workshop Fee</span><b id="wt-fee">$0.00</b></div>
+<div class="tr"><span>Miscellaneous costs to the workshop</span><b id="wt-misc">$0.00</b></div>
+<div class="tr big"><span>Total cost of the workshop</span><b id="wt-all">$0.00</b></div>
+<p class="note">Not shown to members. Saved with the month.</p>
+</div>
+</div>
+
+<div class="acard" id="wf-card" hidden>
+<h3>Fee analysis</h3>
+<div class="panel">
+<div class="tr"><span>Total cost of the workshop</span><b id="fa-cost">$0.00</b></div>
+<div class="tr"><span>Maximum Workshop Subsidy (set on the President&rsquo;s Page)</span><b>20%</b></div>
+<div class="tr hl"><span>Maximum subsidy</span><b id="fa-sub">$0.00</b></div>
+</div>
+<div class="panel"><div class="fx">
+<div><label class="l" for="fa-att" style="margin:0 0 6px">Average workshop attendance</label><input class="field" id="fa-att" inputmode="numeric" value="15" style="max-width:140px"></div>
+<div class="r"><small>Fee to break even at this attendance</small><b id="fa-be">$0.00</b>
+<small style="margin-top:8px">Fee to break even if the Guild pays the maximum subsidy</small><b id="fa-bes">$0.00</b></div>
+</div></div>
+</div>
+
+<div class="radios" role="radiogroup" aria-label="Workshop speaker">
+<label><input type="radio" name="wsame" checked> Same speaker as the program</label>
+<label><input type="radio" name="wsame"> A different speaker</label></div>
+<div class="two">
+<div><label class="l" for="ws-date">Date</label><input class="field" type="date" id="ws-date"></div>
+<div><label class="l" for="ws-time">Time</label><input class="field" id="ws-time" placeholder="e.g., 9:00 AM to 3:00 PM"></div>
+</div>
+<div><label class="l" for="ws-place">Place</label><input class="field" id="ws-place" placeholder="Leave blank to use the program place"></div>
+<div><label class="l" for="ws-title">Workshop title</label><input class="field" id="ws-title"></div>
+<div class="two">
+<div><label class="l" for="ws-fee">Fee for members ($)</label><input class="field" id="ws-fee" inputmode="decimal" placeholder="e.g., 35"></div>
+<div><label class="l" for="ws-spots">Number of spots</label><input class="field" id="ws-spots" inputmode="numeric"></div>
+<div><label class="l" for="ws-last">Last date to register</label><input class="field" type="date" id="ws-last"></div>
+<div><label class="l" for="ws-level">Skill level</label><input class="field" id="ws-level" placeholder="e.g., Confident beginner"></div>
+</div>
+<div class="two">
+<div><label class="l" for="ws-kit">Kit fee ($, if any)</label><input class="field" id="ws-kit" inputmode="decimal"></div>
+<div><label class="l" for="ws-kitto">Kit fee is paid to</label><input class="field" id="ws-kitto" placeholder="e.g., The speaker, at the workshop"></div>
+</div>
+<div><label class="l" for="ws-kitdesc">What the kit includes</label><input class="field" id="ws-kitdesc"></div>
+<label class="chk"><input type="checkbox" id="ws-kitguild"> The Guild collects the kit fee with the registration (leave unticked if it is paid to the speaker)</label>
+<div><label class="l" for="ws-pay">Payment link (optional)</label><input class="field" id="ws-pay" inputmode="url" placeholder="https://">
+<p class="hint">The Zeffy link people use to pay. Add it when the payment form is ready.</p></div>
+<div><label class="l" for="ws-desc">About the workshop</label><textarea class="field" id="ws-desc" rows="5" style="min-height:120px"></textarea></div>
+<div><span class="l" style="display:block;font-weight:600;font-size:var(--fs-md);margin-bottom:6px">Workshop photos (optional)</span>
+<div class="pl" id="wp-list"></div>
+<label class="drop" for="wp-file">Add photos</label><input type="file" id="wp-file" accept="image/jpeg,image/png" multiple class="hidden">
+<p class="hint">JPG or PNG, up to 6. The first photo is the main one; use &ldquo;Make main&rdquo; to change it.</p></div>
+<div><span class="l" style="display:block;font-weight:600;font-size:var(--fs-md);margin-bottom:6px">Patterns &amp; materials</span>
+<p class="hint" style="margin:0 0 8px">A file stays locked until the Workshop Manager accepts a person&rsquo;s registration, unless you untick &ldquo;Hide file until registered&rdquo; for it. PDF, JPG, PNG or Word files, up to 20 MB each. Files are kept with the month and saved when you press Save.</p>
+<ul class="pl" id="mat-list" style="list-style:none;padding:0;margin:0 0 10px"></ul>
+<label class="drop" for="mat-file">Add files</label><input type="file" id="mat-file" class="hidden" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"></div>
+</div>
+</section>
+
+<hr style="border:0;border-top:1px solid var(--edge);width:100%;margin:6px 0">
+<fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:700;font-size:var(--fs-md);margin-bottom:6px">Who can see this month</legend>
+<div class="radios" role="radiogroup">
+<label><input type="radio" name="stat" checked> Draft (planners only)</label>
+<label><input type="radio" name="stat"> Published (everyone)</label></div></fieldset>
+<p class="saveline">One Save covers both Program and Workshop, including the cost analyses, even if you have only looked at one of them.</p>
+<div class="saverow"><button type="submit" class="btn-save" id="f-save">Save this month</button>
+<a class="btn-cancel" href="#" style="display:inline-flex;align-items:center;text-decoration:none">Cancel</a></div>
+</form>
+</div>
+</main>
+<footer class="site-foot"><div class="wrap">
+<div><b>Quilter&rsquo;s Guild of Parker County</b><span>[Mailing address] &middot; [City], TX [ZIP]</span><br><a href="#">Privacy Notice</a></div>
+<span style="align-self:flex-end">&copy; 2026 Quilter&rsquo;s Guild of Parker County</span>
+</div></footer>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+function usd(x){return '$'+(Math.round(x*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function n(v){v=parseFloat(String(v).replace(/[$,]/g,''));return isNaN(v)?0:v;}
+function pc(v){v=n(v);return Math.max(0,Math.min(100,v));}
+
+// shared list of miscellaneous costs: {cat, amt, pct (to program), wsOnly}
+var costs=[{cat:'Travel',amt:'',pct:'100'},{cat:'Lodging',amt:'',pct:'100'},{cat:'Meals',amt:'',pct:'100'}];
+
+function fld(label,val,onin,extra){
+  var d=document.createElement('div'),l=document.createElement('label');l.textContent=label;d.appendChild(l);
+  var i=document.createElement('input');i.className='field';i.value=val;if(extra)i.inputMode=extra;
+  i.addEventListener('input',function(){onin(i.value);});d.appendChild(i);return d;
+}
+function calc(label,text,ro){var d=document.createElement('div');var l=document.createElement('label');l.textContent=label;d.appendChild(l);
+  var c=document.createElement('div');c.className='calc'+(ro?' ro':'');c.textContent=text;d.appendChild(c);return {d:d,c:c};}
+function xbtn(on){var b=document.createElement('button');b.type='button';b.className='nbtn del x';b.textContent='Remove';b.addEventListener('click',on);return b;}
+
+function drawProg(){
+  var ul=$('pm-list');ul.textContent='';
+  costs.forEach(function(c,i){
+    if(c.wsOnly)return;
+    var li=document.createElement('li');li.className='crow';
+    li.appendChild(fld('Category',c.cat,function(v){c.cat=v;refresh(false);}));
+    li.appendChild(fld('Amount ($)',c.amt,function(v){c.amt=v;refresh(false);},'decimal'));
+    li.appendChild(fld('% to Program',c.pct,function(v){c.pct=v;refresh(false);},'numeric'));
+    var k=calc('Cost to Program','',false);k.c.id='pcs'+i;li.appendChild(k.d);
+    li.appendChild(xbtn(function(){costs.splice(i,1);drawProg();drawWs();refresh(true);}));
+    ul.appendChild(li);
+  });
+  if(!ul.children.length){var e=document.createElement('li');e.className='hint';e.textContent='No miscellaneous costs listed.';ul.appendChild(e);}
+}
+function drawWs(){
+  var ul=$('wm-list');ul.textContent='';
+  costs.forEach(function(c,i){
+    var li=document.createElement('li');li.className='crow'+(c.wsOnly?'':' ro');
+    if(c.wsOnly){
+      li.appendChild(fld('Category (workshop only)',c.cat,function(v){c.cat=v;refresh(false);}));
+      li.appendChild(fld('Amount ($)',c.amt,function(v){c.amt=v;refresh(false);},'decimal'));
+      var p=calc('% to Workshop','100%',false);li.appendChild(p.d);
+    }else{
+      var a=calc('Category (from Program)',c.cat||'(unnamed)',true);li.appendChild(a.d);
+      var b=calc('Amount ($)',c.amt?usd(n(c.amt)):'$0.00',true);b.c.id='wam'+i;li.appendChild(b.d);
+      var p2=calc('% to Workshop',(100-pc(c.pct))+'%',true);p2.c.id='wpc'+i;li.appendChild(p2.d);
+    }
+    var k=calc('Cost to Workshop','',false);k.c.id='wcs'+i;li.appendChild(k.d);
+    if(c.wsOnly)li.appendChild(xbtn(function(){costs.splice(i,1);drawWs();refresh(true);}));
+    else{var t=document.createElement('span');t.className='tied x';t.textContent='Tied to Program';li.appendChild(t);}
+    ul.appendChild(li);
+  });
+  if(!ul.children.length){var e=document.createElement('li');e.className='hint';e.textContent='No miscellaneous costs listed.';ul.appendChild(e);}
+}
+function refresh(redraw){
+  var pfee=n($('pg-fee').value),pm=0,wm=0;
+  costs.forEach(function(c,i){
+    var a=n(c.amt);
+    if(c.wsOnly){wm+=a;}else{pm+=a*pc(c.pct)/100;wm+=a*(100-pc(c.pct))/100;}
+    var e=$('pcs'+i);if(e)e.textContent=usd(c.wsOnly?0:a*pc(c.pct)/100);
+    var w=$('wcs'+i);if(w)w.textContent=usd(c.wsOnly?a:a*(100-pc(c.pct))/100);
+    var q=$('wpc'+i);if(q)q.textContent=(100-pc(c.pct))+'%';
+    var m=$('wam'+i);if(m)m.textContent=usd(a);
+  });
+  var wfee=n($('wk-fee').value),pt=pfee+pm,wt=hasWs()?wfee+wm:0;
+  $('pt-fee').textContent=usd(pfee);$('pt-misc').textContent=usd(pm);$('pt-all').textContent=usd(pt);$('pc-total').textContent=usd(pt);
+  $('wt-fee').textContent=usd(wfee);$('wt-misc').textContent=usd(wm);$('wt-all').textContent=usd(wt);$('wc-total').textContent=usd(wt);
+  $('fa-cost').textContent=usd(wt);$('fa-sub').textContent=usd(wt*0.20);
+  var att=n($('fa-att').value);
+  $('fa-be').textContent=att>0?usd(wt/att):'—';$('fa-bes').textContent=att>0?usd((wt-wt*0.20)/att):'—';
+  $('sw-prog-s').textContent='Monthly meeting · Total cost '+usd(pt);
+  $('sw-ws-s').textContent=(hasWs()?'Workshop planned':'No workshop this month')+' · Total cost '+usd(wt);
+}
+// No checkbox: a month has a workshop when any workshop entry is filled in.
+function hasWs(){
+  var ids=['ws-date','ws-time','ws-place','ws-title','ws-fee','ws-spots','ws-last','ws-level','ws-kit','ws-kitto','ws-kitdesc','ws-pay','ws-desc','wk-fee'];
+  for(var i=0;i<ids.length;i++){var e=$(ids[i]);if(e&&e.value.trim()&&!(ids[i]==='wk-fee'&&n(e.value)===0))return true;}
+  if(PH&&PH.wp.length)return true;if(MATS&&MATS.length)return true;
+  return costs.some(function(c){return c.wsOnly&&(c.cat||n(c.amt));});
+}
+var PH={pp:[],wp:[]},MATS=[];
+function toggleCard(btn,card,openFn){
+  var open=card.hidden;card.hidden=!open;btn.setAttribute('aria-expanded',open?'true':'false');
+  if(open&&openFn)openFn();
+}
+$('pa-btn').onclick=function(){toggleCard(this,$('pa-card'));};
+$('wa-btn').onclick=function(){toggleCard(this,$('wa-card'),function(){drawWs();refresh(true);});};
+$('wf-btn').onclick=function(){toggleCard(this,$('wf-card'),function(){refresh(true);});};
+$('pm-btn').onclick=function(){var b=$('pm-box');var o=b.classList.toggle('hidden');this.setAttribute('aria-expanded',o?'false':'true');drawProg();refresh(true);};
+$('pm-done').onclick=function(){$('pm-box').classList.add('hidden');$('pm-btn').setAttribute('aria-expanded','false');};
+$('wm-btn').onclick=function(){var o=$('wm-box').classList.toggle('hidden');this.setAttribute('aria-expanded',o?'false':'true');drawWs();refresh(true);};
+$('wm-done').onclick=function(){$('wm-box').classList.add('hidden');$('wm-btn').setAttribute('aria-expanded','false');};
+$('pm-add').onclick=function(){costs.push({cat:'',amt:'',pct:'100'});drawProg();refresh(true);};
+$('wm-add').onclick=function(){costs.push({cat:'',amt:'',pct:'0',wsOnly:true});drawWs();refresh(true);};
+['pg-fee','wk-fee','fa-att'].forEach(function(id){$(id).addEventListener('input',function(){refresh(false);});});
+Array.prototype.forEach.call(document.querySelectorAll('#pane-ws input,#pane-ws textarea'),function(e){e.addEventListener('input',function(){refresh(false);});});
+
+// the two big buttons
+function pick(which){
+  var p=which==='prog';
+  $('tab-prog').setAttribute('aria-selected',p);$('tab-ws').setAttribute('aria-selected',!p);
+  $('pane-prog').hidden=!p;$('pane-ws').hidden=p;
+}
+$('tab-prog').onclick=function(){pick('prog');};$('tab-ws').onclick=function(){pick('ws');};
+// photos (preview only) and materials (list only)
+function mk(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+function drawPh(p){
+  var box=$(p+'-list');box.textContent='';
+  PH[p].forEach(function(it,i){
+    var d=mk('div','pi'),im=mk('img');im.src=it.url;im.alt='';d.appendChild(im);
+    var sd=mk('div','side');if(i===0)sd.appendChild(mk('span','main','Main photo'));
+    var lb=mk('label','l','Describe photo '+(i+1)+' for people who cannot see it *');lb.style.cssText='margin:0;font-weight:600;font-size:var(--fs-md)';sd.appendChild(lb);
+    var inp=mk('input','field');inp.placeholder='e.g., Jane Smith holding a log cabin quilt';sd.appendChild(inp);
+    var act=mk('div');act.style.cssText='display:flex;gap:10px;flex-wrap:wrap';
+    if(i>0){var mb=mk('button','nbtn','Make main');mb.type='button';mb.onclick=function(){PH[p].splice(i,1);PH[p].unshift(it);drawPh(p);};act.appendChild(mb);}
+    var rb=mk('button','nbtn del','Remove');rb.type='button';rb.onclick=function(){PH[p].splice(i,1);drawPh(p);};act.appendChild(rb);
+    sd.appendChild(act);d.appendChild(sd);box.appendChild(d);
+  });
+  refresh(false);
+}
+['pp','wp'].forEach(function(p){$(p+'-file').addEventListener('change',function(e){
+  Array.prototype.slice.call(e.target.files||[]).forEach(function(f){if(PH[p].length<6&&/^image\/(jpeg|png)$/.test(f.type))PH[p].push({url:URL.createObjectURL(f)});});
+  e.target.value='';drawPh(p);});});
+function drawMats(){
+  var ul=$('mat-list');ul.textContent='';
+  MATS.forEach(function(f,i){
+    var li=mk('li','pi');li.style.alignItems='center';var s=mk('span',null,f.name+' ('+f.size+')');s.style.flex='1 1 200px';li.appendChild(s);
+    var lk=mk('label','chk');lk.style.cssText='min-height:0;font-weight:600;font-size:var(--fs-md)';
+    var cb=mk('input');cb.type='checkbox';cb.checked=true;lk.appendChild(cb);lk.appendChild(document.createTextNode('Hide file until registered'));li.appendChild(lk);
+    var b=mk('button','nbtn del','Remove');b.type='button';b.onclick=function(){MATS.splice(i,1);drawMats();};li.appendChild(b);ul.appendChild(li);
+  });
+  if(!MATS.length)ul.appendChild(mk('li','hint','No files yet.'));
+  refresh(false);
+}
+$('mat-file').addEventListener('change',function(e){
+  Array.prototype.slice.call(e.target.files||[]).forEach(function(f){MATS.push({name:f.name,size:f.size>=1048576?(f.size/1048576).toFixed(1)+' MB':Math.max(1,Math.round(f.size/1024))+' KB'});});
+  e.target.value='';drawMats();});
+drawMats();
+drawProg();drawWs();refresh(true);
+})();
+</script>
+</body></html>

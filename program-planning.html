@@ -13,6 +13,9 @@
 .ctools select{min-height:46px;min-width:120px}
 
 
+.yearcard{background:#fff;border-radius:18px;padding:14px 34px 18px;text-align:center;min-width:200px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.yearcard span{display:block;font-size:var(--fs-md);font-weight:700;color:var(--muted-dark)}
+.yearcard b{display:block;font:400 clamp(3.5rem,9vw,5.5rem)/1.05 'Young Serif',Georgia,serif;color:var(--cobalt)}
 .mlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
 .mi{border:1px solid var(--edge);border-radius:14px;padding:16px 18px;background:#fff;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .mi .mn{font:400 var(--fs-lg) 'Young Serif',Georgia,serif;display:block}
@@ -47,6 +50,7 @@
 <section class="banner hst" aria-labelledby="pg-title"><div class="banner-in" style="padding:32px 24px 40px;align-items:center;justify-content:space-between;gap:20px">
 <div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0"><span class="eyebrow">Program Chair</span>
 <h1 id="pg-title" style="margin:0">Program Planning</h1><p class="stat-line">Plan each month&rsquo;s program and workshop.</p></div>
+<div class="yearcard" role="status" aria-live="polite"><span>Planning year</span><b id="yr-big">&nbsp;</b></div>
 </div></section>
 <div class="mwrap" style="max-width:900px" id="content">
 <a class="backlink" href="program-chair.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to Program Chair</a>
@@ -95,11 +99,12 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('program_chair');}},fu
     var list=Object.keys(ys).map(Number).sort(function(a,b){return b-a;});
     var sel=$('year');sel.textContent='';
     list.forEach(function(y){var o=el('option',null,String(y));o.value=y;sel.appendChild(o);});
-    if(year===null)year=curYear;
+    if(year===null){var qy=+((location.search.match(/[?&]y=(\d{4})/)||[])[1]||0);year=(qy>=2000&&qy<=2100)?qy:curYear;}
+    if(!ys[year]){var o=el('option',null,String(year));o.value=year;sel.insertBefore(o,sel.firstChild);}
     sel.value=year;
   }
   function draw(){
-    $('yr-h').textContent='The year at a glance, '+year;
+    $('yr-h').textContent='The year at a glance, '+year;$('yr-big').textContent=year;document.title='Program Planning '+year;
     var ul=$('list');ul.textContent='';var np=0,nd=0;
     for(var m=1;m<=12;m++){
       var r=rows[key(year,m)],li=el('li','mi'),tx=el('span');tx.style.cssText='flex:1 1 280px;min-width:0';
@@ -127,7 +132,7 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('program_chair');}},fu
     (rs[0].data||[]).forEach(function(r){rows[r.month_on]=r;});
     fillYears();draw();
     var sv=(location.search.match(/[?&]saved=([^&]*)/)||[])[1];
-    if(sv){try{say(decodeURIComponent(sv));history.replaceState(null,'','program-planning.html');}catch(e){}}
+    if(sv){try{say(decodeURIComponent(sv));history.replaceState(null,'','program-planning.html?y='+year);}catch(e){}}
   });
 });
 
