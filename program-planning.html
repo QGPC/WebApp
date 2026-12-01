@@ -92,6 +92,14 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('program_chair');}},fu
   function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
   function say(t,cls){var n=$('status');n.textContent=t;n.className='msg '+(cls||'ok');n.style.margin='0';n.scrollIntoView({behavior:'smooth',block:'nearest'});}
   function nice(d){if(!d)return '';var p=d.split('-');return MON[+p[1]-1].slice(0,3)+' '+(+p[2]);}
+  // Put each item (title, speaker, date) in its own unbreakable piece, so a second line only starts after a dot.
+  function pieces(box,arr){
+    arr=arr.filter(Boolean);
+    arr.forEach(function(t,i){
+      var s=el('span',null,t+(i<arr.length-1?'\u00a0\u00b7':''));s.style.display='inline-block';
+      if(i)box.appendChild(document.createTextNode(' '));box.appendChild(s);
+    });
+  }
   function key(y,m){return y+'-'+(m<10?'0':'')+m+'-01';}
 
   // ---- the year at a glance ----
@@ -116,9 +124,9 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('program_chair');}},fu
       tx.appendChild(h);
       if(r){
         var a=el('span','ln'),t1=el('b',null,'Program: ');a.appendChild(t1);
-        a.appendChild(document.createTextNode([r.prog_title||'Title not set',r.prog_speaker,nice(r.prog_date)].filter(Boolean).join(' · ')));tx.appendChild(a);
+        pieces(a,[r.prog_title||'Title not set',r.prog_speaker,nice(r.prog_date)]);tx.appendChild(a);
         var w=el('span','ln');w.appendChild(el('b',null,'Workshop: '));
-        w.appendChild(document.createTextNode(r.has_workshop?[r.ws_title||'Title not set',nice(r.ws_date)].filter(Boolean).join(' · '):'None this month'));tx.appendChild(w);
+        if(r.has_workshop)pieces(w,[r.ws_title||'Title not set',nice(r.ws_date)]);else w.appendChild(document.createTextNode('None this month'));tx.appendChild(w);
       }else tx.appendChild(el('span','ln none','Nothing planned yet.'));
       li.appendChild(tx);
       var b=el('a','nbtn'+(r?'':' solid'),r?'Edit':'Add');b.href='program-edit.html?m='+key(year,m).slice(0,7);
