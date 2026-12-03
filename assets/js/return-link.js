@@ -4,7 +4,7 @@
 (function(){
   var FROM={
     'bees-manage':'Beekeeper',
-    'board':'Board',
+    'board':'Board Meeting',
     'block-of-the-month-manage':'Block of the Month Chair',
     'calendars-manage':'Calendars',
     'charities-manage':'Manage Charities',
