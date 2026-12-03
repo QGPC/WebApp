@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/site.css?v=20261201a">
-<link rel="stylesheet" href="assets/css/board.css?v=20261203a">
+<link rel="stylesheet" href="assets/css/board.css?v=20261203b">
 </head><body>
 <a class="skip" href="#main">Skip to main content</a>
 <header class="site-head"><div class="wrap">
@@ -36,8 +36,16 @@
 <a class="acard hidden" id="c-minutes" href="board-minutes.html"><img width="44" height="44" src="assets/tiles/newsletters.svg" alt=""><span class="tx"><b>Minutes</b><span id="c-minutes-s">Read board meeting minutes</span></span></a>
 <a class="acard hidden" id="c-attend" href="board-attendance.html"><img width="44" height="44" src="assets/icons/i-attendance.svg" alt=""><span class="tx"><b>Take Attendance</b><span id="c-attend-s">Check in the Board and confirm a quorum</span></span></a>
 <a class="acard hidden" id="c-reports" href="board-reports.html"><img width="44" height="44" src="assets/icons/i-export.svg" alt=""><span class="tx"><b>Financial Reports</b><span id="c-reports-s">Read the financial reports</span></span></a>
-<a class="acard hidden" id="c-todo" href="my-todos.html?back=board"><img width="44" height="44" src="assets/tiles/board-todo.svg" alt=""><span class="tx"><b>My To-Do List</b><span id="c-todo-s">Items assigned to you, and your own private items</span></span></a>
 </div>
+<section class="card hcard hidden" id="todo-card" aria-labelledby="todo-h"><div class="hcard-h"><h2 id="todo-h">Board To-Do List</h2><button type="button" class="nbtn" id="todo-min" aria-expanded="true" aria-controls="todo-body">Minimize</button></div>
+<p id="todo-err" class="msg err hidden" role="alert"></p>
+<div id="todo-body">
+<label class="ypick tdpick">Show<select class="field" id="todo-period"><option value="month">Current month</option><option value="next3">Next 3 months</option><option value="next12">Next 12 months</option></select></label>
+<div class="tdview hidden" id="todo-view" role="group" aria-label="Which to-do items to show"><button type="button" class="nbtn" data-v="mine">Only mine</button><button type="button" class="nbtn" data-v="all">All items</button></div>
+<ul class="tdlist" id="todo-list"></ul><p class="muted hidden" id="todo-none"></p>
+<p class="msg ok hidden" id="todo-note" role="status"></p>
+<div class="ptacts"><button type="button" class="nbtn solid" id="todo-add">Add my own item</button><a class="nbtn" href="my-todos.html?back=board">My To-Do List</a><a class="nbtn hidden" id="todo-manage" href="board-todos-manage.html?back=board">Manage the Board To-Do List</a></div>
+<div id="todo-form"></div></div></section>
 <section class="access" aria-labelledby="access-title"><div><h2 id="access-title">Who can use this page</h2><p>The Executive Board, committee chairs, Administrators and the Superuser. Other members don&rsquo;t see the Board button.</p></div></section>
 </div>
 </main>
@@ -53,6 +61,8 @@
 <script src="assets/js/tilebar.js?v=20261203a"></script>
 <script src="assets/js/shell.js?v=20261118f"></script>
 <script src="assets/js/board.js?v=20261203a"></script>
+<script src="assets/js/board-todos.js?v=20261201a"></script>
+<script src="assets/js/todo-card.js?v=20261203b"></script>
 <script>
 QGPCShell.start({need:function(c){return QGPCBoard.can(c).board;}},function(c){
   var $=function(i){return document.getElementById(i)},can=QGPCBoard.can(c);
@@ -60,8 +70,9 @@ QGPCShell.start({need:function(c){return QGPCBoard.can(c).board;}},function(c){
   if(can.secretary)$('c-minutes-s').textContent='Add, change, publish and approve minutes';
   if(can.reports)$('c-reports-s').textContent='Add, change and publish financial reports';
   else if(can.secretary)$('c-reports-s').textContent='Read the reports and mark them approved';
-  if(can.todoAll){var t=$('c-todo');t.href='board-todos-manage.html?back=board';t.querySelector('b').textContent='Board To-Do List';$('c-todo-s').textContent='Assign tasks and see everyone\u2019s status';}
-  ['c-agenda','c-minutes','c-reports','c-todo'].forEach(function(i){$(i).classList.remove('hidden');});
+  if(can.todoAll)$('todo-manage').classList.remove('hidden');
+  QGPCTodoCard(c.member,c.roles,c.isAdmin,c.has);
+  ['c-agenda','c-minutes','c-reports'].forEach(function(i){$(i).classList.remove('hidden');});
   if(can.secretary)$('c-attend').classList.remove('hidden');
 });
 </script>
