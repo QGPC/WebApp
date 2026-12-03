@@ -23,6 +23,7 @@ ul.docs .sub{font-size:var(--fs-sm)}
 .bform h2{margin:0 0 8px;font-size:var(--fs-xl)}
 .bform label{display:block;font-size:var(--fs-md);margin-top:8px}
 .bform label.check{display:flex}
+.bform .bchoice{border:0;margin:8px 0 0;padding:0}.bform .bchoice legend{padding:0;font-size:var(--fs-md)}
 .bform textarea.field{min-height:200px}
 .bform .sub{margin:0 0 8px;font-size:var(--fs-sm)}
 .counts{display:flex;gap:12px;flex-wrap:wrap}.counts div{flex:1 1 0;min-width:88px;background:rgba(1,52,78,.90);border-radius:14px;padding:14px 20px}

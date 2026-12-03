@@ -150,7 +150,7 @@ window.QGPCBoardDocs=function(kind,ctx){
     var f=el('form','bform');f.noValidate=true;
     f.appendChild(el('h2',null,(d?'Edit ':'Add ')+(d?(kind==='agenda'?'the agenda':'the '+K.one):(kind==='agenda'?'an agenda':kind==='minutes'?'minutes':'a financial report'))));
     function field(label,input){var l=el('label',null,label);l.appendChild(input);f.appendChild(l);return input;}
-    var date,title,text,file,drop;
+    var date,title,text,file,mode;
     if(kind==='reports'){
       date=el('input','field');date.type='date';date.value=d?d.report_date:B.today();field('Report date',date);
     }else{
@@ -174,16 +174,34 @@ window.QGPCBoardDocs=function(kind,ctx){
       date.value=def;field('Meeting (from the President’s Calendar)',date);
     }
     if(kind!=='agenda'){title=el('input','field');title.maxLength=150;title.value=d?d.title:(kind==='minutes'?'Board meeting minutes':'');field('Title',title);}
-    if(kind!=='reports'){
-      text=el('textarea','field');text.maxLength=kind==='agenda'?10000:40000;text.value=d?d.body:'';
-      field(kind==='agenda'?'Agenda items, one per line':'Type the minutes here, or attach a file below',text);
+    // Agendas are typed or uploaded as a PDF. Minutes and reports are always uploaded.
+    var cur=d&&d.file_name?' Current file: '+d.file_name+'.':'';
+    var textwrap,filewrap,note;
+    if(kind==='agenda'){
+      var set=el('fieldset','bchoice');set.appendChild(el('legend',null,'How would you like to add it?'));
+      var start=d&&d.file_path&&!d.body?'pdf':'type';
+      var radios=[['type','Type it'],['pdf','Upload a PDF']].map(function(o){
+        var l=el('label','check'),r=el('input');r.type='radio';r.name='agmode';r.value=o[0];r.checked=o[0]===start;
+        r.onchange=function(){mode=o[0];swap();};
+        l.appendChild(r);l.appendChild(document.createTextNode(o[1]));set.appendChild(l);return r;
+      });
+      f.appendChild(set);mode=start;
+      textwrap=el('div');text=el('textarea','field');text.maxLength=10000;text.value=d?d.body:'';
+      var tl=el('label',null,'Agenda items, one per line');tl.appendChild(text);textwrap.appendChild(tl);
+      if(d&&d.file_name)textwrap.appendChild(el('p','sub','Saving a typed agenda removes the file '+d.file_name+'.'));
+      f.appendChild(textwrap);
     }
-    file=el('input','field');file.type='file';file.accept=Object.keys(B.TYPES).map(function(x){return '.'+x;}).join(',');
-    field(kind==='reports'?(d?'Replace the file (optional)':'File'):'Attach a file (optional)',file);
-    f.appendChild(el('p','sub','PDF, Word, Excel or CSV, up to 20 MB.'+(d&&d.file_name?' Current file: '+d.file_name+'.':'')));
-    if(d&&d.file_path&&kind!=='reports'){
-      var l=el('label','check');drop=el('input');drop.type='checkbox';l.appendChild(drop);l.appendChild(document.createTextNode('Remove the current file'));f.appendChild(l);
+    filewrap=el('div');file=el('input','field');file.type='file';
+    file.accept=kind==='agenda'?'.pdf,application/pdf':Object.keys(B.TYPES).map(function(x){return '.'+x;}).join(',');
+    var fl=el('label',null,kind==='agenda'?(d&&d.file_path?'Replace the PDF (optional)':'PDF file'):(d&&d.file_path?'Replace the file (optional)':'File'));
+    fl.appendChild(file);filewrap.appendChild(fl);
+    filewrap.appendChild(el('p','sub',(kind==='agenda'?'PDF only':'PDF, Word, Excel or CSV')+', up to 20 MB.'+cur));
+    if(d&&d.body&&kind!=='reports'){
+      note=el('p','sub',kind==='agenda'?'Saving a PDF replaces the typed items.':'Saving replaces the typed minutes with the uploaded file.');filewrap.appendChild(note);
     }
+    f.appendChild(filewrap);
+    function swap(){textwrap.classList.toggle('hidden',mode!=='type');filewrap.classList.toggle('hidden',mode!=='pdf');}
+    if(kind==='agenda')swap();
     if(d&&d.approved_on)f.appendChild(el('p','msg err','This is marked approved. Saving a change removes the approval.'));
     if(!d)f.appendChild(el('p','sub','It is saved as a draft until you publish it.'));
     var err=el('p','msg err hidden');err.setAttribute('role','alert');f.appendChild(err);
@@ -196,14 +214,17 @@ window.QGPCBoardDocs=function(kind,ctx){
       rec[K.date]=date.value;
       if(!rec[K.date]){bad('Choose a date.');return;}
       if(title){rec.title=title.value.trim();if(!rec.title){bad('Enter a title.');return;}}
-      if(text)rec.body=text.value.trim();
+      var typed=kind==='agenda'&&mode==='type';
+      if(typed){up=null;rec.body=text.value.trim();if(!rec.body){bad('Enter the agenda items.');return;}}
       if(up){
+        if(kind==='agenda'&&B.ext(up.name)!=='pdf'){bad('Choose a PDF file.');return;}
         if(!B.TYPES[B.ext(up.name)]){bad('Choose a PDF, Word, Excel or CSV file.');return;}
         if(up.size>B.MAX){bad('That file is larger than 20 MB. Please make it smaller and try again.');return;}
       }
-      var keeps=d&&d.file_path&&!(drop&&drop.checked);
-      if(kind==='reports'&&!up&&!keeps){bad('Choose the report file.');return;}
-      if(kind!=='reports'&&!rec.body&&!up&&!keeps){bad(kind==='agenda'?'Enter the agenda items or attach a file.':'Type the minutes or attach a file.');return;}
+      if(!typed&&!up&&!(d&&d.file_path)){bad(kind==='agenda'?'Choose the agenda PDF.':kind==='minutes'?'Choose the minutes file.':'Choose the report file.');return;}
+      // A file replaces anything typed earlier.
+      if(!typed&&kind!=='reports')rec.body='';
+      var drop=typed&&!!(d&&d.file_path);
       busy=true;save.disabled=true;
       var path=null;
       var first=Promise.resolve();
@@ -213,13 +234,13 @@ window.QGPCBoardDocs=function(kind,ctx){
           if(r.error){path=null;throw r.error;}
           rec.file_path=path;rec.file_name=up.name.slice(-200);rec.size_bytes=up.size;
         });
-      }else if(drop&&drop.checked){rec.file_path=null;rec.file_name=null;rec.size_bytes=null;}
+      }else if(drop){rec.file_path=null;rec.file_name=null;rec.size_bytes=null;}
       first.then(function(){
         return d?sb.from(K.table).update(rec).eq('id',d.id).select('id'):sb.from(K.table).insert(rec).select('id');
       }).then(function(r){
         if(r.error)throw r.error;
         if(!r.data||!r.data.length)throw new Error('not saved');
-        if(d&&d.file_path&&(path||(drop&&drop.checked)))sb.storage.from(B.BUCKET).remove([d.file_path]);
+        if(d&&d.file_path&&(path||drop))sb.storage.from(B.BUCKET).remove([d.file_path]);
         busy=false;pick=r.data[0].id;year=+rec[K.date].slice(0,4);openId=null;closeForm();
         changed(d?'Changes saved.':'Saved as a draft. Press Publish when the Board should see it.');
       }).catch(function(x){
