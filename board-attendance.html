@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Board Attendance</title>
+<link rel="icon" href="assets/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="152x152" href="assets/icons/apple-touch-icon-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="assets/icons/apple-touch-icon-167.png">
+<link rel="apple-touch-icon" sizes="120x120" href="assets/icons/apple-touch-icon-120.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2F2B72">
+<meta name="apple-mobile-web-app-title" content="Quilters Guild">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=20261201a">
+<link rel="stylesheet" href="assets/css/board.css?v=20261203a">
+</head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-head"><div class="wrap">
+<div class="head-top">
+<a class="brand" href="home.html"><img src="assets/icons/icon-104.png" alt=""><span><b>Quilter&rsquo;s Guild</b><span>of Parker County</span></span></a>
+<nav class="head-actions" aria-label="Home and account">
+<a class="homelink" href="home.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"></path></svg>Home</a>
+<span class="whoami"><span class="avatar sm" id="avatar" aria-hidden="true"></span><span class="who"><b id="who-name">&nbsp;</b><small id="who-role"></small></span></span>
+<button type="button" class="pill out" id="out">Sign out</button>
+</nav></div></div></header>
+<main id="main">
+<section class="banner hst" aria-labelledby="pg-title"><div class="banner-in bbanner">
+<div class="headcard"><span class="eyebrow">Board</span><h1 id="pg-title">Board Attendance</h1><p class="stat-line" id="lead">Changes save automatically.</p><label for="meet">Meeting (from the President&rsquo;s Calendar)</label><select class="field" id="meet" disabled></select><label for="q">Number needed for a quorum</label><input class="field" id="q" type="number" inputmode="numeric" min="1" max="200" style="max-width:140px" disabled></div><section class="counts" aria-label="Attendance totals" aria-live="polite"><div><span>Board</span><b id="c-b">&ndash;</b></div><div><span>Guests</span><b id="c-g">&ndash;</b></div><div><span>Total</span><b id="c-t">&ndash;</b></div></section>
+</div></section>
+<div class="att">
+<a class="backlink" href="board.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to Board</a>
+<p class="msg err hidden" id="note" role="alert" style="margin:0"></p>
+<p class="msg err hidden" id="quorum" role="status" style="margin:0"></p>
+<section class="panel" aria-labelledby="m-h">
+<div class="bar"><h2 id="m-h">Who is here</h2><button type="button" class="nbtn" id="addg" disabled>+ Add a guest</button></div>
+<form id="gbox" class="bform hidden" novalidate style="margin-bottom:14px"><h2>Add a guest</h2><label for="gname">Name</label><input class="field" id="gname" type="text" maxlength="160" autocomplete="off">
+<p class="msg err hidden" id="gerr" role="alert">Enter a name.</p><div class="saverow"><button type="submit" class="btn-save">Save guest</button><button type="button" class="btn-cancel" id="gcancel">Cancel</button></div></form>
+<div id="gwrap" class="hidden"><b>Guests</b> <span class="muted">(not counted toward quorum)</span><ul class="glist" id="glist"></ul></div>
+<div class="people" id="list"></div><p id="none">Loading&hellip;</p></section>
+</div>
+<p class="msg warn hidden" id="warn" role="alert"></p>
+</main>
+<footer class="site-foot"><div class="wrap">
+<div><b>Quilter&rsquo;s Guild of Parker County</b>
+<span>[Mailing address] &middot; [City], TX [ZIP]</span><br>
+<a href="privacy.html">Privacy Notice</a></div>
+<span style="align-self:flex-end">&copy; 2026 Quilter&rsquo;s Guild of Parker County</span>
+</div></footer>
+<script src="assets/js/supabase-js-2.119.0.js"></script>
+<script src="assets/js/config.js?v=20261118f"></script>
+<script src="assets/js/auth.js?v=20261118f"></script>
+<script src="assets/js/tilebar.js?v=20261203a"></script>
+<script src="assets/js/shell.js?v=20261118f"></script>
+<script src="assets/js/board.js?v=20261203a"></script>
+<script>
+QGPCShell.start({need:function(c){return QGPCBoard.can(c).secretary;}},function(ctx){
+  var $=function(i){return document.getElementById(i)},B=QGPCBoard,el=B.el,sb=QGPC.sb,can=B.can(ctx);
+  var roster=[],meetings=[],date='',here={},guests=[],needed=null,stored=false,carried=null,ready=false,seq=0;
+  function note(t){$('note').textContent=t||'';$('note').classList.toggle('hidden',!t);}
+  function limit(q){return window.AbortSignal&&AbortSignal.timeout?q.abortSignal(AbortSignal.timeout(15000)):q;}
+  function ok(r){if(r.error)throw r.error;return r.data||[];}
+  function newId(){if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();
+    return 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,function(){return (Math.random()*16|0).toString(16);});}
+
+  // ---- saving: one change at a time, in order; failed changes are kept and tried again ----
+  var pending=new Map(),busy=false,timer=null,failed=false;
+  function warn(){var n=pending.size,w=$('warn');w.classList.toggle('hidden',!(failed&&n));
+    if(failed&&n)w.textContent=n+(n===1?' change is':' changes are')+' not saved yet. Check the internet connection and keep this page open. It keeps trying.';}
+  function queue(key,op){pending.delete(key);pending.set(key,op);warn();flush();}
+  function send(op){
+    if(op.type==='m')return op.want
+      ?sb.from('board_attendance').upsert({meeting_date:op.date,member_id:op.id},{onConflict:'meeting_date,member_id',ignoreDuplicates:true})
+      :sb.from('board_attendance').delete().eq('meeting_date',op.date).eq('member_id',op.id);
+    if(op.type==='q')return sb.from('board_quorum').upsert({meeting_date:op.date,needed:op.needed},{onConflict:'meeting_date'});
+    return op.row?sb.from('board_guests').upsert(op.row,{onConflict:'id',ignoreDuplicates:true}):sb.from('board_guests').delete().eq('id',op.id);
+  }
+  function flush(){
+    if(busy||timer||!pending.size)return;busy=true;
+    var first=pending.entries().next().value,key=first[0],op=first[1];
+    Promise.resolve(limit(send(op))).then(function(r){
+      if(r.error&&r.error.code==='P0001'){                   // refused for good (no longer on the Board)
+        if(pending.get(key)===op)pending.delete(key);busy=false;failed=false;warn();
+        if(op.date===date){load();note(r.error.message);}flush();return;
+      }
+      if(r.error)throw r.error;
+      if(pending.get(key)===op)pending.delete(key);failed=false;busy=false;warn();flush();
+    }).catch(function(){
+      failed=true;busy=false;
+      if(pending.get(key)===op){pending.delete(key);pending.set(key,op);}
+      warn();timer=setTimeout(function(){timer=null;flush();},5000);
+    });
+  }
+  window.addEventListener('online',function(){clearTimeout(timer);timer=null;flush();});
+  window.addEventListener('beforeunload',function(e){if(pending.size){e.preventDefault();e.returnValue='';}});
+  function saveQuorum(){stored=true;carried=needed;queue('q|'+date,{type:'q',date:date,needed:needed});}
+
+  // ---- drawing ----
+  function present(){return Object.keys(here).length;}
+  function counts(){
+    var n=present(),g=guests.length;
+    $('c-b').textContent=ready?n:'–';$('c-g').textContent=ready?g:'–';$('c-t').textContent=ready?n+g:'–';
+    var q=$('quorum');q.classList.toggle('hidden',!ready);
+    var met=needed&&n>=needed;
+    q.className='msg '+(met?'ok':'err')+(ready?'':' hidden');
+    q.textContent=!needed?'Enter the number needed for a quorum.':met?'✓ Quorum met: '+n+' present, '+needed+' needed.':'No quorum yet: '+n+' present, '+needed+' needed.';
+  }
+  function draw(){
+    var list=$('list');list.textContent='';
+    // Everyone on the Board now, plus anyone recorded that day who has since left it.
+    var people=roster.slice();
+    Object.keys(here).forEach(function(k){
+      if(!people.some(function(p){return p.id===here[k].member_id;}))
+        people.push({id:here[k].member_id||k,name:here[k].member_name,roles:here[k].role_label,group:2,gone:!here[k].member_id,key:k});
+    });
+    [['Executive Board',0],['Committee Chairs',1],['No longer on the Board',2]].forEach(function(g){
+      var rows=people.filter(function(p){return p.group===g[1];});
+      if(!rows.length)return;
+      list.appendChild(el('h3','lh',g[0]));
+      rows.forEach(function(p){
+        var key=p.key||p.id,l=el('label','person'+(here[key]?' on':'')),i=el('input'),s=el('span',null,p.name);
+        i.type='checkbox';i.checked=!!here[key];i.disabled=!ready||!!p.gone;i.id='p-'+key;
+        s.appendChild(el('small',null,p.roles));l.appendChild(i);l.appendChild(s);list.appendChild(l);
+        i.onchange=function(){
+          if(i.checked)here[key]={member_id:p.id,member_name:p.name,role_label:p.roles};else delete here[key];
+          l.classList.toggle('on',i.checked);
+          if(i.checked&&needed&&!stored)saveQuorum();   // this meeting keeps its own number
+          queue('m|'+date+'|'+p.id,{type:'m',date:date,id:p.id,want:i.checked});counts();
+        };
+      });
+    });
+    $('none').textContent=!date?'There are no board meetings on the President’s Calendar yet.':'No one holds a Board role yet.';
+    $('none').classList.toggle('hidden',ready&&people.length>0);
+    var u=$('glist');u.textContent='';
+    guests.forEach(function(v){
+      var li=el('li'),x=el('button','link-btn','Remove');x.type='button';x.setAttribute('aria-label','Remove '+v.name);
+      x.onclick=function(){if(!confirm('Remove '+v.name+' from this meeting?'))return;
+        guests=guests.filter(function(o){return o.id!==v.id;});queue('g|'+v.id,{type:'g',date:date,id:v.id,row:null});draw();counts();};
+      li.appendChild(el('span',null,v.name));li.appendChild(x);u.appendChild(li);
+    });
+    $('gwrap').classList.toggle('hidden',!guests.length);
+  }
+  function closeG(){$('gbox').reset();$('gerr').classList.add('hidden');$('gbox').classList.add('hidden');}
+  function enable(on){ready=on;$('addg').disabled=!on;$('q').disabled=!on;}
+
+  // ---- one meeting ----
+  function load(){
+    var d=date,mine=++seq;enable(false);closeG();note('');here={};guests=[];needed=null;stored=false;$('q').value='';draw();counts();
+    if(!d){$('none').classList.remove('hidden');return;}
+    $('none').textContent='Loading…';$('none').classList.remove('hidden');
+    Promise.all([
+      limit(sb.from('board_attendance').select('member_id,member_name,role_label,id').eq('meeting_date',d)).then(ok),
+      limit(sb.from('board_guests').select('id,meeting_date,name').eq('meeting_date',d).order('added_at')).then(ok),
+      limit(sb.from('board_quorum').select('meeting_date,needed').order('updated_at',{ascending:false})).then(ok)
+    ]).then(function(res){
+      if(mine!==seq)return;
+      res[0].forEach(function(x){here[x.member_id||x.id]=x;});guests=res[1];
+      var own=res[2].filter(function(x){return x.meeting_date===d;})[0];
+      if(res[2].length&&carried===null)carried=res[2][0].needed;
+      stored=!!own;needed=own?own.needed:carried;
+      pending.forEach(function(op){if(op.date!==d)return;                    // changes still on their way
+        if(op.type==='m'){if(op.want){var p=roster.filter(function(r){return r.id===op.id;})[0];if(p)here[op.id]={member_id:p.id,member_name:p.name,role_label:p.roles};}else delete here[op.id];}
+        else if(op.type==='q'){needed=op.needed;stored=true;}
+        else{guests=guests.filter(function(v){return v.id!==op.id;});if(op.row)guests.push(op.row);}});
+      $('q').value=needed||'';enable(true);draw();counts();
+    }).catch(function(){if(mine===seq){$('none').classList.add('hidden');note('Attendance for this meeting could not be loaded. Check the connection, then reload the page.');}});
+  }
+  $('meet').onchange=function(){date=this.value;load();};
+  $('q').onchange=function(){
+    var v=Math.floor(+this.value);
+    if(!(v>=1&&v<=200)){this.value=needed||'';return;}
+    needed=v;this.value=v;saveQuorum();counts();
+  };
+  $('addg').onclick=function(){$('gbox').classList.remove('hidden');$('gname').focus();};
+  $('gcancel').onclick=function(){closeG();$('addg').focus();};
+  $('gbox').onsubmit=function(e){e.preventDefault();if(!ready)return;
+    var name=$('gname').value.trim();if(!name){$('gerr').classList.remove('hidden');$('gname').focus();return;}
+    var row={id:newId(),meeting_date:date,name:name};guests.push(row);
+    if(needed&&!stored)saveQuorum();
+    queue('g|'+row.id,{type:'g',date:date,id:row.id,row:row});draw();counts();closeG();$('addg').focus();};
+
+  Promise.all([sb.rpc('board_roster').then(ok),B.meetings()]).then(function(res){
+    var by={};
+    res[0].forEach(function(x){
+      var p=by[x.member_id];
+      if(!p){p=by[x.member_id]={id:x.member_id,name:(x.first_name+' '+x.last_name).trim(),list:[],group:x.sort_order<30?0:1};roster.push(p);}
+      p.list.push(x.role_label);p.roles=p.list.join(', ');
+    });
+    meetings=res[1];
+    var sel=$('meet');
+    meetings.forEach(function(m){var o=el('option',null,B.meetingLabel(m));o.value=m.date;sel.appendChild(o);});
+    // Today's meeting or the latest one held; otherwise the first one coming up.
+    var today=B.today(),held=meetings.filter(function(m){return m.date<=today;});
+    date=held.length?held[0].date:(meetings.length?meetings[meetings.length-1].date:'');
+    sel.value=date;sel.disabled=!meetings.length;
+    if(!meetings.length&&can.agenda){var a=el('a','nbtn','Open the President’s Calendar');a.href='calendar-manage.html?cal=board';$('none').parentNode.appendChild(a);}
+    load();
+  }).catch(function(){$('none').classList.add('hidden');note('The Board list could not be loaded. Check the connection, then reload the page.');});
+});
+</script>
+</body></html>

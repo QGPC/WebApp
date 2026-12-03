@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Board</title>
+<link rel="icon" href="assets/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="152x152" href="assets/icons/apple-touch-icon-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="assets/icons/apple-touch-icon-167.png">
+<link rel="apple-touch-icon" sizes="120x120" href="assets/icons/apple-touch-icon-120.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2F2B72">
+<meta name="apple-mobile-web-app-title" content="Quilters Guild">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=20261201a">
+<link rel="stylesheet" href="assets/css/board.css?v=20261203a">
+</head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-head"><div class="wrap">
+<div class="head-top">
+<a class="brand" href="home.html"><img src="assets/icons/icon-104.png" alt=""><span><b>Quilter&rsquo;s Guild</b><span>of Parker County</span></span></a>
+<nav class="head-actions" aria-label="Home and account">
+<a class="homelink" href="home.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"></path></svg>Home</a>
+<span class="whoami"><span class="avatar sm" id="avatar" aria-hidden="true"></span><span class="who"><b id="who-name">&nbsp;</b><small id="who-role"></small></span></span>
+<button type="button" class="pill out" id="out">Sign out</button>
+</nav></div></div></header>
+<main id="main">
+<section class="banner hst" aria-labelledby="pg-title"><div class="banner-in bbanner">
+<div class="headcard"><span class="eyebrow">Board</span><h1 id="pg-title">Board</h1><p class="stat-line" id="lead">Agendas, minutes, financial reports and To-Do items for the Board.</p></div>
+</div></section>
+<div class="mwrap" style="max-width:1200px">
+<a class="backlink" href="home.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to Home</a>
+<div class="ptools">
+<a class="acard hidden" id="c-agenda" href="board-agenda.html"><img width="44" height="44" src="assets/tiles/manage-events.svg" alt=""><span class="tx"><b>Agenda</b><span id="c-agenda-s">See the meeting agenda</span></span></a>
+<a class="acard hidden" id="c-minutes" href="board-minutes.html"><img width="44" height="44" src="assets/tiles/newsletters.svg" alt=""><span class="tx"><b>Minutes</b><span id="c-minutes-s">Read board meeting minutes</span></span></a>
+<a class="acard hidden" id="c-attend" href="board-attendance.html"><img width="44" height="44" src="assets/icons/i-attendance.svg" alt=""><span class="tx"><b>Take Attendance</b><span id="c-attend-s">Check in the Board and confirm a quorum</span></span></a>
+<a class="acard hidden" id="c-reports" href="board-reports.html"><img width="44" height="44" src="assets/icons/i-export.svg" alt=""><span class="tx"><b>Financial Reports</b><span id="c-reports-s">Read the financial reports</span></span></a>
+<a class="acard hidden" id="c-todo" href="my-todos.html?back=board"><img width="44" height="44" src="assets/tiles/board-todo.svg" alt=""><span class="tx"><b>My To-Do List</b><span id="c-todo-s">Items assigned to you, and your own private items</span></span></a>
+</div>
+<section class="access" aria-labelledby="access-title"><div><h2 id="access-title">Who can use this page</h2><p>The Executive Board, committee chairs, Administrators and the Superuser. Other members don&rsquo;t see the Board button.</p></div></section>
+</div>
+</main>
+<footer class="site-foot"><div class="wrap">
+<div><b>Quilter&rsquo;s Guild of Parker County</b>
+<span>[Mailing address] &middot; [City], TX [ZIP]</span><br>
+<a href="privacy.html">Privacy Notice</a></div>
+<span style="align-self:flex-end">&copy; 2026 Quilter&rsquo;s Guild of Parker County</span>
+</div></footer>
+<script src="assets/js/supabase-js-2.119.0.js"></script>
+<script src="assets/js/config.js?v=20261118f"></script>
+<script src="assets/js/auth.js?v=20261118f"></script>
+<script src="assets/js/tilebar.js?v=20261203a"></script>
+<script src="assets/js/shell.js?v=20261118f"></script>
+<script src="assets/js/board.js?v=20261203a"></script>
+<script>
+QGPCShell.start({need:function(c){return QGPCBoard.can(c).board;}},function(c){
+  var $=function(i){return document.getElementById(i)},can=QGPCBoard.can(c);
+  if(can.agenda)$('c-agenda-s').textContent='Add, change and publish meeting agendas';
+  if(can.secretary)$('c-minutes-s').textContent='Add, change, publish and approve minutes';
+  if(can.reports)$('c-reports-s').textContent='Add, change and publish financial reports';
+  else if(can.secretary)$('c-reports-s').textContent='Read the reports and mark them approved';
+  if(can.todoAll){var t=$('c-todo');t.href='board-todos-manage.html?back=board';t.querySelector('b').textContent='Board To-Do List';$('c-todo-s').textContent='Assign tasks and see everyone\u2019s status';}
+  ['c-agenda','c-minutes','c-reports','c-todo'].forEach(function(i){$(i).classList.remove('hidden');});
+  if(can.secretary)$('c-attend').classList.remove('hidden');
+});
+</script>
+</body></html>
