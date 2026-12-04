@@ -116,12 +116,13 @@ RESET.ROWS=[
   ['Members and their sign-in accounts','members'],
   ['Membership requests and renewals',['membership_requests']],
   ['Workshop registrations',['workshop_registrations']],
-  ['Quilts Needing Work and kit claims',['quilts_needing_work','comfort_kit_claims']],
+  ['Quilts Needing Work and kit claims (Comfort Quilts and Patriot Patchwork)',['quilts_needing_work','comfort_kit_claims','patriot_quilts_needing_work','patriot_kit_claims']],
   ['Sunshine & Shadows notes people shared',['sunshine_notes']],
   ['What’s New posts and “seen” markers',['whats_new','last_seen']],
   ['Notices and Special Notices (with their photos)',['notices','special_notices']],
   ['Emails sent with Email Members (the record of them)',['member_emails']],
   ['Comfort Quilt numbers entered',['comfort_log_in','comfort_log_out','comfort_year_start']],
+  ['Patriot Patchwork numbers entered',['patriot_log_in','patriot_log_out','patriot_year_start']],
   ['Member import records',['member_imports']],
   ['Board To-Do check marks',['board_todo_done','board_todo_checks']],
   ['Members’ own To-Do items and their check marks',['personal_todos','personal_todo_done']],
@@ -129,7 +130,7 @@ RESET.ROWS=[
   ['Board meeting attendance, guests and quorum numbers',['board_attendance','board_guests','board_quorum']],
   ['Private messages, blocks and messaging settings',['conversations','message_blocks','member_messaging']]
 ];
-RESET.CONTENT=['program_months','program_month_costs','program_costs','nonmember_fees','workshop_materials','newsletters','charities','bees','guild_history_entries','comfort_patterns','news_items','retreats','events','board_todos','bom_years','bom_months','bom_files','board_agendas','board_minutes','board_reports'];
+RESET.CONTENT=['program_months','program_month_costs','program_costs','nonmember_fees','workshop_materials','newsletters','charities','bees','guild_history_entries','comfort_patterns','patriot_patterns','news_items','retreats','events','board_todos','bom_years','bom_months','bom_files','board_agendas','board_minutes','board_reports'];
 RESET.sum=function(counts,list){
   if(list==='members')return +counts.members||0;
   var n=0;list.forEach(function(t){n+=+counts[t]||0;});return n;

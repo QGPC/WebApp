@@ -98,6 +98,7 @@ var WN_PAGES=[
   {k:'newsletters',r:['newsletter_chair'],l:'Newsletters',url:'newsletters.html',btn:'Read the newsletter'},
   {k:'programs',r:['program_chair'],l:'Programs & Workshops',url:'programs.html',btn:'See the program'},
   {k:'comfort',r:['comfort_quilts_chair'],l:'Comfort Quilts',url:'comfort-quilts.html',btn:'Open Comfort Quilts'},
+  {k:'patriot',r:['patriot_patchwork_chair'],l:'Patriot Patchwork',url:'patriot-patchwork.html',btn:'Open Patriot Patchwork'},
   {k:'sunshine',r:['sunshine_shadows_chair'],l:'Sunshine & Shadows',url:'sunshine.html',btn:'Read the notes'},
   {k:'bees',r:['beekeeper'],l:'Bees',url:'bees.html',btn:'See the bees'},
   {k:'directory',r:['membership_chair'],l:'Member Directory',url:'directory.html',btn:'Open the directory'},
@@ -195,7 +196,7 @@ QGPCShell.start({need:function(c){return c.roles.length>0;}},function(c){
   var qp=(location.search.match(/[?&]page=([a-z]+)/)||[])[1];
   // the chair page that links here with ?page=... ; the back link returns there, otherwise Home
   var FROM={bees:['bees-manage.html','Beekeeper'],bom:['block-of-the-month-manage.html','Block of the Month Chair'],
-    comfort:['comfort-manager.html','Comfort Quilts Manager'],directory:['membership.html','Membership Chair'],
+    comfort:['comfort-manager.html','Comfort Quilts Manager'],patriot:['patriot-manager.html','Patriot Patchwork Manager'],directory:['membership.html','Membership Chair'],
     newsletters:['newsletter-manager.html','Newsletter Chair'],programs:['program-chair.html','Program Chair'],
     news:['publicity-chair.html','Publicity Chair'],retreats:['retreats-manage.html','Retreat Chair'],
     sunshine:['sunshine-review.html','Sunshine & Shadows Review']};
