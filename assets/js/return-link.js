@@ -5,7 +5,7 @@
   var FROM={
     'bees-manage':'Beekeeper',
     'board':'Board Meeting',
-    'block-of-the-month-manage':'Block of the Month Chair',
+    'block-of-the-month-manage':'Block of the Month Coordinator',
     'calendars-manage':'Calendars',
     'charities-manage':'Manage Charities',
     'comfort-manager':'Comfort Quilts Manager',
