@@ -39,6 +39,10 @@
 .rcard .mt span{display:flex;gap:8px;align-items:flex-start}.rcard .mt svg{color:var(--cobalt);flex:0 0 auto;margin-top:2px}
 .rcard .su{padding:12px 14px;border-radius:12px;background:var(--cream);border:1px solid var(--sand-dk)}
 .rcard .su small{display:block;font-size:var(--fs-sm);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.rcard .phs{display:grid;grid-template-columns:repeat(var(--cols,1),1fr);gap:8px}
+.rcard .phs a{display:block;border-radius:10px;overflow:hidden;background:var(--sand);aspect-ratio:4/3}
+.rcard .phs a:first-child{grid-column:1/-1}
+.rcard .phs img{width:100%;height:100%;object-fit:cover;display:block}
 .yh{margin:8px 0 0;font:400 var(--fs-2xl) 'Young Serif',Georgia,serif}.rcard .web{align-self:flex-start;min-height:44px;display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--cobalt);overflow-wrap:anywhere}
 </style>
 </head><body>
@@ -79,13 +83,23 @@
 <script>
 QGPCShell.start({need:function(c){return c.full||c.isAdmin;}},function(ctx){
   var $=function(i){return document.getElementById(i)};
-  var C=QGPCComfort,sb=QGPC.sb,el=C.el,items=[],year='all';
+  var C=QGPCComfort,sb=QGPC.sb,el=C.el,items=[],year='all',links={};
   var IC_PIN='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
   var IC_COST='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.4 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6.5V8m0 8v1.5"/></svg>';
   function row(icon,text){var s=el('span');s.innerHTML=icon;s.appendChild(document.createTextNode(text));return s;}
   function range(r){return r.ends_on&&r.ends_on!==r.starts_on?C.nice(r.starts_on)+' to '+C.nice(r.ends_on):C.nice(r.starts_on);}
   function card(r){
-    var li=el('li','rcard');li.appendChild(el('h3',null,r.name));li.appendChild(el('span','dates',range(r)));
+    var li=el('li','rcard');
+    var ph=(r.photos||[]).filter(function(p){return links[p.path];});
+    if(ph.length){
+      var g=el('div','phs');g.style.setProperty('--cols',Math.max(1,ph.length-1));
+      ph.forEach(function(p){
+        var a=el('a');a.href=links[p.path];a.target='_blank';a.rel='noopener';a.title='Open the full photo (opens in a new tab)';
+        var im=el('img');im.src=links[p.path];im.alt=p.alt||'Retreat photo';im.loading='lazy';a.appendChild(im);g.appendChild(a);
+      });
+      li.appendChild(g);
+    }
+    li.appendChild(el('h3',null,r.name));li.appendChild(el('span','dates',range(r)));
     var mt=el('div','mt');if(r.place)mt.appendChild(row(IC_PIN,r.place));if(r.cost_text)mt.appendChild(row(IC_COST,r.cost_text));
     if(mt.childNodes.length)li.appendChild(mt);
     var u=C.safeUrl(r.website_url);
@@ -119,6 +133,11 @@ QGPCShell.start({need:function(c){return c.full||c.isAdmin;}},function(ctx){
     $('loading').classList.add('hidden');
     if(r.error){var n=$('none');n.textContent='The retreats could not be loaded. Please refresh and try again.';n.classList.remove('hidden');return;}
     items=r.data||[];buttons();draw();
+    // signed links for the private photos; the page is already readable without them
+    var all=[];items.forEach(function(x){(x.photos||[]).forEach(function(p){all.push(p.path);});});
+    if(all.length)sb.storage.from('retreat-photos').createSignedUrls(all,3600).then(function(s){
+      (s.data||[]).forEach(function(x){if(x.signedUrl&&x.path)links[x.path]=x.signedUrl;});draw();
+    });
   });
 });
 </script>

@@ -34,6 +34,14 @@
 .rowi .l{flex:1 1 280px;min-width:0}.rowi .l b{font-size:var(--fs-md);overflow-wrap:anywhere}.rowi .l .sub{font-size:var(--fs-sm);overflow-wrap:anywhere}
 .rowi .r{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start}
 textarea.field{min-height:96px;resize:vertical;font-family:inherit}
+.pl2{display:flex;flex-direction:column;gap:12px}.pl2:not(:empty){margin-bottom:10px}
+.pi{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;border:1px solid var(--edge);border-radius:12px;padding:12px;background:#FBFAF6}
+.pi img{width:140px;max-height:140px;object-fit:contain;background:var(--sand);border-radius:8px}
+.pi .side{flex:1 1 240px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.pi .main{font-size:var(--fs-sm);font-weight:700;color:#1E5A33}
+.drop{border:2px dashed #9AA6C4;border-radius:12px;padding:10px 18px;font-weight:600;color:var(--cobalt);cursor:pointer;display:inline-flex;min-height:44px;align-items:center;background:var(--mist-lt)}
+.drop:focus-within{outline:3px solid var(--cobalt);outline-offset:2px}
+.sr-file{position:absolute;opacity:0;width:1px;height:1px}
 .nl-tell{display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit;border:2px solid var(--cobalt);background:#fff;border-radius:16px;padding:14px 18px}.nl-tell b{display:block;font-size:var(--fs-lg)}.nl-tell .d{color:var(--muted);font-size:var(--fs-md)}
 </style>
 </head><body>
@@ -61,12 +69,17 @@ textarea.field{min-height:96px;resize:vertical;font-family:inherit}
 <div><label class="lbl" for="f-web">Retreat center website (optional)</label><input class="field" id="f-web" type="url" maxlength="500" placeholder="https://..."><p class="sub" style="font-size:var(--fs-sm)">Copy the address from your browser. It must start with https:// or http://.</p></div>
 <div><label class="lbl" for="f-about">About this retreat</label><textarea class="field" id="f-about" maxlength="2000"></textarea></div>
 <div><label class="lbl" for="f-signup">How to sign up</label><textarea class="field" id="f-signup" maxlength="1000" placeholder="For example: contact the Retreats Chair, or pay by check at the next meeting."></textarea></div>
+<div role="group" aria-labelledby="ph-t"><span class="lbl" id="ph-t">Photos (optional)</span>
+<div class="pl2" id="ph-list"></div>
+<label class="drop" id="ph-drop">Add photos<input type="file" id="ph-file" accept="image/jpeg,image/png" multiple class="sr-file"></label>
+<p class="sub" style="font-size:var(--fs-sm)">JPG or PNG, up to 4. The first photo is shown largest; use &ldquo;Make main&rdquo; to change it. Photo changes are saved with the retreat.</p>
+<p class="sub" id="ph-note" role="status" style="font-size:var(--fs-sm)"></p></div>
 <p class="sub" style="font-size:var(--fs-sm);margin:0">The first day of each retreat is put on the Guild events calendar for you, and it changes there when you change it here.</p>
 <p class="msg err hidden" id="f-err" role="alert" style="margin:0"></p>
 <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn-save" id="f-save" type="submit">Add retreat</button><button class="btn-cancel hidden" id="f-cancel" type="button">Cancel</button></div>
 </form></section>
 <section class="cqc" aria-labelledby="l-t"><h2 id="l-t">Retreats</h2><p id="loading" style="margin:0">Loading&hellip;</p><div id="list"></div></section>
-<section class="infobox"><div><h2>Who can use this page</h2><p>The Retreats Chair, Administrators and the Superuser. The Retreats page itself can be read by everyone, signed in or not.</p></div></section>
+<section class="infobox"><div><h2>Who can use this page</h2><p>The Retreats Chair, Administrators and the Superuser. The Retreats page itself, with its photos, is for signed-in members.</p></div></section>
 </div>
 </main>
 <footer class="site-foot"><div class="wrap">
@@ -89,7 +102,68 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('retreats_chair');}},f
   var C=QGPCComfort,sb=QGPC.sb,el=C.el,rows=[],editId=null,confirmId=null;
   function say(t,bad){var n=$('status');n.textContent=t;n.className='msg '+(bad?'err':'ok');n.style.margin='0';n.scrollIntoView({behavior:'smooth',block:'nearest'});}
   function ferr(t){var n=$('f-err');n.textContent=t||'';n.classList.toggle('hidden',!t);}
-  function reset(){editId=null;$('form').reset();$('f-t').textContent='Add a retreat';$('f-save').textContent='Add retreat';$('f-cancel').classList.add('hidden');ferr('');}
+  // ---- photos (up to 4; shrunk in the browser; private bucket) ----
+  var BUCKET='retreat-photos',MAXP=4,PH=[],gen=0;
+  function drawPh(){
+    var box=$('ph-list');box.textContent='';
+    PH.forEach(function(it,i){
+      var d=el('div','pi'),im=el('img');if(it.url)im.src=it.url;im.alt='';d.appendChild(im);
+      var sd=el('div','side');
+      if(i===0)sd.appendChild(el('span','main','Main photo'));
+      var lb=el('label','lbl','Describe photo '+(i+1)+' for people who cannot see it *');lb.setAttribute('for','ph-alt'+i);lb.style.margin='0';sd.appendChild(lb);
+      var inp=el('input','field');inp.id='ph-alt'+i;inp.maxLength=150;inp.value=it.alt;inp.placeholder='e.g., The sewing room at the retreat center';inp.style.margin='0';
+      inp.addEventListener('input',function(){it.alt=inp.value;});sd.appendChild(inp);
+      var act=el('div');act.style.cssText='display:flex;gap:10px;flex-wrap:wrap';
+      if(i>0){var mb=el('button','nbtn','Make main');mb.type='button';mb.onclick=function(){PH.splice(i,1);PH.unshift(it);drawPh();};act.appendChild(mb);}
+      var rb=el('button','nbtn del','Remove');rb.type='button';rb.onclick=function(){PH.splice(i,1);drawPh();};act.appendChild(rb);
+      sd.appendChild(act);d.appendChild(sd);box.appendChild(d);
+    });
+    $('ph-drop').style.display=PH.length>=MAXP?'none':'';
+  }
+  function setPhotos(list){
+    var g=++gen;$('ph-note').textContent='';$('f-save').disabled=false;
+    PH=(list||[]).map(function(x){return {path:x.path,alt:x.alt||'',blob:null,url:null};});drawPh();
+    if(!PH.length)return;
+    sb.storage.from(BUCKET).createSignedUrls(PH.map(function(x){return x.path;}),3600).then(function(r){
+      if(g!==gen)return;
+      (r.data||[]).forEach(function(s){PH.forEach(function(it){if(s.signedUrl&&it.path===s.path)it.url=s.signedUrl;});});drawPh();
+    });
+  }
+  $('ph-file').addEventListener('change',function(e){
+    var files=Array.prototype.slice.call(e.target.files||[]);e.target.value='';if(!files.length)return;
+    var g=gen,chain=Promise.resolve(),bad=0,over=0;
+    $('f-save').disabled=true;$('ph-note').textContent='Getting the photos ready\u2026';
+    files.forEach(function(f){
+      chain=chain.then(function(){
+        if(g!==gen)return;
+        if(PH.length>=MAXP){over++;return;}
+        if(!/^image\/(jpeg|png)$/.test(f.type)){bad++;return;}
+        return C.shrink(f,1600).then(function(b){if(g!==gen)return;PH.push({path:null,alt:'',blob:b,url:URL.createObjectURL(b)});drawPh();},function(){bad++;});
+      });
+    });
+    chain.then(function(){
+      if(g!==gen)return;
+      var t=[];
+      if(over)t.push(C.plural(over,'photo was','photos were')+' not added: a retreat can have up to '+MAXP+'.');
+      if(bad)t.push(C.plural(bad,'file was','files were')+' skipped. Use JPG or PNG photos.');
+      $('ph-note').textContent=t.join(' ');$('f-save').disabled=false;drawPh();
+    });
+  });
+  // uploads the new photos; 'fresh' collects their names so a failed save can take them back
+  function uploadPhotos(list,fresh){
+    return list.reduce(function(p,it){
+      return p.then(function(out){
+        if(!it.blob)return out.concat({path:it.path,alt:it.alt.trim()});
+        var path=C.uuid()+'.jpg';
+        return sb.storage.from(BUCKET).upload(path,it.blob,{contentType:'image/jpeg',upsert:false}).then(function(r){
+          if(r.error)throw new Error('upload');fresh.push(path);return out.concat({path:path,alt:it.alt.trim()});
+        });
+      });
+    },Promise.resolve([]));
+  }
+  function removeFiles(paths){if(paths.length)sb.storage.from(BUCKET).remove(paths);}
+  function paths(list){return (list||[]).map(function(x){return x.path;});}
+  function reset(){editId=null;$('form').reset();setPhotos([]);$('f-t').textContent='Add a retreat';$('f-save').textContent='Add retreat';$('f-cancel').classList.add('hidden');ferr('');}
   function range(r){return r.ends_on&&r.ends_on!==r.starts_on?C.nice(r.starts_on)+' to '+C.nice(r.ends_on):C.nice(r.starts_on);}
   function draw(){
     var l=$('list');l.textContent='';$('loading').classList.add('hidden');
@@ -102,11 +176,11 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('retreats_chair');}},f
         var cf=el('div','confirm');cf.appendChild(el('p',null,'Delete this retreat? It is also removed from the Guild events calendar.'));
         var y=el('button','nbtn del','Yes, delete');y.type='button';var k=el('button','nbtn','Keep it');k.type='button';
         k.onclick=function(){confirmId=null;draw();};
-        y.onclick=function(){y.disabled=true;sb.from('retreats').delete().eq('id',n.id).then(function(x){confirmId=null;if(x.error){say('That could not be deleted. Please try again.',true);}else{say('Retreat deleted.');if(editId===n.id)reset();}load();});};
+        y.onclick=function(){y.disabled=true;sb.from('retreats').delete().eq('id',n.id).then(function(x){confirmId=null;if(x.error){say('That could not be deleted. Please try again.',true);}else{removeFiles(paths(n.photos));say('Retreat deleted.');if(editId===n.id)reset();}load();});};
         var w=el('div');w.style.cssText='display:flex;gap:10px;flex-wrap:wrap';w.appendChild(y);w.appendChild(k);cf.appendChild(w);R.appendChild(cf);
       }else{
         var e=el('button','nbtn','Edit');e.type='button';e.onclick=function(){
-          editId=n.id;$('f-name').value=n.name;$('f-start').value=n.starts_on;$('f-end').value=n.ends_on||'';$('f-place').value=n.place||'';$('f-web').value=n.website_url||'';$('f-cost').value=n.cost_text||'';$('f-about').value=n.about||'';$('f-signup').value=n.signup_text||'';
+          editId=n.id;$('f-name').value=n.name;$('f-start').value=n.starts_on;$('f-end').value=n.ends_on||'';$('f-place').value=n.place||'';$('f-web').value=n.website_url||'';$('f-cost').value=n.cost_text||'';$('f-about').value=n.about||'';$('f-signup').value=n.signup_text||'';setPhotos(n.photos);
           $('f-t').textContent='Change this retreat';$('f-save').textContent='Save changes';$('f-cancel').classList.remove('hidden');ferr('');$('f-t').scrollIntoView({behavior:'smooth'});
         };
         var d=el('button','nbtn del','Delete');d.type='button';d.onclick=function(){confirmId=n.id;draw();};
@@ -124,13 +198,21 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('retreats_chair');}},f
     if(!/^\d{4}-\d{2}-\d{2}$/.test(rec.starts_on))return ferr('Please choose the first day.');
     if(rec.website_url&&!/^https?:\/\/\S+$/i.test(rec.website_url))return ferr('The website address must start with https:// or http:// and have no spaces.');
     if(rec.ends_on&&rec.ends_on<rec.starts_on)return ferr('The last day cannot be before the first day.');
-    $('f-save').disabled=true;
-    var q=editId?sb.from('retreats').update(rec).eq('id',editId):sb.from('retreats').insert(rec);
-    q.then(function(r){
-      $('f-save').disabled=false;
-      if(r.error){ferr('That did not save. Please try again.');return;}
-      say(editId?'Changes saved.':'Retreat added. Its first day is now on the Guild events calendar.');reset();load();
-    });
+    for(var i=0;i<PH.length;i++)if(!PH[i].alt.trim()){ferr('Please describe photo '+(i+1)+'.');$('ph-alt'+i).focus();return;}
+    var id=editId,old=rows.filter(function(x){return x.id===id;})[0],fresh=[],list=PH.slice();
+    function busy(on){$('f-save').disabled=on;$('f-cancel').disabled=on;$('ph-file').disabled=on;}
+    function failed(t){busy(false);removeFiles(fresh);ferr(t);}
+    busy(true);
+    uploadPhotos(list,fresh).then(function(photos){
+      rec.photos=photos;
+      var q=id?sb.from('retreats').update(rec).eq('id',id):sb.from('retreats').insert(rec);
+      return q.then(function(r){
+        if(r.error)return failed('That did not save. Please try again.');
+        var keep=paths(photos);removeFiles(paths(old&&old.photos).filter(function(p){return keep.indexOf(p)<0;}));
+        busy(false);
+        say(id?'Changes saved.':'Retreat added. Its first day is now on the Guild events calendar.');reset();load();
+      });
+    }).catch(function(){failed('A photo did not upload. Please try again.');});
   });
   reset();load();
 });
