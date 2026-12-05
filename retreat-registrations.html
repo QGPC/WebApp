@@ -53,7 +53,8 @@ textarea.field{min-height:80px;resize:vertical;font-family:inherit}
 <div id="name-row" class="hidden"><label class="lbl" for="f-name">Name</label><input class="field" id="f-name" maxlength="160" autocomplete="off" style="max-width:420px"></div>
 <div class="row2"><div><label class="lbl" for="f-email">Email</label><input class="field" id="f-email" type="email" maxlength="200" autocomplete="off"></div>
 <div><label class="lbl" for="f-phone">Phone</label><input class="field" id="f-phone" type="tel" maxlength="30" autocomplete="off"></div></div>
-<div><label class="lbl" for="f-note">Note (optional; the member can see it)</label><textarea class="field" id="f-note" maxlength="500"></textarea></div>
+<div><label class="lbl" for="f-room">Roommate Requests (optional; the member can see this)</label><textarea class="field" id="f-room" maxlength="500"></textarea></div>
+<div><label class="lbl" for="f-diet">Dietary Needs (optional; the member can see this)</label><textarea class="field" id="f-diet" maxlength="500"></textarea></div>
 <p class="msg err hidden" id="f-err" role="alert" style="margin:0"></p>
 <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn-save" id="f-save" type="submit">Add registration</button><button class="btn-cancel hidden" id="f-cancel" type="button">Cancel</button></div>
 </form></section>
@@ -105,7 +106,9 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('retreats_chair');}},f
       if(g.seen_by_chair===false){var nb=el('span','cbadge','New');nb.style.marginLeft='8px';L.appendChild(nb);}
       L.appendChild(el('div','sub',[g.email,g.phone].filter(Boolean).join(' \u00B7 ')));
       L.appendChild(el('div','sub','Registered '+C.nice(g.registered_at)+(g.added_by&&g.added_by!==g.member_id?' (added for them)':'')));
-      if(g.note)L.appendChild(el('div','sub','Note: '+g.note));
+      if(g.roommate_request)L.appendChild(el('div','sub','Roommate Requests: '+g.roommate_request));
+      if(g.dietary_needs)L.appendChild(el('div','sub','Dietary Needs: '+g.dietary_needs));
+      if(g.note)L.appendChild(el('div','sub','Earlier note: '+g.note));
       r.appendChild(L);var R=el('div','r');
       if(confirmId===g.id){
         var cf=el('div','confirm');cf.appendChild(el('p',null,'Delete the registration for '+g.name+'? This can\u2019t be undone.'));
@@ -120,7 +123,7 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('retreats_chair');}},f
         var e=el('button','nbtn','Change');e.type='button';e.setAttribute('aria-label','Change the registration for '+g.name);
         e.onclick=function(){
           editId=g.id;ferr('');show('who-row',false);show('name-row',true);
-          $('f-name').value=g.name;$('f-email').value=g.email;$('f-phone').value=g.phone||'';$('f-note').value=g.note||'';
+          $('f-name').value=g.name;$('f-email').value=g.email;$('f-phone').value=g.phone||'';$('f-room').value=g.roommate_request||'';$('f-diet').value=g.dietary_needs||'';
           $('f-t').textContent='Change this registration';$('f-save').textContent='Save changes';show('f-cancel',true);$('f-t').scrollIntoView({behavior:'smooth'});
         };
         var d=el('button','nbtn del','Delete');d.type='button';d.setAttribute('aria-label','Delete the registration for '+g.name);d.onclick=function(){confirmId=g.id;draw();};
@@ -157,13 +160,13 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('retreats_chair');}},f
   $('pick').addEventListener('change',function(){rid=this.value;regs=[];confirmId=null;reset();show('seen',false);$('list').textContent='';$('l-t').textContent='Registered';load();});
   $('form').addEventListener('submit',function(e){
     e.preventDefault();ferr('');
-    var id=editId,email=$('f-email').value.trim(),phone=$('f-phone').value.trim(),note=$('f-note').value.trim(),name=$('f-name').value.trim(),who=$('f-member').value;
+    var id=editId,email=$('f-email').value.trim(),phone=$('f-phone').value.trim(),room=$('f-room').value.trim(),diet=$('f-diet').value.trim(),name=$('f-name').value.trim(),who=$('f-member').value;
     if(!id&&!who)return ferr('Please choose a member.');
     if(id&&!name)return ferr('Please type the name.');
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return ferr('Please type a valid email address.');
     $('f-save').disabled=true;
-    var q=id?sb.from('retreat_registrations').update({name:name,email:email,phone:phone||null,note:note||null}).eq('id',id).select('id')
-            :sb.rpc('retreat_register',{p_retreat:rid,p_member:who,p_email:email,p_phone:phone,p_note:note});
+    var q=id?sb.from('retreat_registrations').update({name:name,email:email,phone:phone||null,roommate_request:room||null,dietary_needs:diet||null}).eq('id',id).select('id')
+            :sb.rpc('retreat_register',{p_retreat:rid,p_member:who,p_email:email,p_phone:phone,p_roommate:room,p_dietary:diet});
     q.then(function(x){
       if(x.error||(id&&(!x.data||!x.data.length))){
         $('f-save').disabled=false;var t=(x.error&&x.error.message)||'';

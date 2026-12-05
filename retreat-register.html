@@ -58,7 +58,8 @@ textarea.field{min-height:80px;resize:vertical;font-family:inherit}
 <div><label class="lbl" for="f-name">Name</label><input class="field" id="f-name" readonly></div>
 <div class="row2"><div><label class="lbl" for="f-email">Email</label><input class="field" id="f-email" type="email" maxlength="200" autocomplete="email"></div>
 <div><label class="lbl" for="f-phone">Phone</label><input class="field" id="f-phone" type="tel" maxlength="30" autocomplete="tel"></div></div>
-<div><label class="lbl" for="f-note">Note to the Retreats Chair (optional)</label><textarea class="field" id="f-note" maxlength="500"></textarea></div>
+<div><label class="lbl" for="f-room">Roommate Requests (optional)</label><textarea class="field" id="f-room" maxlength="500"></textarea></div>
+<div><label class="lbl" for="f-diet">Dietary Needs (optional)</label><textarea class="field" id="f-diet" maxlength="500"></textarea></div>
 <p class="sub" style="margin:0">Filled in from your membership record. A change here applies to this registration only; to change your record, use My Profile.</p>
 <p class="msg err hidden" id="f-err" role="alert" style="margin:0"></p>
 <div><button class="btn-save" id="f-save" type="submit">Register<span class="go-note hidden" id="go-note">You will then be directed to the retreat center&rsquo;s website for registration</span></button></div>
@@ -92,7 +93,7 @@ QGPCShell.start({need:function(c){return c.full||c.isAdmin;}},function(ctx){
   function registered(g){
     show('form',false);show('closed',false);show('done',true);
     $('done-h').textContent='You\u2019re on the Guild\u2019s list for '+retreat.name+'.';
-    $('done-info').textContent=['Registered '+C.nice(g.registered_at),'Name: '+(g.name||m.first_name+' '+m.last_name),'Email: '+g.email,g.phone?'Phone: '+g.phone:'',g.note?'Your note: '+g.note:''].filter(Boolean).join('\n');
+    $('done-info').textContent=['Registered '+C.nice(g.registered_at),'Name: '+(g.name||m.first_name+' '+m.last_name),'Email: '+g.email,g.phone?'Phone: '+g.phone:'',g.roommate_request?'Roommate Requests: '+g.roommate_request:'',g.dietary_needs?'Dietary Needs: '+g.dietary_needs:'',g.note?'Your note: '+g.note:''].filter(Boolean).join('\n');
     if(site){$('done-go').href=site;show('done-go',true);show('done-next',true);}
   }
   function mine(){return sb.from('retreat_registrations').select('*').eq('retreat_id',id).eq('member_id',m.id).limit(1);}
@@ -118,7 +119,7 @@ QGPCShell.start({need:function(c){return c.full||c.isAdmin;}},function(ctx){
     var email=$('f-email').value.trim();
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return ferr('Please type a valid email address.');
     $('f-save').disabled=true;
-    sb.rpc('retreat_register',{p_retreat:id,p_member:null,p_email:email,p_phone:$('f-phone').value.trim(),p_note:$('f-note').value.trim()}).then(function(x){
+    sb.rpc('retreat_register',{p_retreat:id,p_member:null,p_email:email,p_phone:$('f-phone').value.trim(),p_roommate:$('f-room').value.trim(),p_dietary:$('f-diet').value.trim()}).then(function(x){
       if(x.error){
         $('f-save').disabled=false;
         var t=x.error.message||'';
@@ -126,7 +127,7 @@ QGPCShell.start({need:function(c){return c.full||c.isAdmin;}},function(ctx){
       }
       return mine().then(function(r){
         var g=r.data&&r.data[0];
-        registered(g||{registered_at:new Date().toISOString(),email:email,phone:$('f-phone').value.trim(),note:$('f-note').value.trim()});
+        registered(g||{registered_at:new Date().toISOString(),email:email,phone:$('f-phone').value.trim(),roommate_request:$('f-room').value.trim(),dietary_needs:$('f-diet').value.trim()});
         $('done-h').focus();$('done').scrollIntoView({behavior:'smooth',block:'nearest'});
       });
     });
