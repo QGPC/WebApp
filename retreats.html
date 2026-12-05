@@ -37,13 +37,12 @@
 .rcard p{margin:0;font-size:var(--fs-md);line-height:1.5;color:var(--muted-dark);overflow-wrap:anywhere;white-space:pre-wrap}
 .rcard .mt{display:flex;flex-direction:column;gap:6px;font-size:var(--fs-md)}
 .rcard .mt span{display:flex;gap:8px;align-items:flex-start}.rcard .mt svg{color:var(--cobalt);flex:0 0 auto;margin-top:2px}
-.rcard .su{padding:12px 14px;border-radius:12px;background:var(--cream);border:1px solid var(--sand-dk)}
-.rcard .su small{display:block;font-size:var(--fs-sm);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.rcard .act{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:auto;padding-top:4px}
 .rcard .phs{display:grid;grid-template-columns:repeat(var(--cols,1),1fr);gap:8px}
 .rcard .phs a{display:block;border-radius:10px;overflow:hidden;background:var(--sand);aspect-ratio:4/3}
 .rcard .phs a:first-child{grid-column:1/-1}
 .rcard .phs img{width:100%;height:100%;object-fit:cover;display:block}
-.yh{margin:8px 0 0;font:400 var(--fs-2xl) 'Young Serif',Georgia,serif}.rcard .web{align-self:flex-start;min-height:44px;display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--cobalt);overflow-wrap:anywhere}
+.yh{margin:8px 0 0;font:400 var(--fs-2xl) 'Young Serif',Georgia,serif}
 </style>
 </head><body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -55,7 +54,7 @@
 <main id="main">
 <section class="banner hst" aria-labelledby="pg-title"><div class="banner-in" style="padding:32px 24px 40px;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap">
 <div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0;max-width:640px"><span class="eyebrow">Sew away together</span>
-<h1 id="pg-title" style="margin:0">Retreats</h1><p class="stat-line" id="lead">Our Guild retreats: when and where they are, what they cost and how to sign up. For members.</p><div style="margin-top:8px"><a class="nbtn hidden" id="edit" href="retreats-edit.html" style="background:#fff">Edit the retreats</a></div></div>
+<h1 id="pg-title" style="margin:0">Retreats</h1><p class="stat-line" id="lead">Our Guild retreats: when and where they are, what they cost, and where to register. For members.</p><div style="margin-top:8px"><a class="nbtn hidden" id="edit" href="retreats-edit.html" style="background:#fff">Edit the retreats</a></div></div>
 
 </div></section>
 <div class="mwrap" style="max-width:1200px;gap:22px" id="content">
@@ -83,7 +82,7 @@
 <script>
 QGPCShell.start({need:function(c){return c.full||c.isAdmin;}},function(ctx){
   var $=function(i){return document.getElementById(i)};
-  var C=QGPCComfort,sb=QGPC.sb,el=C.el,items=[],year='all',links={};
+  var C=QGPCComfort,sb=QGPC.sb,el=C.el,items=[],year='all',links={},registered={};
   var IC_PIN='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
   var IC_COST='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.4 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6.5V8m0 8v1.5"/></svg>';
   function row(icon,text){var s=el('span');s.innerHTML=icon;s.appendChild(document.createTextNode(text));return s;}
@@ -102,10 +101,14 @@ QGPCShell.start({need:function(c){return c.full||c.isAdmin;}},function(ctx){
     li.appendChild(el('h3',null,r.name));li.appendChild(el('span','dates',range(r)));
     var mt=el('div','mt');if(r.place)mt.appendChild(row(IC_PIN,r.place));if(r.cost_text)mt.appendChild(row(IC_COST,r.cost_text));
     if(mt.childNodes.length)li.appendChild(mt);
-    var u=C.safeUrl(r.website_url);
-    if(u){var a=el('a','web','Visit the retreat center\u2019s website (opens in a new tab)');a.href=u;a.target='_blank';a.rel='noopener';li.appendChild(a);}
     if(r.about)li.appendChild(el('p',null,r.about));
-    if(r.signup_text){var su=el('div','su');su.appendChild(el('small',null,'How to sign up'));su.appendChild(el('p',null,r.signup_text));li.appendChild(su);}
+    var mine=registered[r.id],open=C.today()<=r.starts_on;
+    if(mine||open){
+      var act=el('div','act');
+      if(mine)act.appendChild(el('span','pl','You are registered'));
+      var go=el('a','nbtn'+(mine?'':' solid'),mine?'View my registration':'Register');go.href='retreat-register.html?r='+encodeURIComponent(r.id);
+      go.setAttribute('aria-label',(mine?'View my registration for ':'Register for ')+r.name);act.appendChild(go);li.appendChild(act);
+    }
     return li;
   }
   function years(){var s={};items.forEach(function(r){s[r.starts_on.slice(0,4)]=1;});return Object.keys(s).sort().reverse();}
@@ -129,6 +132,10 @@ QGPCShell.start({need:function(c){return c.full||c.isAdmin;}},function(ctx){
   }
 
   if(['superuser','administrator','retreats_chair'].some(function(k){return ctx.has(k);}))$('edit').classList.remove('hidden');
+  // which retreats this member has already registered for; the cards work without it
+  sb.from('retreat_registrations').select('retreat_id').eq('member_id',ctx.member.id).then(function(r){
+    (r.data||[]).forEach(function(x){registered[x.retreat_id]=1;});if(items.length)draw();
+  });
   sb.from('retreats').select('*').order('starts_on',{ascending:true}).then(function(r){
     $('loading').classList.add('hidden');
     if(r.error){var n=$('none');n.textContent='The retreats could not be loaded. Please refresh and try again.';n.classList.remove('hidden');return;}

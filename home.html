@@ -86,7 +86,7 @@ ul.evl h3{margin:0;font-size:var(--fs-lg)}ul.evl .sub{font-size:var(--fs-md);col
 </div>
 <div class="banner-btns" id="banner-btns">
 <a class="signin-btn hidden" id="btn-renew" href="renew.html"><img src="assets/icons/btn-renew.svg" width="42" height="42" alt=""><span class="lbl">Renew Membership</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E87446" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
-<button type="button" class="signin-btn" id="btn-events" aria-expanded="false" aria-controls="my-panel"><img src="assets/icons/btn-myevents.svg" width="42" height="42" alt=""><span class="lbl">My Upcoming Events<small id="my-sum">Workshops you signed up for</small></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0157AE" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="my-chev" d="M6 9l6 6 6-6"></path></svg></button>
+<button type="button" class="signin-btn" id="btn-events" aria-expanded="false" aria-controls="my-panel"><img src="assets/icons/btn-myevents.svg" width="42" height="42" alt=""><span class="lbl">My Upcoming Events<small id="my-sum">Workshops and retreats you signed up for</small></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0157AE" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="my-chev" d="M6 9l6 6 6-6"></path></svg></button>
 <button type="button" class="signin-btn" id="btn-new" aria-expanded="false" aria-controls="wn-panel"><img src="assets/icons/btn-whatsnew.svg" width="42" height="42" alt=""><span class="lbl">What&rsquo;s New<small id="new-sum">Recent changes to our site.</small></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0157AE" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="wn-chev" d="M6 9l6 6 6-6"></path></svg></button>
 </div></div></div></section>
 <section class="wnpanel hidden" id="wn-panel" aria-label="What&rsquo;s New"><div class="wnin">
@@ -97,7 +97,7 @@ ul.evl h3{margin:0;font-size:var(--fs-lg)}ul.evl .sub{font-size:var(--fs-md);col
 <h2 class="myh">My Upcoming Events</h2>
 <div class="mywarn hidden" id="my-warn" role="alert"></div>
 <ul class="mylist" id="my-list"></ul>
-<div class="mynone hidden" id="my-none"><span>You are not signed up for any workshops yet.</span> <a class="nbtn solid" href="programs.html">See Programs &amp; Workshops</a></div>
+<div class="mynone hidden" id="my-none"><span>You are not signed up for any workshops or retreats yet.</span> <a class="nbtn solid" href="programs.html">See Programs &amp; Workshops</a> <a class="nbtn" href="retreats.html">See Retreats</a></div>
 <div class="wnact"><button type="button" class="nbtn" id="my-close">Close</button></div>
 </div></section>
 <div class="wrap"><div class="page">
@@ -143,7 +143,7 @@ ul.evl h3{margin:0;font-size:var(--fs-lg)}ul.evl .sub{font-size:var(--fs-md);col
 (function(){
   var $=function(i){return document.getElementById(i)};
   var T=function(f){return 'assets/tiles/'+f+'.svg'};
-  var TIPS={"Board Meeting": "Agendas, minutes, financial reports and To-Do items for the Board.", "Programs & Workshops": "Get details about our programs and workshops planned for each month.", "Comfort Quilts": "Our outreach program. Learn about the organizations we support and get easy patterns.", "Stars and Stitches": "Our Stars and Stitches outreach program. See what is needed and the organizations we support.", "Bees": "Small groups that meet to sew together. Find one to join.", "Publicity Chair": "Edit the In the News page and post to What\u2019s New.", "Retreats": "See our retreats by year: dates, place, cost and how to sign up.", "Our Community": "Sunshine & Shadows and other ways we care for each other.", "About our Guild": "Learn the purpose and history of our Guild.", "Newsletters": "Read the current newsletter and past issues.", "Block of the Month": "Sew along with the Guild. See the quilt and open each month\u2019s block pattern.", "BOM Coordinator": "Add the quilt photo, name and description, and a PDF for each month.", "Comfort Quilts Chair": "Update the Comfort Quilts page.", "Stars and Stitches Chair": "Update the Stars and Stitches page.", "Beekeeper": "Update the list of bees.", "Workshop Registrations": "See who signed up for workshops and accept registrations.", "Program Chair": "Plan each month\u2019s program and workshop, update where and when we meet, and email all members.", "Quilt Show Chair": "Show or hide the Quilt Show card, and edit its message and photos.", "Sunshine & Shadows Review": "Approve or decline notes from members.", "Membership Chair": "Review new member requests and manage the membership database.", "Newsletter Chair": "Add, edit and delete newsletters.", "President\u2019s Page": "Post and edit Special Notices.", "Manage Notices": "Post, change and remove the notices on this page.", "Roles & Permissions": "Choose who holds each Guild role and what each role can edit."};
+  var TIPS={"Board Meeting": "Agendas, minutes, financial reports and To-Do items for the Board.", "Programs & Workshops": "Get details about our programs and workshops planned for each month.", "Comfort Quilts": "Our outreach program. Learn about the organizations we support and get easy patterns.", "Stars and Stitches": "Our Stars and Stitches outreach program. See what is needed and the organizations we support.", "Bees": "Small groups that meet to sew together. Find one to join.", "Publicity Chair": "Edit the In the News page and post to What\u2019s New.", "Retreats": "See our retreats by year: dates, place, cost, and register.", "Our Community": "Sunshine & Shadows and other ways we care for each other.", "About our Guild": "Learn the purpose and history of our Guild.", "Newsletters": "Read the current newsletter and past issues.", "Block of the Month": "Sew along with the Guild. See the quilt and open each month\u2019s block pattern.", "BOM Coordinator": "Add the quilt photo, name and description, and a PDF for each month.", "Comfort Quilts Chair": "Update the Comfort Quilts page.", "Stars and Stitches Chair": "Update the Stars and Stitches page.", "Beekeeper": "Update the list of bees.", "Workshop Registrations": "See who signed up for workshops and accept registrations.", "Program Chair": "Plan each month\u2019s program and workshop, update where and when we meet, and email all members.", "Quilt Show Chair": "Show or hide the Quilt Show card, and edit its message and photos.", "Sunshine & Shadows Review": "Approve or decline notes from members.", "Membership Chair": "Review new member requests and manage the membership database.", "Newsletter Chair": "Add, edit and delete newsletters.", "President\u2019s Page": "Post and edit Special Notices.", "Manage Notices": "Post, change and remove the notices on this page.", "Roles & Permissions": "Choose who holds each Guild role and what each role can edit."};
   // href null = page not built yet. Fill these in as pages are built.
   var PUBLIC=[{l:'Programs & Workshops',i:'programs-and-workshops',href:'programs.html'},{l:'Comfort Quilts',i:'comfort-quilts',href:'comfort-quilts.html'},{l:'Stars and Stitches',i:'stars-and-stitches',href:'stars-and-stitches.html'},{l:'Our Community',i:'our-community',href:'our-community.html'},{l:'About our Guild',i:'about-our-guild',href:'about-guild.html'}];
   var MEMBER=[{l:'Programs & Workshops',i:'programs-and-workshops',href:'programs.html'},{l:'Newsletters',i:'newsletters',href:'newsletters.html'},{l:'Block of the Month',i:'block-of-the-month',href:'block-of-the-month.html'},{l:'Member Directory',i:'member-directory',href:'directory.html'},{l:'Comfort Quilts',i:'comfort-quilts',href:'comfort-quilts.html'},{l:'Stars and Stitches',i:'stars-and-stitches',href:'stars-and-stitches.html'},{l:'Our Community',i:'our-community',href:'our-community.html'},{l:'Bees',i:'bees',href:'bees.html'},{l:'Retreats',i:'retreats',href:'retreats.html'},{l:'About our Guild',i:'about-our-guild',href:'about-guild.html'}];
@@ -351,17 +351,21 @@ ul.evl h3{margin:0;font-size:var(--fs-lg)}ul.evl .sub{font-size:var(--fs-md);col
           var wnToggleOrig=wnToggle;wnToggle=function(open){wnToggleOrig(open);var o=typeof open==='boolean'?open:!$('wn-panel').classList.contains('hidden');if(o)myToggle(false);};
           $('btn-events').addEventListener('click',function(){myToggle();});
           $('my-close').addEventListener('click',function(){myToggle(false);$('btn-events').focus();});
-          var myFail=false;
+          var myFail=false,rtFail=false;
           var myDraw=function(rows){
             var ul=$('my-list');ul.textContent='';
-            var mn=$('my-none').firstElementChild;if(mn)mn.textContent=myFail?'We couldn\u2019t load this. Please try again.':'You are not signed up for any workshops yet.';
+            var mn=$('my-none').firstElementChild;if(mn)mn.textContent=(myFail||rtFail)?'We couldn\u2019t load all of this. Please try again.':'You are not signed up for any workshops or retreats yet.';
             $('my-none').classList.toggle('hidden',rows.length>0);
-            var due=rows.filter(function(r){return r.reg.status==='waitlist'&&!r.reg.paid;});
+            var shops=rows.filter(function(r){return !r.retreat;}),trips=rows.length-shops.length;
+            var due=shops.filter(function(r){return r.reg.status==='waitlist'&&!r.reg.paid;});
             var w=$('my-warn');w.classList.toggle('hidden',!due.length);
             if(due.length){w.textContent='';var sp=document.createElement('span');var st=document.createElement('strong');st.textContent=due.length===1?'One of your workshops is on the waitlist because it is not paid yet.':due.length+' of your workshops are on the waitlist because they are not paid yet.';sp.appendChild(st);sp.appendChild(document.createTextNode(' A spot is only held once you have paid. If the workshop fills up before you pay, you could lose your place. '));var a=document.createElement('a');a.href='programs.html?m='+due[0].mo.month_on.slice(0,7);a.textContent='Pay to hold your spot';sp.appendChild(a);sp.appendChild(document.createTextNode('.'));w.appendChild(sp);}
-            $('my-sum').textContent=!rows.length?'No workshops yet':(due.length?due.length+(due.length===1?' on the waitlist — payment due':' on the waitlist — payments due'):'All paid');
+            var tripText=trips+(trips===1?' retreat':' retreats');
+            $('my-sum').textContent=due.length?due.length+(due.length===1?' on the waitlist — payment due':' on the waitlist — payments due'):
+              (myFail||rtFail)?'Could not load everything':!rows.length?'Nothing coming up yet':!trips?'All paid':!shops.length?tripText+' registered':'Workshops all paid · '+tripText;
             if(due.length)$('my-sum').style.color='#9A3412';
             rows.forEach(function(r){
+              if(r.retreat){ul.appendChild(myRetreat(r.retreat));return;}
               var g=r.reg,mo=r.mo,isDue=g.status==='waitlist'&&!g.paid,li=document.createElement('li');if(isDue)li.className='due';
               var d=mo.ws_date?new Date(mo.ws_date+'T12:00:00'):null;
               var t=document.createElement('span');t.className='mytile';var a1=document.createElement('span');a1.textContent=d?MON[d.getMonth()].toUpperCase():'';var b1=document.createElement('b');b1.textContent=d?String(d.getDate()):'';t.appendChild(a1);t.appendChild(b1);
@@ -375,16 +379,47 @@ ul.evl h3{margin:0;font-size:var(--fs-lg)}ul.evl .sub{font-size:var(--fs-md);col
               else{chip.textContent='On the waitlist · Payment due';note.textContent=amt+' due · Your spot is not held until you pay';}
               stat.appendChild(chip);stat.appendChild(note);li.appendChild(t);li.appendChild(body);li.appendChild(stat);ul.appendChild(li);
             });
+            // say so when one of the two lists is missing, so a short list is not mistaken for the whole one
+            if(rows.length&&(myFail||rtFail)){var x=document.createElement('li');x.textContent='Your '+(myFail?'workshops':'retreats')+' could not be loaded. Please try again.';ul.appendChild(x);}
           };
-          QGPC.sb.from('workshop_registrations').select('*').eq('member_id',m.id).neq('status','cancelled').then(function(rr){
-            if(!rr||rr.error){myFail=true;$('my-sum').textContent='Could not load';myDraw([]);return;}
-            var regs=(rr&&rr.data)||[];if(!regs.length){myDraw([]);return;}
-            QGPC.sb.from('program_months').select('id,month_on,ws_title,ws_date,ws_time,ws_place,status').in('id',regs.map(function(x){return x.month_id;})).eq('status','published').then(function(mr){
-              var mm={};((mr&&mr.data)||[]).forEach(function(x){mm[x.id]=x;});
-              var rows=regs.filter(function(x){var mo=mm[x.month_id];return mo&&(!mo.ws_date||mo.ws_date>=today);}).map(function(x){return {reg:x,mo:mm[x.month_id]};});
-              rows.sort(function(a,b){return (a.mo.ws_date||'9999')<(b.mo.ws_date||'9999')?-1:1;});
-              myDraw(rows);
-            });
+          var myRetreat=function(rt){
+            var li=document.createElement('li'),d=new Date(rt.starts_on+'T12:00:00');
+            var t=document.createElement('span');t.className='mytile';var a1=document.createElement('span');a1.textContent=MON[d.getMonth()].toUpperCase();var b1=document.createElement('b');b1.textContent=String(d.getDate());t.appendChild(a1);t.appendChild(b1);
+            var body=document.createElement('span');body.className='mybody';var l=document.createElement('a');l.href='retreat-register.html?r='+encodeURIComponent(rt.id);l.textContent='Retreat: '+rt.name;body.appendChild(l);
+            var day=function(s){var x=new Date(s+'T12:00:00');return MON[x.getMonth()]+' '+x.getDate();};
+            var meta=document.createElement('span');meta.className='m';meta.textContent=[rt.ends_on&&rt.ends_on!==rt.starts_on?day(rt.starts_on)+' to '+day(rt.ends_on):'',rt.place].filter(Boolean).join(' · ');if(meta.textContent)body.appendChild(meta);
+            var stat=document.createElement('span');stat.className='mystat';var chip=document.createElement('span');chip.className='mychip';chip.textContent='Registered';stat.appendChild(chip);
+            li.appendChild(t);li.appendChild(body);li.appendChild(stat);return li;
+          };
+          // Upcoming workshops and retreats are loaded separately, then listed together by date.
+          var myShops=new Promise(function(done){
+            var bad=function(){myFail=true;done([]);};
+            QGPC.sb.from('workshop_registrations').select('*').eq('member_id',m.id).neq('status','cancelled').then(function(rr){
+              if(!rr||rr.error)return bad();
+              var regs=rr.data||[];if(!regs.length)return done([]);
+              QGPC.sb.from('program_months').select('id,month_on,ws_title,ws_date,ws_time,ws_place,status').in('id',regs.map(function(x){return x.month_id;})).eq('status','published').then(function(mr){
+                if(!mr||mr.error)return bad();
+                var mm={};(mr.data||[]).forEach(function(x){mm[x.id]=x;});
+                done(regs.filter(function(x){var mo=mm[x.month_id];return mo&&(!mo.ws_date||mo.ws_date>=today);}).map(function(x){return {reg:x,mo:mm[x.month_id],on:mm[x.month_id].ws_date||'9999'};}));
+              },bad);
+            },bad);
+          });
+          var myTrips=new Promise(function(done){
+            var bad=function(){rtFail=true;done([]);};
+            QGPC.sb.from('retreat_registrations').select('retreat_id').eq('member_id',m.id).then(function(rr){
+              if(!rr||rr.error)return bad();
+              var regs=rr.data||[];if(!regs.length)return done([]);
+              QGPC.sb.from('retreats').select('id,name,starts_on,ends_on,place').in('id',regs.map(function(x){return x.retreat_id;})).then(function(tr){
+                if(!tr||tr.error)return bad();
+                // a retreat stays listed until its last day has passed
+                done((tr.data||[]).filter(function(x){return (x.ends_on||x.starts_on)>=today;}).map(function(x){return {retreat:x,on:x.starts_on};}));
+              },bad);
+            },bad);
+          });
+          Promise.all([myShops,myTrips]).then(function(both){
+            var rows=both[0].concat(both[1]);
+            rows.sort(function(a,b){return a.on<b.on?-1:a.on>b.on?1:0;});
+            myDraw(rows);
           });
           $('btn-new').addEventListener('click',function(){wnToggle();});
           $('wn-close').addEventListener('click',function(){wnToggle(false);$('btn-new').focus();});

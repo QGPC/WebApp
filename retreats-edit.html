@@ -68,7 +68,7 @@ textarea.field{min-height:96px;resize:vertical;font-family:inherit}
 <div><label class="lbl" for="f-cost">Cost</label><input class="field" id="f-cost" maxlength="200" placeholder="$250, meals included"></div></div>
 <div><label class="lbl" for="f-web">Retreat center website (optional)</label><input class="field" id="f-web" type="url" maxlength="500" placeholder="https://..."><p class="sub" style="font-size:var(--fs-sm)">Copy the address from your browser. It must start with https:// or http://.</p></div>
 <div><label class="lbl" for="f-about">About this retreat</label><textarea class="field" id="f-about" maxlength="2000"></textarea></div>
-<div><label class="lbl" for="f-signup">How to sign up</label><textarea class="field" id="f-signup" maxlength="1000" placeholder="For example: contact the Retreats Chair, or pay by check at the next meeting."></textarea></div>
+<div><label class="lbl" for="f-signup">Payment and other details (shown on the Register page)</label><textarea class="field" id="f-signup" maxlength="1000" placeholder="For example: pay by check to the Retreats Chair at the next meeting."></textarea></div>
 <div role="group" aria-labelledby="ph-t"><span class="lbl" id="ph-t">Photos (optional)</span>
 <div class="pl2" id="ph-list"></div>
 <label class="drop" id="ph-drop">Add photos<input type="file" id="ph-file" accept="image/jpeg,image/png" multiple class="sr-file"></label>
@@ -173,7 +173,7 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('retreats_chair');}},f
       L.appendChild(el('div','sub',range(n)+(n.place?' \u00B7 '+n.place:'')));
       r.appendChild(L);var R=el('div','r');
       if(confirmId===n.id){
-        var cf=el('div','confirm');cf.appendChild(el('p',null,'Delete this retreat? It is also removed from the Guild events calendar.'));
+        var cf=el('div','confirm');cf.appendChild(el('p',null,'Delete this retreat? Its list of registrations is deleted too, and it is removed from the Guild events calendar.'));
         var y=el('button','nbtn del','Yes, delete');y.type='button';var k=el('button','nbtn','Keep it');k.type='button';
         k.onclick=function(){confirmId=null;draw();};
         y.onclick=function(){y.disabled=true;sb.from('retreats').delete().eq('id',n.id).then(function(x){confirmId=null;if(x.error){say('That could not be deleted. Please try again.',true);}else{removeFiles(paths(n.photos));say('Retreat deleted.');if(editId===n.id)reset();}load();});};

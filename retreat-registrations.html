@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retreat Registrations</title>
+<link rel="icon" href="assets/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="152x152" href="assets/icons/apple-touch-icon-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="assets/icons/apple-touch-icon-167.png">
+<link rel="apple-touch-icon" sizes="120x120" href="assets/icons/apple-touch-icon-120.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2F2B72">
+<meta name="apple-mobile-web-app-title" content="Quilters Guild">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=20261125a">
+<style>
+.cqc>h2,.cqh h2{margin:0;font:400 var(--fs-xl) 'Young Serif',Georgia,serif}
+.sub{margin:2px 0 0;color:var(--muted);font-size:var(--fs-md)}
+.lbl{display:block;font-weight:600;font-size:var(--fs-md);margin:0 0 6px}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px}
+.field{margin:0}
+.field[readonly]{background:var(--sand);color:var(--muted-dark)}
+textarea.field{min-height:80px;resize:vertical;font-family:inherit}
+.empty{margin:0;padding:14px 16px;border-radius:12px;background:var(--sand);color:var(--muted-dark)}
+.rowi{display:flex;gap:10px 16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--sand-dk)}
+.rowi .l{flex:1 1 280px;min-width:0;overflow-wrap:anywhere}.rowi .l b{font-size:var(--fs-md)}.rowi .l .sub{font-size:var(--fs-sm)}
+.rowi .r{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start}
+</style>
+</head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-head"><div class="wrap">
+<div class="head-top">
+<a class="brand" href="home.html"><img src="assets/icons/icon-104.png" alt=""><span><b>Quilter&rsquo;s Guild</b><span>of Parker County</span></span></a>
+<nav class="head-actions" aria-label="Home and account"><a class="homelink" href="home.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"></path></svg>Home</a><span class="whoami"><span class="avatar sm" id="avatar" aria-hidden="true"></span><span class="who"><b id="who-name">&nbsp;</b><small id="who-role"></small></span></span><button type="button" class="pill out" id="out">Sign out</button></nav>
+</div></div></header>
+<main id="main">
+<section class="banner hst" aria-labelledby="pg-title"><div class="banner-in" style="padding:32px 24px 40px;align-items:center;justify-content:space-between;gap:20px">
+<div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0"><span class="eyebrow">Retreats</span>
+<h1 id="pg-title" style="margin:0">Retreat Registrations</h1><p class="stat-line">See who has registered for each retreat, and add, change or delete registrations.</p></div>
+</div></section>
+<div class="mwrap" style="max-width:1200px;gap:22px" id="content">
+<a class="backlink" href="retreats-manage.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to Retreat Chair</a>
+<p id="status" class="msg hidden" role="status" aria-live="polite" style="margin:0"></p>
+<p id="loading" role="status" style="margin:0">Loading&hellip;</p>
+<p class="empty hidden" id="noret">No retreats yet. Add one under Edit Retreats first.</p>
+<div class="hidden" id="main-part" style="display:flex;flex-direction:column;gap:22px">
+<div><label class="lbl" for="pick">Retreat</label><select class="field" id="pick" style="max-width:520px"></select></div>
+<section class="cqc" aria-labelledby="l-t"><h2 id="l-t">Registered</h2><div id="list"></div></section>
+<section class="cqc" aria-labelledby="f-t"><div class="cqh"><h2 id="f-t">Add a registration</h2></div>
+<form id="form" novalidate style="display:flex;flex-direction:column;gap:14px">
+<div id="who-row"><label class="lbl" for="f-member">Member</label><select class="field" id="f-member" style="max-width:420px"></select></div>
+<div id="name-row" class="hidden"><label class="lbl" for="f-name">Name</label><input class="field" id="f-name" maxlength="160" autocomplete="off" style="max-width:420px"></div>
+<div class="row2"><div><label class="lbl" for="f-email">Email</label><input class="field" id="f-email" type="email" maxlength="200" autocomplete="off"></div>
+<div><label class="lbl" for="f-phone">Phone</label><input class="field" id="f-phone" type="tel" maxlength="30" autocomplete="off"></div></div>
+<div><label class="lbl" for="f-note">Note (optional; the member can see it)</label><textarea class="field" id="f-note" maxlength="500"></textarea></div>
+<p class="msg err hidden" id="f-err" role="alert" style="margin:0"></p>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn-save" id="f-save" type="submit">Add registration</button><button class="btn-cancel hidden" id="f-cancel" type="button">Cancel</button></div>
+</form></section>
+</div>
+<section class="infobox"><div><h2>Who can use this page</h2><p>The Retreats Chair, Administrators and the Superuser. Each member sees only their own registration.</p></div></section>
+</div>
+</main>
+<footer class="site-foot"><div class="wrap">
+<div><b>Quilter&rsquo;s Guild of Parker County</b>
+<span>[Mailing address] &middot; [City], TX [ZIP]</span><br>
+<a href="privacy.html">Privacy Notice</a></div>
+<span style="align-self:flex-end">&copy; 2026 Quilter&rsquo;s Guild of Parker County</span>
+</div></footer>
+<script src="assets/js/supabase-js-2.119.0.js"></script>
+<script src="assets/js/config.js?v=20261118f"></script>
+<script src="assets/js/auth.js?v=20261118f"></script>
+<script src="assets/js/tilebar.js?v=20261205b"></script>
+<script src="assets/js/shell.js?v=20261118f"></script>
+<script src="assets/js/comfort.js?v=20261118f"></script>
+<script src="assets/js/format.js?v=20261118f"></script>
+<script>
+QGPCShell.start({need:function(c){return c.isAdmin||c.has('retreats_chair');}},function(ctx){
+  var $=function(i){return document.getElementById(i)};
+  var C=QGPCComfort,sb=QGPC.sb,el=C.el,retreats=[],regs=[],members=[],rid=null,editId=null,confirmId=null,gen=0;
+  function show(i,on){$(i).classList.toggle('hidden',!on);}
+  function say(t,bad){var n=$('status');n.textContent=t;n.className='msg '+(bad?'err':'ok');n.style.margin='0';n.scrollIntoView({behavior:'smooth',block:'nearest'});}
+  function ferr(t){$('f-err').textContent=t||'';show('f-err',!!t);}
+  function range(r){return r.ends_on&&r.ends_on!==r.starts_on?C.nice(r.starts_on)+' to '+C.nice(r.ends_on):C.nice(r.starts_on);}
+  function option(v,t){var o=el('option',null,t);o.value=v;return o;}
+  // members not yet registered for the chosen retreat
+  function drawMembers(){
+    var s=$('f-member'),taken={};regs.forEach(function(g){if(g.member_id)taken[g.member_id]=1;});
+    s.textContent='';s.appendChild(option('','Choose a member\u2026'));
+    members.forEach(function(x){if(!taken[x.id])s.appendChild(option(x.id,x.name));});
+  }
+  function reset(){
+    editId=null;$('form').reset();ferr('');show('who-row',true);show('name-row',false);
+    $('f-t').textContent='Add a registration';$('f-save').textContent='Add registration';show('f-cancel',false);$('f-save').disabled=false;
+  }
+  function draw(){
+    var l=$('list');l.textContent='';
+    $('l-t').textContent='Registered ('+regs.length+')';
+    if(!regs.length){l.appendChild(el('p','empty','Nobody has registered for this retreat yet.'));return;}
+    regs.slice().sort(function(a,b){return a.name.toLowerCase()<b.name.toLowerCase()?-1:1;}).forEach(function(g){
+      var r=el('div','rowi'),L=el('div','l');L.appendChild(el('b',null,g.name));
+      L.appendChild(el('div','sub',[g.email,g.phone].filter(Boolean).join(' \u00B7 ')));
+      L.appendChild(el('div','sub','Registered '+C.nice(g.registered_at)+(g.added_by&&g.added_by!==g.member_id?' (added for them)':'')));
+      if(g.note)L.appendChild(el('div','sub','Note: '+g.note));
+      r.appendChild(L);var R=el('div','r');
+      if(confirmId===g.id){
+        var cf=el('div','confirm');cf.appendChild(el('p',null,'Delete the registration for '+g.name+'? This can\u2019t be undone.'));
+        var y=el('button','nbtn del','Yes, delete');y.type='button';var k=el('button','nbtn','Keep it');k.type='button';
+        k.onclick=function(){confirmId=null;draw();};
+        y.onclick=function(){y.disabled=true;sb.from('retreat_registrations').delete().eq('id',g.id).select('id').then(function(x){
+          confirmId=null;
+          if(x.error||!x.data||!x.data.length){say('That could not be deleted. Please refresh and try again.',true);}else{say('Deleted the registration for '+g.name+'.');if(editId===g.id)reset();}
+          load();});};
+        var w=el('div');w.style.cssText='display:flex;gap:10px;flex-wrap:wrap';w.appendChild(y);w.appendChild(k);cf.appendChild(w);R.appendChild(cf);
+      }else{
+        var e=el('button','nbtn','Change');e.type='button';e.setAttribute('aria-label','Change the registration for '+g.name);
+        e.onclick=function(){
+          editId=g.id;ferr('');show('who-row',false);show('name-row',true);
+          $('f-name').value=g.name;$('f-email').value=g.email;$('f-phone').value=g.phone||'';$('f-note').value=g.note||'';
+          $('f-t').textContent='Change this registration';$('f-save').textContent='Save changes';show('f-cancel',true);$('f-t').scrollIntoView({behavior:'smooth'});
+        };
+        var d=el('button','nbtn del','Delete');d.type='button';d.setAttribute('aria-label','Delete the registration for '+g.name);d.onclick=function(){confirmId=g.id;draw();};
+        R.appendChild(e);R.appendChild(d);
+      }
+      r.appendChild(R);l.appendChild(r);
+    });
+  }
+  function load(){
+    var g=++gen,want=rid;
+    return sb.from('retreat_registrations').select('*').eq('retreat_id',want).then(function(r){
+      if(g!==gen)return;
+      if(r.error){say('The list could not be loaded. Please refresh.',true);return;}
+      regs=r.data||[];draw();
+      var chosen=$('f-member').value;drawMembers();$('f-member').value=chosen;
+    });
+  }
+  $('f-member').addEventListener('change',function(){
+    var id=this.value,x=members.filter(function(y){return y.id===id;})[0];
+    $('f-email').value=x?x.email||'':'';$('f-phone').value=x?x.phone||'':'';ferr('');
+  });
+  $('f-cancel').onclick=reset;
+  $('pick').addEventListener('change',function(){rid=this.value;regs=[];confirmId=null;reset();$('list').textContent='';$('l-t').textContent='Registered';load();});
+  $('form').addEventListener('submit',function(e){
+    e.preventDefault();ferr('');
+    var id=editId,email=$('f-email').value.trim(),phone=$('f-phone').value.trim(),note=$('f-note').value.trim(),name=$('f-name').value.trim(),who=$('f-member').value;
+    if(!id&&!who)return ferr('Please choose a member.');
+    if(id&&!name)return ferr('Please type the name.');
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return ferr('Please type a valid email address.');
+    $('f-save').disabled=true;
+    var q=id?sb.from('retreat_registrations').update({name:name,email:email,phone:phone||null,note:note||null}).eq('id',id).select('id')
+            :sb.rpc('retreat_register',{p_retreat:rid,p_member:who,p_email:email,p_phone:phone,p_note:note});
+    q.then(function(x){
+      if(x.error||(id&&(!x.data||!x.data.length))){
+        $('f-save').disabled=false;var t=(x.error&&x.error.message)||'';
+        return ferr(/already registered|not a current member|no longer listed/i.test(t)?t:'That did not save. Please refresh and try again.');
+      }
+      say(id?'Changes saved.':'Registration added.');reset();$('f-member').value='';load();
+    });
+  });
+  Promise.all([sb.from('retreats').select('id,name,starts_on,ends_on').order('starts_on',{ascending:true}),sb.rpc('retreat_member_choices')]).then(function(res){
+    $('loading').classList.add('hidden');
+    if(res[0].error){say('The retreats could not be loaded. Please refresh.',true);return;}
+    retreats=res[0].data||[];
+    if(!retreats.length){show('noret',true);return;}
+    if(res[1].error)say('The member list could not be loaded, so you cannot add a registration right now. Please refresh.',true);
+    members=res[1].data||[];
+    var p=$('pick');retreats.forEach(function(r){p.appendChild(option(r.id,r.name+' \u2013 '+range(r)));});
+    // start on the next retreat still to come, or the latest one
+    var next=retreats.filter(function(r){return (r.ends_on||r.starts_on)>=C.today();})[0]||retreats[retreats.length-1];
+    rid=p.value=next.id;$('main-part').classList.remove('hidden');reset();load();
+  });
+});
+</script>
+</body></html>
