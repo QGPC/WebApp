@@ -70,7 +70,7 @@
 <p class="hidden" id="none" style="margin:0;padding:14px 16px;border-radius:12px;background:#E8F4EC;color:#1E5A33;font-weight:600">All caught up &mdash; no paid registrations are waiting for acceptance.</p>
 <div class="ml" id="list" style="display:flex;flex-direction:column;gap:12px"></div>
 <h2 class="sh" id="h-unpaid">Signed up, not yet paid</h2>
-<p class="hint" style="margin:0">When money arrives by cash, check or online, choose Mark paid and register. The person is registered right away: they are accepted, their materials open, and they are emailed.</p>
+<p class="hint" style="margin:0">When money arrives by cash, check or online, choose Mark paid and register. The person is registered right away: they are accepted, their materials open, and they are emailed. If the workshop is full, choose Record payment: they stay on the waitlist, paid, and you register them from Workshops by Month when a spot opens.</p>
 <p class="hidden hint" id="none2" style="margin:0">Nobody is waiting to pay.</p>
 <div class="ml" id="list2" style="display:flex;flex-direction:column;gap:12px"></div>
 </div>
@@ -121,20 +121,21 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('workshop_chair')||c.h
       card.appendChild(el('span','mt',(m.ws_title||'Workshop')+(m.ws_date?' · '+nice(m.ws_date):'')+' · Signed up '+niceTs(r.signed_up_at)));
       card.appendChild(el('span','mt',(r.is_member?'Member':'Non-member')+' · Amount due '+money(r.total_due)));
       var full=m.ws_spots!=null&&(heldBy[r.month_id]||0)>=m.ws_spots;
-      var act=el('div','act'),b=el('button','nbtn solid',full?'Workshop full':'Mark paid and register');b.type='button';b.disabled=full;
-      b.setAttribute('aria-label','Mark '+r.name+' paid');b.onclick=function(){openPay=r.id;draw();};
+      var act=el('div','act'),b=el('button','nbtn solid',full?'Record payment':'Mark paid and register');b.type='button';
+      b.setAttribute('aria-label',full?'Record a payment from '+r.name:'Mark '+r.name+' paid and register');b.onclick=function(){openPay=r.id;draw();};
       if(openPay!==r.id){act.appendChild(b);}
       card.appendChild(act);
-      if(openPay===r.id)card.appendChild(payForm(r));
+      if(full)card.appendChild(el('span','mt','Workshop full'));
+      if(openPay===r.id)card.appendChild(payForm(r,full));
       b2.appendChild(card);
     });
   }
-  function payForm(r){
+  function payForm(r,full){
     var f=el('form','payform');f.noValidate=true;var id='pm'+r.id.slice(0,6);
     f.innerHTML='<div class="row"><div><label class="l" for="'+id+'">How was it paid?</label><select class="field" id="'+id+'"><option value="">Choose&hellip;</option><option value="cash">Cash</option><option value="check">Check</option><option value="online">Online</option></select></div>'+
       '<div id="'+id+'r" class="hidden"><label class="l" for="'+id+'n">Check number</label><input class="field" id="'+id+'n" maxlength="40" inputmode="numeric"></div></div>'+
-      '<p class="mt" style="margin:0">Amount: '+money(r.total_due)+'</p><p class="err hidden" role="alert" id="'+id+'e"></p>'+
-      '<div class="act"><button type="submit" class="nbtn solid">Save payment and register</button><button type="button" class="nbtn" id="'+id+'x">Cancel</button></div>';
+      '<p class="mt" style="margin:0">Amount: '+money(r.total_due)+(full?'. The workshop is full, so they stay on the waitlist, paid. No email is sent.':'')+'</p><p class="err hidden" role="alert" id="'+id+'e"></p>'+
+      '<div class="act"><button type="submit" class="nbtn solid">'+(full?'Save payment':'Save payment and register')+'</button><button type="button" class="nbtn" id="'+id+'x">Cancel</button></div>';
     var sel=f.querySelector('select'),rw=f.querySelector('#'+id+'r'),er=f.querySelector('#'+id+'e');
     sel.onchange=function(){rw.classList.toggle('hidden',sel.value!=='check');};
     f.querySelector('#'+id+'x').onclick=function(){openPay=null;draw();};
@@ -145,6 +146,7 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('workshop_chair')||c.h
       sb.rpc('workshop_mark_paid',{p_id:r.id,p_method:sel.value,p_ref:sel.value==='check'?f.querySelector('#'+id+'n').value:null}).then(function(x){
         if(x.error){go.disabled=false;er.textContent=/full/i.test(x.error.message||'')?'The workshop is full.':'That did not save. Please refresh and try again.';er.classList.remove('hidden');return;}
         openPay=null;
+        if(x.data==='waitlist'){say('Payment recorded. '+r.name+' stays on the waitlist, paid, because the workshop is full. Register them from Workshops by Month when a spot opens.');return reload();}
         return sb.rpc('workshop_accept',{p_id:r.id}).then(function(y){
           if(y.error){say(r.name+' is marked paid, but could not be accepted. Accept them in the list above.','err');return reload();}
           say('Paid and registered. Sending the email to '+r.name+'…');reload();
@@ -177,7 +179,7 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('workshop_chair')||c.h
       if(rs[0].error||rs[1].error){say('Could not load the registrations. Please refresh and try again.','err');return;}
       (rs[1].data||[]).forEach(function(m){months[m.id]=m;});
       var all=rs[0].data||[];heldBy={};
-      all.forEach(function(x){if(x.status!=='waitlist')heldBy[x.month_id]=(heldBy[x.month_id]||0)+1;});
+      all.forEach(function(x){if(x.status==='waiting'||x.status==='accepted')heldBy[x.month_id]=(heldBy[x.month_id]||0)+1;});
       rows=all.filter(function(x){return x.status==='waiting';});
       unpaid=all.filter(function(x){return x.status==='waitlist'&&!x.paid;});
       draw();

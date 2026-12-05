@@ -101,7 +101,7 @@
 <div id="regs" style="display:flex;flex-direction:column;gap:12px"></div>
 
 <h3 id="wl-h">Waitlist</h3>
-<p class="hint" id="wl-note">People who have signed up but not paid, and people who joined a full workshop. Marking someone paid records their payment and registers them.</p>
+<p class="hint" id="wl-note">People who have signed up but not paid, and people who paid or joined when the workshop was full. Marking someone paid records their payment and registers them. When the workshop is full, you can still record a payment; the person stays on the waitlist until you choose Register.</p>
 <p class="hint hidden" id="wl-none">No one is on the waitlist.</p>
 <div id="wl" style="display:flex;flex-direction:column;gap:12px"></div>
 
@@ -201,6 +201,24 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('workshop_chair')||c.h
       confirm=null;say(done);return load().then(function(){if(after)after();});
     });
   }
+  // Records a payment (method null for someone already paid). If they got a spot, accepts and emails them.
+  function markPaid(r,method,ref,b){
+    b.disabled=true;
+    sb.rpc('workshop_mark_paid',{p_id:r.id,p_method:method,p_ref:ref}).then(function(x){
+      if(x.error){b.disabled=false;say(/full/i.test(x.error.message||'')?'The workshop is full.':'That did not work. Please refresh and try again.','err');return;}
+      confirm=null;
+      if(x.data==='waitlist'){say('Payment recorded. '+r.name+' stays on the waitlist, paid, because the workshop is full.');return load();}
+      return sb.rpc('workshop_accept',{p_id:r.id}).then(function(y){
+        if(y.error){say(r.name+' is marked paid, but could not be accepted. Accept them on Registrations to work.','err');return load();}
+        say('Paid and registered. Sending the email to '+r.name+'…');
+        return load().then(function(){return sb.functions.invoke('send-workshop-accepted',{body:{registration_id:r.id}});}).then(function(res){
+          if(res.error){say(r.name+' is paid and registered, but the email was not sent. Choose Resend email.','err');}
+          else say(r.name+' is paid and registered, and was emailed their materials.');
+          return load();
+        });
+      });
+    });
+  }
   function resend(r){
     say('Sending the email to '+r.name+'…');
     sb.functions.invoke('send-workshop-accepted',{body:{registration_id:r.id}}).then(function(res){
@@ -240,31 +258,27 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('workshop_chair')||c.h
       card.appendChild(el('span','mt',[r.email,r.phone].filter(Boolean).join(' · ')));
       card.appendChild(el('span','mt',tag(r)+' · Signed up '+niceTs(r.signed_up_at)));
       var a=el('div','act');
-      btn(a,full?'Workshop full':'Mark paid and register','solid',function(){confirm='pay'+r.id;draw();},full,'Mark '+r.name+' paid and register');
+      if(r.paid)btn(a,full?'Register (workshop full)':'Register','solid',function(){confirm='reg'+r.id;draw();},full,'Register '+r.name);
+      else btn(a,full?'Record payment':'Mark paid and register','solid',function(){confirm='pay'+r.id;draw();},false,full?'Record a payment from '+r.name:'Mark '+r.name+' paid and register');
       if(canCancel&&r.paid)btn(a,'Cancel registration','del',function(){confirm='cx'+r.id;draw();},false,'Cancel '+r.name+'’s registration');
       if(!r.paid)btn(a,'Remove','del',function(){confirm='rm'+r.id;draw();},false,'Remove '+r.name+' from the waitlist');
       card.appendChild(a);cancelBox(card,r);
-      if(confirm==='pay'+r.id){
-        var cf=el('div','confirm');cf.style.background='#EEF1F8';var p=el('p','','Record a payment of '+money(r.total_due)+' from '+r.name+' and register them?');p.style.color='#0157AE';cf.appendChild(p);
+      if(confirm==='reg'+r.id&&r.paid&&!full){
+        var rf=el('div','confirm');rf.style.background='#EEF1F8';
+        var how=r.pay_method?' by '+r.pay_method+(r.pay_ref?' #'+r.pay_ref:''):'';
+        var rp=el('p','','Register '+r.name+'? Paid '+money(r.total_due)+how+(r.paid_at?' on '+niceTs(r.paid_at):'')+'. They will be accepted and emailed their materials.');rp.style.color='#0157AE';rf.appendChild(rp);
+        var rr=el('div','act');btn(rr,'Yes, register','solid',function(){markPaid(r,null,null,this);},false);
+        btn(rr,'Cancel','',function(){confirm=null;draw();});rf.appendChild(rr);card.appendChild(rf);
+      }
+      if(confirm==='pay'+r.id&&!r.paid){
+        var cf=el('div','confirm');cf.style.background='#EEF1F8';var p=el('p','','Record a payment of '+money(r.total_due)+' from '+r.name+(full?'? The workshop is full, so they stay on the waitlist, paid. No email is sent.':' and register them?'));p.style.color='#0157AE';cf.appendChild(p);
         var pid='pm'+r.id.slice(0,6),wrap=el('div');wrap.innerHTML='<label class="l" for="'+pid+'">How was it paid?</label><select class="field" id="'+pid+'" style="max-width:260px"><option value="">Choose&hellip;</option><option value="cash">Cash</option><option value="check">Check</option><option value="online">Online</option></select><div id="'+pid+'r" class="hidden" style="margin-top:8px"><label class="l" for="'+pid+'n">Check number</label><input class="field" id="'+pid+'n" maxlength="40" inputmode="numeric" style="max-width:260px"></div><p class="err hidden" id="'+pid+'e" role="alert"></p>';
         cf.appendChild(wrap);
         var sel=wrap.querySelector('select'),rw=wrap.querySelector('#'+pid+'r'),er=wrap.querySelector('#'+pid+'e');
         sel.onchange=function(){rw.classList.toggle('hidden',sel.value!=='check');};
-        var row=el('div','act');btn(row,'Save payment and register','solid',function(){
+        var row=el('div','act');btn(row,full?'Save payment':'Save payment and register','solid',function(){
           if(!sel.value){er.textContent='Please choose how it was paid.';er.classList.remove('hidden');sel.focus();return;}
-          sb.rpc('workshop_mark_paid',{p_id:r.id,p_method:sel.value,p_ref:sel.value==='check'?wrap.querySelector('#'+pid+'n').value:null}).then(function(x){
-            if(x.error){say(/full/i.test(x.error.message||'')?'The workshop is full.':'That did not work. Please refresh and try again.','err');return;}
-            confirm=null;
-            return sb.rpc('workshop_accept',{p_id:r.id}).then(function(y){
-              if(y.error){say(r.name+' is marked paid, but could not be accepted. Accept them on Registrations to work.','err');return load();}
-              say('Paid and registered. Sending the email to '+r.name+'…');
-              return load().then(function(){return sb.functions.invoke('send-workshop-accepted',{body:{registration_id:r.id}});}).then(function(res){
-                if(res.error){say(r.name+' is paid and registered, but the email was not sent. Choose Resend email.','err');}
-                else say(r.name+' is paid and registered, and was emailed their materials.');
-                return load();
-              });
-            });
-          });},false);
+          markPaid(r,sel.value,sel.value==='check'?wrap.querySelector('#'+pid+'n').value:null,this);},false);
         btn(row,'Cancel','',function(){confirm=null;draw();});cf.appendChild(row);card.appendChild(cf);
       }
       removeBox(card,r,'the waitlist');wb.appendChild(card);
@@ -408,7 +422,7 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('workshop_chair')||c.h
       $('ad-form').classList.add('hidden');$('ad-open').classList.remove('hidden');addReset();
       var due=d.total_due!=null?' Total due '+money(d.total_due)+'.':'';
       if(!d.paid){say(who+' was added to the waitlist, not paid.'+due+' Choose Mark paid and register when the payment comes in.');return load();}
-      if(d.status!=='waiting'){say(who+' was added to the waitlist, paid. The workshop is full, so they will be registered when a spot opens.');return load();}
+      if(d.status!=='waiting'){say(who+' was added to the waitlist, paid. The workshop is full. When a spot opens, choose Register on their waitlist card.');return load();}
       if(!acc){say(who+' was added and is registered, waiting for acceptance.'+due);return load();}
       return sb.rpc('workshop_accept',{p_id:d.id}).then(function(y){
         if(y.error){say(who+' was added and is registered, but could not be accepted. Accept them on Registrations to work.','err');return load();}

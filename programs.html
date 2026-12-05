@@ -310,8 +310,9 @@ ul.matl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;ga
     if(justNow)b.appendChild(el('p',null,"You're signed up! Your sign-up is saved on the waitlist. Your spot is held once your payment is received."));
     else if(my.status==='accepted')b.appendChild(el('p',null,'Your registration is accepted. The patterns and materials below are open to you.'));
     else if(my.status==='waiting')b.appendChild(el('p',null,'Your payment was received and your spot is saved. The patterns and materials unlock when the Workshop Manager accepts your registration, and you will get an email when that happens.'));
+    else if(my.paid)b.appendChild(el('p',null,'Your payment was received. You are on the waitlist and will get a spot if one opens.'));
     else b.appendChild(el('p',null,'You are signed up and on the waitlist. Your spot is held once your payment is received.'));
-    if(my.status==='waitlist')b.appendChild(payNote(r,+my.total_due));
+    if(my.status==='waitlist'&&!my.paid)b.appendChild(payNote(r,+my.total_due));
     if(justNow)b.appendChild(el('p',null,'When the Workshop Manager accepts your registration, the patterns and materials unlock and you will get an email.'+(my.is_member?'':' As a non-member, your private link to them will be in that email.')));
     return b;
   }
