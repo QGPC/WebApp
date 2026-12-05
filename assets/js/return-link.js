@@ -23,6 +23,7 @@
     'patriot-pattern-manage':'Manage the Pattern Library',
     'patriot-quilts-needing-work-manage':'Quilts Needing Work Manager',
     'privacy-manage':'Privacy Notice editor',
+    'presidents-page':'President’s Page',
     'program-chair':'Program Chair',
     'publicity-chair':'Publicity Chair',
     'quilts-needing-work-manage':'Quilts Needing Work Manager',
