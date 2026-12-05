@@ -62,6 +62,11 @@ textarea.field{min-height:96px;resize:vertical}
 .chp{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 12px;border-radius:999px;background:var(--mist);color:var(--cobalt);font-weight:700;font-size:var(--fs-sm)}
 .chp button{border:0;background:#fff;border-radius:999px;width:28px;height:28px;cursor:pointer;color:var(--cobalt);font-weight:700;font-size:var(--fs-md);line-height:1}
 .privnote{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--mist);font-size:var(--fs-sm);line-height:1.5}
+.addbox{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:12px;border:1.5px solid var(--edge);background:#fff}
+.addbox p{margin:0}
+.msgs li.evt{align-self:center;text-align:center;font-size:var(--fs-sm);color:var(--muted-dark);padding:2px 8px;overflow-wrap:anywhere}
+.gname{background:none;border:0;padding:0;min-height:44px;font:inherit;color:var(--cobalt);text-align:left;text-decoration:underline;text-underline-offset:4px;cursor:pointer;overflow-wrap:anywhere}
+.members{list-style:none;margin:8px 0 0;padding:10px 14px;border-radius:12px;background:var(--mist);display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:4px 16px;max-height:220px;overflow-y:auto;font-size:var(--fs-md)}
 .errline{margin:0;color:var(--persimmon-dark);font-weight:600}
 @media (max-width:860px){
   .mgrid{grid-template-columns:1fr}
@@ -104,9 +109,18 @@ textarea.field{min-height:96px;resize:vertical}
 <div id="v-thread" class="hidden" style="display:flex;flex-direction:column;gap:14px">
 <div class="thead"><div style="min-width:0">
 <button type="button" class="backlink back" id="back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to All conversations</button>
-<h2 id="t-title" tabindex="-1"></h2><p class="sub" id="t-sub"></p></div>
-<button type="button" class="nbtn del hidden" id="leave">Leave this group</button></div>
-<div id="leave-conf" class="inl hidden"><p><strong>Leave this group?</strong> You will no longer see it or get its messages. No one can add you back.</p><div class="row"><button type="button" class="nbtn del" id="leave-yes">Leave the group</button><button type="button" class="nbtn" id="leave-no">Stay</button></div></div>
+<h2 id="t-title" tabindex="-1"></h2><p class="sub" id="t-sub"></p><ul class="members hidden" id="t-members" aria-label="People in this group"></ul></div>
+<div class="row"><button type="button" class="nbtn hidden" id="addbtn" aria-expanded="false" aria-controls="add-box">Add members</button><button type="button" class="nbtn del hidden" id="leave">Leave this group</button></div></div>
+<div id="leave-conf" class="inl hidden"><p><strong>Leave this group?</strong> You will no longer see it or get its messages. Someone still in the group can add you back, but you will not see the earlier messages.</p><div class="row"><button type="button" class="nbtn del" id="leave-yes">Leave the group</button><button type="button" class="nbtn" id="leave-no">Stay</button></div></div>
+<form id="add-box" class="addbox hidden" novalidate aria-label="Add members to this group">
+<p class="sub">Anyone added sees only the messages sent after they join. The group will see that you added them.</p>
+<div class="f"><label for="aq">Find a member to add</label><input class="field" id="aq" type="search" autocomplete="off" placeholder="Type a first or last name"></div>
+<p class="empty hidden" id="anone">No other members are available to add right now.</p>
+<ul class="plist" id="alist" aria-label="Members you can add"></ul>
+<p class="sub" id="acount" aria-live="polite"></p>
+<div class="row"><button type="submit" class="btn-save" id="asave">Add to group</button><button type="button" class="nbtn" id="acancel">Cancel</button></div>
+<p class="errline hidden" id="aerr" role="alert"></p>
+</form>
 <ul class="msgs" id="msgs" role="log" aria-live="polite" aria-label="Messages in this conversation" tabindex="0"></ul>
 <form class="compose" id="cf" novalidate>
 <div class="f"><label for="cbody">Reply</label><textarea class="field" id="cbody" rows="3" maxlength="4000" placeholder="Write a message"></textarea></div>
@@ -118,7 +132,7 @@ textarea.field{min-height:96px;resize:vertical}
 
 <form id="v-new" class="hidden" novalidate style="display:flex;flex-direction:column;gap:14px">
 <div class="thead"><div><button type="button" class="backlink back" id="nback"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to All conversations</button><h2 style="margin:0;font:400 var(--fs-xl) 'Young Serif',Georgia,serif" id="n-title" tabindex="-1">New message</h2></div></div>
-<p class="sub">Choose one member for a private conversation, or several for a group (up to 12 people, including you). Only members who accept private messages are listed. No one can be added after a group starts.</p>
+<p class="sub">Choose one member for a private conversation, or several for a group (up to 24 people, including you). Only members who accept private messages are listed. Anyone in a group can add members later.</p>
 <div class="f"><label for="nq">Find a member</label><input class="field" id="nq" type="search" autocomplete="off" placeholder="Type a first or last name"></div>
 <div class="chips" id="chosen" aria-live="polite"></div>
 <p class="empty hidden" id="nopeople">No members are available to message right now.</p>
@@ -147,7 +161,7 @@ textarea.field{min-height:96px;resize:vertical}
 QGPCShell.start({need:function(c){return c.full;}},function(ctx){
   var $=function(i){return document.getElementById(i)};
   var sb=QGPC.sb,el=QGPCComfort.el;
-  var convs=[],cur=null,thread=null,sig='',people=[],chosen={},suspended=false,sending=false;
+  var convs=[],cur=null,thread=null,sig='',people=[],chosen={},cands=[],picked={},showWho=false,suspended=false,sending=false;
   var TZ='America/Chicago';
   var fmtT=new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit'});
   var fmtD=new Intl.DateTimeFormat('en-US',{timeZone:TZ,month:'short',day:'numeric'});
@@ -160,7 +174,10 @@ QGPCShell.start({need:function(c){return c.full;}},function(ctx){
   function names(list){return (list||[]).map(function(p){return p.name;});}
   function convName(c,others){
     if(c.title)return c.title;
-    var n=names(others);if(!n.length)return 'Former member';
+    var n=names(others);
+    // a group never lists everyone here; the names are shown when its name is clicked
+    if(c.is_group)return !n.length?'Group (no one else now)':n.length===1?'Group with '+n[0]:n[0]+' and '+(n.length-1)+(n.length===2?' other':' others');
+    if(!n.length)return 'Former member';
     var s=n.join(', ');return s.length>60?s.slice(0,57)+'…':s;
   }
 
@@ -206,7 +223,7 @@ QGPCShell.start({need:function(c){return c.full;}},function(ctx){
 
   // ---------- one conversation ----------
   function openConv(id){
-    cur=id;pane('thread');drawList();
+    cur=id;pane('thread');drawList();closeAdd();$('addbtn').classList.add('hidden');$('leave').classList.add('hidden');$('msgs').textContent='';$('t-title').textContent='';$('t-sub').textContent='';showWho=false;$('t-members').classList.add('hidden');thread=null;
     sb.rpc('conversation_thread',{p_conversation:id}).then(function(r){
       if(cur!==id)return;
       if(r.error){say('note',errText(r.error));cur=null;pane('empty');return;}
@@ -220,23 +237,57 @@ QGPCShell.start({need:function(c){return c.full;}},function(ctx){
       convs.forEach(function(c){if(c.id===id)c.unread=0;});drawList();
     });
   }
-  function signature(j){return (j.messages||[]).map(function(m){return m.id+(m.deleted?'d':'')+(m.reported?'r':'');}).join(',')+'|'+j.can_send;}
+  function signature(j){return (j.messages||[]).map(function(m){return m.id+(m.deleted?'d':'')+(m.reported?'r':'');}).join(',')+'|'+j.can_send+'|'+(j.added||[]).length+'|'+(j.participants||[]).map(function(p){return p.id;}).join(',');}
   function renderThread(j,force){
     var s=signature(j);
     if(!force&&s===sig)return;
     if(!force&&document.querySelector('#msgs .inl'))return;   // do not disturb an open Delete or Report box
     sig=s;thread=j;
     var others=(j.participants||[]).filter(function(p){return !p.me;});
-    $('t-title').textContent=convName(j,others);
-    $('t-sub').textContent=j.is_group?((j.participants||[]).length+' people: you, '+(names(others).join(', ')||'no one else now')):'Private conversation';
+    drawHead(j,others);
     $('leave').classList.toggle('hidden',!j.is_group);
     $('leave-conf').classList.add('hidden');
     var box=$('msgs'),atEnd=force||(box.scrollHeight-box.scrollTop-box.clientHeight<80);
     box.textContent='';
-    (j.messages||[]).forEach(function(m){box.appendChild(bubble(m));});
-    if(!(j.messages||[]).length)box.appendChild(el('li','bub gone','No messages to show.'));
+    var items=(j.messages||[]).map(function(m){return {at:new Date(m.sent_at),node:bubble(m)};}).concat(addedLines(j.added));
+    items.sort(function(a,b){return a.at-b.at;});
+    items.forEach(function(i){box.appendChild(i.node);});
+    if(!items.length)box.appendChild(el('li','bub gone','No messages to show.'));
+    var canAdd=j.is_group&&j.can_send&&(j.participants||[]).length<24;
+    $('addbtn').classList.toggle('hidden',!canAdd);
+    if(!canAdd)closeAdd();
     if(atEnd)box.scrollTop=box.scrollHeight;
     $('cf').classList.toggle('hidden',!j.can_send);$('nosend').classList.toggle('hidden',!!j.can_send);
+  }
+  // "Ann Smith added Bo Lee, Cy Day": one line for the people added together
+  function addedLines(list){
+    var groups=[],byKey={};
+    (list||[]).forEach(function(a){
+      var k=a.at+'|'+a.by,g=byKey[k];
+      if(!g){g=byKey[k]={at:a.at,by:a.by_me?'You':a.by,who:[]};groups.push(g);}
+      if(a.me)g.who.unshift('you');else g.who.push(a.member);
+    });
+    return groups.map(function(g){
+      var who=g.who.length>2?g.who[0]+' and '+(g.who.length-1)+' others':g.who.join(' and ');
+      return {at:new Date(g.at),node:el('li','evt',g.by+' added '+who+' \u00b7 '+when(g.at))};
+    });
+  }
+  function drawHead(j,others){
+    var t=$('t-title'),ul=$('t-members'),count=(j.participants||[]).length;
+    var had=t.contains(document.activeElement)&&document.activeElement!==t;
+    t.textContent='';ul.textContent='';
+    if(!j.is_group){t.textContent=convName(j,others);$('t-sub').textContent='Private conversation';ul.classList.add('hidden');return;}
+    var b=el('button','gname',convName(j,others));b.type='button';
+    b.setAttribute('aria-controls','t-members');b.setAttribute('aria-expanded',showWho?'true':'false');
+    b.addEventListener('click',function(){
+      showWho=!showWho;b.setAttribute('aria-expanded',showWho?'true':'false');
+      ul.classList.toggle('hidden',!showWho);sub();
+    });
+    function sub(){$('t-sub').textContent=count+(count===1?' person':' people')+' \u00b7 Click the group name to '+(showWho?'hide':'see')+' who is in it';}
+    t.appendChild(b);sub();
+    ['You'].concat(names(others)).forEach(function(n){ul.appendChild(el('li',null,n));});
+    ul.classList.toggle('hidden',!showWho);
+    if(had)b.focus();
   }
   function bubble(m){
     var li=el('li','bub '+(m.deleted?'gone':(m.mine?'mine':'theirs')));
@@ -312,7 +363,7 @@ QGPCShell.start({need:function(c){return c.full;}},function(ctx){
   });
   $('cbody').addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();$('cf').requestSubmit();}});
   $('back').addEventListener('click',function(){go('');});
-  $('leave').addEventListener('click',function(){$('leave-conf').classList.remove('hidden');$('leave-yes').focus();});
+  $('leave').addEventListener('click',function(){closeAdd();$('leave-conf').classList.remove('hidden');$('leave-yes').focus();});
   $('leave-no').addEventListener('click',function(){$('leave-conf').classList.add('hidden');$('leave').focus();});
   $('leave-yes').addEventListener('click',function(){
     var b=this;b.disabled=true;
@@ -323,10 +374,76 @@ QGPCShell.start({need:function(c){return c.full;}},function(ctx){
     });
   });
 
+  // ---------- add members to a group ----------
+  function closeAdd(){$('add-box').classList.add('hidden');$('addbtn').setAttribute('aria-expanded','false');picked={};cands=[];say('aerr','');}
+  function room(){return 24-((thread&&thread.participants)||[]).length;}
+  function openAdd(){
+    var id=cur;closeAdd();$('leave-conf').classList.add('hidden');
+    $('aq').value='';$('alist').textContent='';$('acount').textContent='';$('anone').classList.add('hidden');
+    $('add-box').classList.remove('hidden');$('addbtn').setAttribute('aria-expanded','true');
+    sb.rpc('conversation_add_candidates',{p_conversation:id}).then(function(r){
+      if(cur!==id)return;
+      if(r.error){say('aerr',errText(r.error));return;}
+      cands=r.data||[];drawCands();$('aq').focus();
+    });
+  }
+  function drawCands(){
+    var q=$('aq').value.trim().toLowerCase(),ul=$('alist');ul.textContent='';
+    $('anone').classList.toggle('hidden',cands.length>0);ul.classList.toggle('hidden',!cands.length);
+    cands.forEach(function(p){
+      if(q&&nameOf(p).toLowerCase().indexOf(q)<0&&(p.last_name+' '+p.first_name).toLowerCase().indexOf(q)<0)return;
+      var li=el('li'),lab=el('label'),cb=el('input');cb.type='checkbox';cb.checked=!!picked[p.id];
+      cb.addEventListener('change',function(){
+        if(cb.checked&&Object.keys(picked).length>=room()){cb.checked=false;say('aerr','A group can have up to 24 people, including you.');return;}
+        say('aerr','');if(cb.checked)picked[p.id]=true;else delete picked[p.id];countPicked();
+      });
+      lab.appendChild(cb);lab.appendChild(document.createTextNode(nameOf(p)));li.appendChild(lab);ul.appendChild(li);
+    });
+    countPicked();
+  }
+  function countPicked(){
+    var who=cands.filter(function(p){return picked[p.id];}).map(nameOf);
+    $('acount').textContent=who.length?'Selected: '+who.join(', '):'';
+  }
+  // A send or add was refused: reload the list and take out anyone who is no longer on it.
+  // Gives back the new list and the names removed; no names means the refusal was for another reason.
+  function dropGone(fn,args,old,sel){
+    return sb.rpc(fn,args).then(function(r){
+      if(r.error)return {list:old,names:[]};
+      var list=r.data||[],here={},gone=[];
+      list.forEach(function(p){here[p.id]=true;});
+      old.forEach(function(p){if(sel[p.id]&&!here[p.id]){gone.push(nameOf(p));delete sel[p.id];}});
+      return {list:list,names:gone};
+    });
+  }
+  $('addbtn').addEventListener('click',function(){if($('add-box').classList.contains('hidden'))openAdd();else closeAdd();});
+  $('acancel').addEventListener('click',function(){closeAdd();$('addbtn').focus();});
+  $('aq').addEventListener('input',drawCands);
+  $('add-box').addEventListener('submit',function(e){
+    e.preventDefault();if(sending||!cur)return;say('aerr','');
+    var id=cur,ids=Object.keys(picked);
+    if(!ids.length){say('aerr','Please choose at least one member.');$('aq').focus();return;}
+    sending=true;$('asave').disabled=true;
+    function done(){sending=false;$('asave').disabled=false;}
+    sb.rpc('add_conversation_members',{p_conversation:id,p_members:ids}).then(function(r){
+      if(!r.error){
+        done();if(cur!==id)return;
+        closeAdd();refreshThread(true);loadList();$('t-title').focus();return;
+      }
+      if(r.error.code!=='P0001'){done();say('aerr',errText(r.error));return;}
+      dropGone('conversation_add_candidates',{p_conversation:id},cands,picked).then(function(x){
+        done();if(cur!==id)return;
+        cands=x.list;drawCands();
+        say('aerr',x.names.length?x.names.join(', ')+' can no longer be added, so '+(x.names.length===1?'that name was':'those names were')+' removed from your selection. Nobody has been added yet.':errText(r.error));
+        refreshThread(false);
+      });
+    });
+  });
+
   // ---------- new message ----------
   function openNew(pre){
     if(suspended){go('');return;}
-    cur=null;thread=null;pane('new');drawList();
+    cur=null;thread=null;pane('new');drawList();closeAdd();
     chosen={};$('nq').value='';$('nbody').value='';$('gname').value='';say('nerr','');
     sb.rpc('messaging_directory').then(function(r){
       if(r.error){say('nerr',errText(r.error));return;}
@@ -345,7 +462,7 @@ QGPCShell.start({need:function(c){return c.full;}},function(ctx){
       if(q&&nameOf(p).toLowerCase().indexOf(q)<0&&(p.last_name+' '+p.first_name).toLowerCase().indexOf(q)<0)return;
       var li=el('li'),lab=el('label'),cb=el('input');cb.type='checkbox';cb.checked=!!chosen[p.id];
       cb.addEventListener('change',function(){
-        if(cb.checked&&Object.keys(chosen).length>=11){cb.checked=false;say('nerr','A group can have up to 12 people, including you.');return;}
+        if(cb.checked&&Object.keys(chosen).length>=23){cb.checked=false;say('nerr','A group can have up to 24 people, including you.');return;}
         say('nerr','');if(cb.checked)chosen[p.id]=true;else delete chosen[p.id];drawChosen();
       });
       lab.appendChild(cb);lab.appendChild(document.createTextNode(nameOf(p)));li.appendChild(lab);ul.appendChild(li);
@@ -373,9 +490,13 @@ QGPCShell.start({need:function(c){return c.full;}},function(ctx){
     if(!t){say('nerr','Please write a message.');$('nbody').focus();return;}
     sending=true;$('nsend').disabled=true;
     sb.rpc('start_conversation',{p_recipients:ids,p_title:ids.length>1?$('gname').value:null,p_body:t}).then(function(r){
-      sending=false;$('nsend').disabled=false;
-      if(r.error){say('nerr',errText(r.error));return;}
-      loadList().then(function(){go('c='+r.data);});
+      function done(){sending=false;$('nsend').disabled=false;}
+      if(!r.error){done();loadList().then(function(){go('c='+r.data);});return;}
+      if(r.error.code!=='P0001'){done();say('nerr',errText(r.error));return;}
+      dropGone('messaging_directory',undefined,people,chosen).then(function(x){
+        done();people=x.list;drawPeople();
+        say('nerr',x.names.length?x.names.join(', ')+' can no longer receive private messages and '+(x.names.length===1?'was':'were')+' removed from your list. Your message has not been sent. Check the names, then press Send message again.':errText(r.error));
+      });
     });
   });
 
