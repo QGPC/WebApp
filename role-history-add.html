@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Add past board years</title>
+<link rel="icon" href="assets/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="152x152" href="assets/icons/apple-touch-icon-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="assets/icons/apple-touch-icon-167.png">
+<link rel="apple-touch-icon" sizes="120x120" href="assets/icons/apple-touch-icon-120.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2F2B72">
+<meta name="apple-mobile-web-app-title" content="Quilters Guild">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=20261118f">
+<style>
+.rh{background:#fff;border:1px solid var(--edge);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:12px;box-sizing:border-box}
+.rh h2{margin:0;font-size:var(--fs-xl)}.rh h3{margin:8px 0 0;font-size:var(--fs-lg)}.rh p{margin:0;line-height:1.5}
+.rh .field{margin:0;max-width:100%}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--cobalt);background:#fff;color:var(--cobalt);font:600 var(--fs-md) var(--sans);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--cobalt);color:#fff}
+ul.hl{list-style:none;margin:0;padding:0}
+ul.hl>li{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;padding:12px 0;border-top:1px solid var(--sand-dk);overflow-wrap:anywhere}
+ul.hl .r{flex:1 1 200px;font-weight:700}ul.hl .w{flex:2 1 220px;min-width:0}ul.hl .a{display:flex;gap:8px;flex-wrap:wrap}
+ul.hl .full{flex:1 0 100%}
+.tag{display:inline-block;margin-left:8px;font-size:var(--fs-sm);font-weight:700;padding:2px 10px;border-radius:999px;background:var(--mist);color:var(--cobalt)}
+.tag.warn{background:#FCEEE9;color:#9A3412}.tag.gray{background:var(--sand);color:var(--muted-dark)}
+.rh .nbtn,.row .nbtn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.scroll{overflow-x:auto}
+.ct{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
+.ct th{text-align:left;padding:8px 10px;background:var(--sand);color:var(--muted-dark)}
+.ct td{padding:8px 10px;border-top:1px solid var(--sand-dk);vertical-align:top}
+.erow{display:grid;grid-template-columns:minmax(180px,1fr) minmax(220px,2fr);gap:6px 16px;padding:12px 0;border-top:1px solid var(--sand-dk)}
+.erow>b{align-self:start;padding-top:12px}.erow .in{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0}.erow .in input{width:100%}
+.erow .have{font-size:var(--fs-md);color:var(--muted)}
+.chk{display:flex;gap:10px;align-items:flex-start;line-height:1.45;cursor:pointer}.chk input{width:20px;height:20px;margin-top:2px;accent-color:var(--cobalt);flex:0 0 auto}
+@media (max-width:640px){.erow{grid-template-columns:1fr}.erow>b{padding-top:0}}
+</style>
+</head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-head"><div class="wrap">
+<div class="head-top">
+<a class="brand" href="home.html"><img src="assets/icons/icon-104.png" alt=""><span><b>Quilter&rsquo;s Guild</b><span>of Parker County</span></span></a>
+<nav class="head-actions" aria-label="Home and account">
+<a class="homelink" href="home.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"></path></svg>Home</a>
+<span class="whoami"><span class="avatar sm" id="avatar" aria-hidden="true"></span><span class="who"><b id="who-name">&nbsp;</b><small id="who-role"></small></span></span>
+<button type="button" class="pill out" id="out">Sign out</button>
+</nav></div></div></header>
+<main id="main">
+<section class="banner hst" aria-labelledby="pg-title"><div class="banner-in" style="padding:32px 24px 40px;align-items:center;justify-content:space-between;gap:20px">
+<div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0"><span class="eyebrow">Site Administration</span>
+<h1 id="pg-title" style="margin:0">Add past board years</h1><p class="stat-line">Type in or import who served in earlier years.</p></div>
+</div></section>
+<div class="mwrap" style="max-width:1200px" id="content">
+<a class="backlink" href="role-history.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to Board Role History</a>
+<p id="note" class="msg ok hidden" role="status" style="margin:0"></p>
+<div class="tabs" role="group" aria-label="How to add"><button type="button" data-v="type" aria-pressed="true">Type in a year</button><button type="button" data-v="file" aria-pressed="false">Import a spreadsheet</button></div>
+<section class="rh" id="v-type" aria-labelledby="h-type"><div class="row" style="justify-content:space-between"><h2 id="h-type">Type in a year</h2>
+<label class="row">Year <select class="field" id="year" style="width:auto"></select></label></div>
+<p class="sub">Start typing a name and choose the member from the list. For someone who is not in the member database, type their first and last name. Leave a role empty if you do not know who held it.</p>
+<datalist id="people"></datalist>
+<div id="roles"></div>
+<div class="erow"><b>A role not listed above</b><div class="in"><input class="field" id="other-role" maxlength="80" placeholder="Name of the role" aria-label="Name of a role not listed"><input class="field" id="other-name" list="people" placeholder="Name of the person" aria-label="Who held the role not listed" autocomplete="off"></div></div>
+<div class="row"><button type="button" class="btn-save" id="t-check">Check</button></div>
+<div id="t-result"></div></section>
+<section class="rh hidden" id="v-file" aria-labelledby="h-file"><h2 id="h-file">Import a spreadsheet</h2>
+<p>One row for each person, role and year. The column headings are <b>Year, Role, First name, Last name, Email, Note</b>. Email and Note may be left empty. In Excel, save the file as <b>CSV UTF-8</b>.</p>
+<div class="row"><button type="button" class="nbtn" id="template">Download the blank template</button></div>
+<p class="sub" id="rolenames"></p>
+<label>Choose your CSV file<input type="file" class="field" id="file" accept=".csv,text/csv,text/plain"></label>
+<label class="chk"><input type="checkbox" id="keepother"><span>Keep role names the site does not have (for past roles that no longer exist)</span></label>
+<div id="f-result"></div></section>
+</div>
+</main>
+<footer class="site-foot"><div class="wrap">
+<div><b>Quilter&rsquo;s Guild of Parker County</b>
+<span>[Mailing address] &middot; [City], TX [ZIP]</span><br>
+<a href="privacy.html">Privacy Notice</a></div>
+<span style="align-self:flex-end">&copy; 2026 Quilter&rsquo;s Guild of Parker County</span>
+</div></footer>
+<script src="assets/js/supabase-js-2.119.0.js"></script>
+<script src="assets/js/config.js?v=20261118f"></script>
+<script src="assets/js/auth.js?v=20261118f"></script>
+<script src="assets/js/shell.js?v=20261118f"></script>
+<script src="assets/js/role-history.js?v=20261204c"></script>
+<script src="assets/js/return-link.js?v=20261204c"></script>
+<script>
+QGPCShell.start({need:function(c){return c.isAdmin;}},function(c){
+  var $=function(i){return document.getElementById(i)},H=QGPCRoleHistory,el=H.el,sb=QGPC.sb;
+  var now=+new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',year:'numeric'}).format(new Date());
+  var roles=[],members={},history=[],fileRows=null;
+  function note(t,bad){var n=$('note');n.textContent=t||'';n.className='msg '+(bad?'err':'ok')+(t?'':' hidden');n.style.margin='0';if(t)n.scrollIntoView({block:'nearest'});}
+  function btn(t,fn,cls){var b=el('button',cls||'nbtn',t);b.type='button';b.addEventListener('click',fn);return b;}
+
+  // ---- typing in a year ----
+  function nameInput(label,role){var i=el('input','field');i.setAttribute('list','people');i.setAttribute('aria-label',label);i.setAttribute('data-role',role);i.placeholder='Name';i.autocomplete='off';
+    i.addEventListener('input',function(){$('t-result').textContent='';});return i;}
+  function drawRoles(){
+    var y=+$('year').value,box=$('roles');box.textContent='';$('t-result').textContent='';
+    roles.forEach(function(r){
+      var row=el('div','erow');row.appendChild(el('b',null,r.label));var cell=el('div','in');
+      var have=history.filter(function(h){return h.year===y&&h.role_key===r.role_key;});
+      if(have.length)cell.appendChild(el('span','have','Recorded: '+have.map(function(h){return h.first_name+' '+h.last_name;}).join(', ')));
+      cell.appendChild(nameInput(r.label+' in '+y,r.role_key));
+      var more=el('button','link-btn','Add another');more.type='button';more.setAttribute('aria-label','Add another '+r.label);
+      more.addEventListener('click',function(){var n=nameInput('Another '+r.label+' in '+y,r.role_key);cell.insertBefore(n,more);n.focus();});
+      cell.appendChild(more);row.appendChild(cell);box.appendChild(row);
+    });
+  }
+  function person(text){var t=text.trim();return members[t]?{member_id:members[t]}:H.splitName(t);}
+  function typedRows(){
+    var y=$('year').value,out=[];
+    [].forEach.call($('roles').querySelectorAll('input'),function(i){
+      if(!i.value.trim())return;var o=person(i.value);o.year=y;o.role=i.getAttribute('data-role');out.push(o);
+    });
+    var or=$('other-role').value.trim(),on=$('other-name').value.trim();
+    if(or||on){var o=person(on);o.year=y;o.role=or;out.push(o);}
+    return out;
+  }
+
+  // ---- check, then save (both ways of adding) ----
+  function preview(box,rows,source,other,after){
+    box.textContent='';note('');
+    if(!rows.length){note('There is nothing to add.',true);return;}
+    box.appendChild(el('p',null,'Checking…'));
+    var args={p_rows:rows,p_source:source,p_keep_other:other,p_save:false};
+    sb.rpc('role_history_add',args).then(function(r){
+      box.textContent='';
+      if(r.error){note(r.error.message,true);return;}
+      var d=r.data;
+      box.appendChild(el('h3',null,d.added+' to add, '+d.duplicates+' already recorded, '+d.problems+(d.problems===1?' problem':' problems')));
+      var wrap=el('div','scroll'),t=el('table','ct'),hr=el('tr');
+      [source==='imported'?'Row':'#','Year','Role','Name','Member record','Result'].forEach(function(h){hr.appendChild(el('th',null,h));});t.appendChild(hr);
+      var list=d.rows.slice().sort(function(a,b){return (a.state==='problem'?0:1)-(b.state==='problem'?0:1)||a.row-b.row;});
+      list.slice(0,300).forEach(function(x){
+        var tr=el('tr');
+        [source==='imported'?x.row+1:x.row,x.year||'',x.role+(x.known_role||x.state==='problem'?'':' (past role)'),x.name,x.state==='problem'?'':(x.match==='name only'?'None (name only)':x.match)].forEach(function(v){tr.appendChild(el('td',null,String(v)));});
+        var s=el('td');s.appendChild(el('span','tag'+(x.state==='problem'?' warn':x.state==='duplicate'?' gray':''),x.state==='add'?'Will be added':x.state==='duplicate'?'Already recorded':x.why));
+        tr.appendChild(s);t.appendChild(tr);
+      });
+      wrap.appendChild(t);box.appendChild(wrap);
+      if(list.length>300)box.appendChild(el('p','sub','Showing the first 300 rows (problems first).'));
+      if(d.added){
+        var acts=el('div','row');
+        var go=btn('Add '+d.added+(d.added===1?' entry':' entries')+(d.problems?' and skip the problems':''),function(){
+          go.disabled=true;args.p_save=true;
+          sb.rpc('role_history_add',args).then(function(s){
+            if(s.error){note(s.error.message,true);go.disabled=false;return;}
+            box.textContent='';load(after).then(function(){note(s.data.added+(s.data.added===1?' entry':' entries')+' added.');});
+          });
+        },'btn-save');
+        acts.appendChild(go);acts.appendChild(btn('Cancel',function(){box.textContent='';}));box.appendChild(acts);
+      }
+    });
+  }
+  $('t-check').addEventListener('click',function(){preview($('t-result'),typedRows(),'entered',true,function(){
+    $('other-role').value='';$('other-name').value='';drawRoles();});});
+
+  // ---- spreadsheet ----
+  function checkFile(){if(fileRows)preview($('f-result'),fileRows,'imported',$('keepother').checked,function(){$('file').value='';fileRows=null;drawRoles();});}
+  $('file').addEventListener('change',function(){
+    var f=this.files&&this.files[0];fileRows=null;$('f-result').textContent='';note('');if(!f)return;
+    var rd=new FileReader();
+    rd.onload=function(){
+      var p=H.fromSheet(H.csv(String(rd.result)));
+      if(p.missing.length){note('The file is missing these column headings: '+p.missing.join(', ')+'.',true);return;}
+      fileRows=p.rows;checkFile();
+    };
+    rd.readAsText(f);
+  });
+  $('keepother').addEventListener('change',checkFile);
+  $('template').addEventListener('click',function(){
+    var a=el('a');a.href=URL.createObjectURL(new Blob(['﻿Year,Role,First name,Last name,Email,Note\r\n'],{type:'text/csv'}));
+    a.download='board-history-template.csv';document.body.appendChild(a);a.click();a.remove();
+  });
+  [].forEach.call(document.querySelectorAll('.tabs button'),function(b){
+    b.addEventListener('click',function(){
+      var v=b.getAttribute('data-v');note('');
+      [].forEach.call(document.querySelectorAll('.tabs button'),function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});
+      ['type','file'].forEach(function(x){$('v-'+x).classList.toggle('hidden',x!==v);});
+    });
+  });
+  $('year').addEventListener('change',drawRoles);
+
+  function load(after){
+    return Promise.all([
+      sb.from('roles').select('role_key,label,sort_order').order('sort_order'),
+      H.all(function(){return sb.from('members_with_status').select('id,first_name,last_name,email').order('last_name').order('id');}),
+      H.all(function(){return sb.from('role_history').select('id,year,role_key,first_name,last_name').order('year').order('id');}),
+      sb.rpc('role_year_status')
+    ]).then(function(res){
+      if(res[0].error||res[3].error){note('We could not load this page. Please try again.',true);return;}
+      var all=res[0].data||[];
+      // Board roles first; the Superuser may also record Superuser and Administrator years
+      roles=all.filter(function(r){return r.sort_order>=10;}).concat(c.isSuper?all.filter(function(r){return r.sort_order<10;}):[]);
+      history=res[2];members={};var dl=$('people');dl.textContent='';
+      res[1].forEach(function(m){var v=m.last_name+', '+m.first_name+' ('+m.email+')';members[v]=m.id;var o=el('option');o.value=v;dl.appendChild(o);});
+      $('rolenames').textContent='Role names on the site: '+roles.map(function(r){return r.label;}).join(', ')+'.';
+      var sel=$('year');
+      if(!sel.options.length){
+        for(var y=res[3].data.confirmed?now:now-1;y>=1980;y--){var o=el('option',null,String(y));o.value=y;sel.appendChild(o);}
+        sel.value=now-1;
+      }
+      if(after)after();else drawRoles();
+    }).catch(function(){note('We could not load this page. Please try again.',true);});
+  }
+  load();
+});
+</script>
+</body></html>

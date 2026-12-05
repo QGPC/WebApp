@@ -133,10 +133,13 @@
         var reports=0; // shown on Site Administration, with the backup reminder if one is due
         if(isAdm&&sa)p.push(safe(sb.rpc('reported_messages_waiting').then(function(r){reports=(!r.error&&r.data>0)?r.data:0;})));
         if(isAdm&&sa)p.push(safe(sb.rpc('backup_status').then(function(r){var d=r&&r.data;if(r.error||!d||!d.due)return;sa.badge='!';sa.badgeLabel='a backup is due';})));
+        var roleYear=false; // board roles not yet confirmed for this year
+        if(isAdm&&sa)p.push(safe(sb.rpc('role_year_status').then(function(r){var d=r&&r.data;roleYear=!r.error&&!!d&&!d.confirmed;})));
         var NEWKEYS={'Programs & Workshops':['programs'],'Block of the Month':['bom'],'Newsletters':['newsletters'],'Member Directory':['directory'],'Comfort Quilts':['comfort'],'Patriot Patchwork':['patriot'],'Our Community':['sunshine','news'],'Retreats':['retreats'],'Bees':['bees'],'About our Guild':['about']};
         if(full)p.push(safe(newKeys().then(function(N){if(!N)return;return N.me().then(N.keys).then(function(nk){MEMBER.forEach(function(t){t.isNew=(NEWKEYS[t.l]||[]).some(function(k){return nk[k];});});});})));
         return Promise.all(p).then(function(){
           if(reports){sa.badgeLabel=(reports===1?'report waiting':'reports waiting')+(sa.badge?', and a backup is due':'');sa.badge=reports;}
+          if(roleYear){sa.badgeLabel=sa.badge?sa.badgeLabel+', and board roles need confirming':'board roles need confirming';sa.badge=sa.badge||'!';}
           show(jobs.concat(full?MEMBER:PUBLIC),(isAdm&&full)?jobs.length:PER_BAR);});
       });
     });

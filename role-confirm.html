@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Confirm the board</title>
+<link rel="icon" href="assets/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="152x152" href="assets/icons/apple-touch-icon-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="assets/icons/apple-touch-icon-167.png">
+<link rel="apple-touch-icon" sizes="120x120" href="assets/icons/apple-touch-icon-120.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2F2B72">
+<meta name="apple-mobile-web-app-title" content="Quilters Guild">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=20261118f">
+<style>
+.rh{background:#fff;border:1px solid var(--edge);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:12px;box-sizing:border-box}
+.rh h2{margin:0;font-size:var(--fs-xl)}.rh h3{margin:8px 0 0;font-size:var(--fs-lg)}.rh p{margin:0;line-height:1.5}
+.rh .field{margin:0;max-width:100%}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--cobalt);background:#fff;color:var(--cobalt);font:600 var(--fs-md) var(--sans);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--cobalt);color:#fff}
+ul.hl{list-style:none;margin:0;padding:0}
+ul.hl>li{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;padding:12px 0;border-top:1px solid var(--sand-dk);overflow-wrap:anywhere}
+ul.hl .r{flex:1 1 200px;font-weight:700}ul.hl .w{flex:2 1 220px;min-width:0}ul.hl .a{display:flex;gap:8px;flex-wrap:wrap}
+ul.hl .full{flex:1 0 100%}
+.tag{display:inline-block;margin-left:8px;font-size:var(--fs-sm);font-weight:700;padding:2px 10px;border-radius:999px;background:var(--mist);color:var(--cobalt)}
+.tag.warn{background:#FCEEE9;color:#9A3412}.tag.gray{background:var(--sand);color:var(--muted-dark)}
+.rh .nbtn,.row .nbtn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.scroll{overflow-x:auto}
+.ct{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
+.ct th{text-align:left;padding:8px 10px;background:var(--sand);color:var(--muted-dark)}
+.ct td{padding:8px 10px;border-top:1px solid var(--sand-dk);vertical-align:top}
+.erow{display:grid;grid-template-columns:minmax(180px,1fr) minmax(220px,2fr);gap:6px 16px;padding:12px 0;border-top:1px solid var(--sand-dk)}
+.erow>b{align-self:start;padding-top:12px}.erow .in{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0}.erow .in input{width:100%}
+.erow .have{font-size:var(--fs-md);color:var(--muted)}
+.chk{display:flex;gap:10px;align-items:flex-start;line-height:1.45;cursor:pointer}.chk input{width:20px;height:20px;margin-top:2px;accent-color:var(--cobalt);flex:0 0 auto}
+@media (max-width:640px){.erow{grid-template-columns:1fr}.erow>b{padding-top:0}}
+</style>
+</head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-head"><div class="wrap">
+<div class="head-top">
+<a class="brand" href="home.html"><img src="assets/icons/icon-104.png" alt=""><span><b>Quilter&rsquo;s Guild</b><span>of Parker County</span></span></a>
+<nav class="head-actions" aria-label="Home and account">
+<a class="homelink" href="home.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"></path></svg>Home</a>
+<span class="whoami"><span class="avatar sm" id="avatar" aria-hidden="true"></span><span class="who"><b id="who-name">&nbsp;</b><small id="who-role"></small></span></span>
+<button type="button" class="pill out" id="out">Sign out</button>
+</nav></div></div></header>
+<main id="main">
+<section class="banner hst" aria-labelledby="pg-title"><div class="banner-in" style="padding:32px 24px 40px;align-items:center;justify-content:space-between;gap:20px">
+<div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0"><span class="eyebrow">Site Administration</span>
+<h1 id="pg-title" style="margin:0">Confirm the board</h1><p class="stat-line">Check who holds each role this year, then confirm.</p></div>
+</div></section>
+<div class="mwrap" style="max-width:1200px" id="content">
+<a class="backlink" href="roles.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to Assign Roles</a>
+<p id="note" class="msg ok hidden" role="status" style="margin:0"></p>
+<p id="loading" role="status">Loading&hellip;</p>
+<section class="rh hidden" id="done"><h2 id="doneh"></h2><p id="donet"></p><div class="row"><a class="nbtn solid" href="role-history.html?back=roles">See Board Role History</a></div></section>
+<section class="rh hidden" id="todo" aria-labelledby="h-list"><h2 id="h-list">Who holds each role now</h2>
+<p>Make any changes on <a href="roles.html">Assign Roles</a> first. Check the list, then confirm. After you confirm, a new assignment during the year is added to history automatically, and removing someone does not remove their entry for the year.</p>
+<p class="sub" id="summary"></p>
+<ul class="hl" id="list"></ul>
+<label class="chk"><input type="checkbox" id="ok"><span id="oktxt"></span></label>
+<div class="row"><button type="button" class="btn-save" id="go" disabled>Confirm</button><a class="nbtn" href="roles.html">Change roles first</a></div></section>
+</div>
+</main>
+<footer class="site-foot"><div class="wrap">
+<div><b>Quilter&rsquo;s Guild of Parker County</b>
+<span>[Mailing address] &middot; [City], TX [ZIP]</span><br>
+<a href="privacy.html">Privacy Notice</a></div>
+<span style="align-self:flex-end">&copy; 2026 Quilter&rsquo;s Guild of Parker County</span>
+</div></footer>
+<script src="assets/js/supabase-js-2.119.0.js"></script>
+<script src="assets/js/config.js?v=20261118f"></script>
+<script src="assets/js/auth.js?v=20261118f"></script>
+<script src="assets/js/shell.js?v=20261118f"></script>
+<script src="assets/js/role-history.js?v=20261204c"></script>
+<script src="assets/js/return-link.js?v=20261204c"></script>
+<script>
+QGPCShell.start({need:function(c){return c.isAdmin;}},function(c){
+  var $=function(i){return document.getElementById(i)},H=QGPCRoleHistory,el=H.el,sb=QGPC.sb;
+  var year=null,holders=0;
+  function note(t,bad){var n=$('note');n.textContent=t||'';n.className='msg '+(bad?'err':'ok')+(t?'':' hidden');n.style.margin='0';if(t)n.scrollIntoView({block:'nearest'});}
+  function show(i){['done','todo'].forEach(function(x){$(x).classList.toggle('hidden',x!==i);});$('loading').classList.add('hidden');}
+  function load(){
+    Promise.all([sb.rpc('role_year_status'),sb.rpc('role_confirm_list')]).then(function(res){
+      if(res[0].error||res[1].error){$('loading').textContent='We could not load the roles. Please try again.';return;}
+      var s=res[0].data;year=s.year;$('pg-title').textContent='Confirm the board for '+year;
+      if(s.confirmed){
+        $('doneh').textContent='The '+year+' board is confirmed';
+        $('donet').textContent='Confirmed by '+(s.confirmed_name||'an Administrator')+' on '+new Date(s.confirmed_at).toLocaleDateString('en-US',{timeZone:'America/Chicago',month:'long',day:'numeric',year:'numeric'})+'. New assignments are added to history automatically.';
+        show('done');return;
+      }
+      var list=res[1].data||[],ul=$('list'),vac=0,same=0,lapsed=0;ul.textContent='';holders=0;
+      list.forEach(function(x){
+        var li=el('li');li.appendChild(el('span','r',x.role_label));var w=el('span','w');
+        if(!x.member_id){vac++;w.appendChild(el('span','sub','Vacant'));}
+        else{
+          holders++;w.textContent=x.first_name+' '+x.last_name;
+          if(x.unchanged&&!H.isAdminRole(x.role_key)){same++;w.appendChild(el('span','tag warn','Same as '+(year-1)));}
+          if(x.status==='inactive'){lapsed++;w.appendChild(el('span','tag gray','Membership not current'));}
+        }
+        li.appendChild(w);ul.appendChild(li);
+      });
+      $('summary').textContent=holders+(holders===1?' assignment':' assignments')+', '+vac+(vac===1?' vacant role':' vacant roles')+
+        (same?', '+same+' unchanged from '+(year-1)+' (check these)':'')+(lapsed?', '+lapsed+' without a current membership':'')+'.';
+      $('oktxt').textContent='These are the '+year+' role holders.';
+      $('go').textContent='Confirm '+year;$('ok').checked=false;$('go').disabled=true;
+      show('todo');
+    });
+  }
+  $('ok').addEventListener('change',function(){$('go').disabled=!this.checked;});
+  $('go').addEventListener('click',function(){
+    this.disabled=true;note('');
+    sb.rpc('role_confirm_year',{p_year:year,p_holders:holders}).then(function(r){
+      if(r.error){note(r.error.message,true);load();return;}
+      note(year+' confirmed: '+r.data.entries+' entries recorded.');load();
+    });
+  });
+  load();
+});
+</script>
+</body></html>

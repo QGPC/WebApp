@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Board Role History</title>
+<link rel="icon" href="assets/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="152x152" href="assets/icons/apple-touch-icon-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="assets/icons/apple-touch-icon-167.png">
+<link rel="apple-touch-icon" sizes="120x120" href="assets/icons/apple-touch-icon-120.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2F2B72">
+<meta name="apple-mobile-web-app-title" content="Quilters Guild">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=20261118f">
+<style>
+.rh{background:#fff;border:1px solid var(--edge);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:12px;box-sizing:border-box}
+.rh h2{margin:0;font-size:var(--fs-xl)}.rh h3{margin:8px 0 0;font-size:var(--fs-lg)}.rh p{margin:0;line-height:1.5}
+.rh .field{margin:0;max-width:100%}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--cobalt);background:#fff;color:var(--cobalt);font:600 var(--fs-md) var(--sans);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--cobalt);color:#fff}
+ul.hl{list-style:none;margin:0;padding:0}
+ul.hl>li{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;padding:12px 0;border-top:1px solid var(--sand-dk);overflow-wrap:anywhere}
+ul.hl .r{flex:1 1 200px;font-weight:700}ul.hl .w{flex:2 1 220px;min-width:0}ul.hl .a{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;min-width:190px}
+ul.hl .full{flex:1 0 100%}
+.tag{display:inline-block;margin-left:8px;font-size:var(--fs-sm);font-weight:700;padding:2px 10px;border-radius:999px;background:var(--mist);color:var(--cobalt)}
+.tag.warn{background:#FCEEE9;color:#9A3412}.tag.gray{background:var(--sand);color:var(--muted-dark)}
+.rh .nbtn,.row .nbtn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.scroll{overflow-x:auto}
+.ct{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
+.ct th{text-align:left;padding:8px 10px;background:var(--sand);color:var(--muted-dark)}
+.ct td{padding:8px 10px;border-top:1px solid var(--sand-dk);vertical-align:top}
+.erow{display:grid;grid-template-columns:minmax(180px,1fr) minmax(220px,2fr);gap:6px 16px;padding:12px 0;border-top:1px solid var(--sand-dk)}
+.erow>b{align-self:start;padding-top:12px}.erow .in{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0}.erow .in input{width:100%}
+.erow .have{font-size:var(--fs-md);color:var(--muted)}
+.chk{display:flex;gap:10px;align-items:flex-start;line-height:1.45;cursor:pointer}.chk input{width:20px;height:20px;margin-top:2px;accent-color:var(--cobalt);flex:0 0 auto}
+@media (max-width:640px){.erow{grid-template-columns:1fr}.erow>b{padding-top:0}}
+</style>
+</head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-head"><div class="wrap">
+<div class="head-top">
+<a class="brand" href="home.html"><img src="assets/icons/icon-104.png" alt=""><span><b>Quilter&rsquo;s Guild</b><span>of Parker County</span></span></a>
+<nav class="head-actions" aria-label="Home and account">
+<a class="homelink" href="home.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"></path></svg>Home</a>
+<span class="whoami"><span class="avatar sm" id="avatar" aria-hidden="true"></span><span class="who"><b id="who-name">&nbsp;</b><small id="who-role"></small></span></span>
+<button type="button" class="pill out" id="out">Sign out</button>
+</nav></div></div></header>
+<main id="main">
+<section class="banner hst" aria-labelledby="pg-title"><div class="banner-in" style="padding:32px 24px 40px;align-items:center;justify-content:space-between;gap:20px">
+<div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0"><span class="eyebrow">Board</span>
+<h1 id="pg-title" style="margin:0">Board Role History</h1><p class="stat-line">Who has served on the Board, year by year.</p></div>
+</div></section>
+<div class="mwrap" style="max-width:1200px" id="content">
+<a class="backlink" href="home.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to Home</a>
+<p id="note" class="msg ok hidden" role="status" style="margin:0"></p>
+<div class="row hidden" id="admintools"><a class="nbtn" href="role-history-add.html">Add past years</a><a class="nbtn" href="role-confirm.html">Confirm the board</a></div>
+<div class="tabs" role="group" aria-label="What to show"><button type="button" data-v="year" aria-pressed="true">By year</button><button type="button" data-v="people" aria-pressed="false">People</button><button type="button" data-v="cand" aria-pressed="false">President candidates</button></div>
+<p id="loading" role="status">Loading&hellip;</p>
+<section class="rh hidden" id="v-year" aria-labelledby="h-year"><div class="row" style="justify-content:space-between"><h2 id="h-year">Board by year</h2>
+<label class="row">Year <select class="field" id="year" style="width:auto"></select></label></div>
+<p class="sub" id="yearsub"></p><ul class="hl" id="yearlist"></ul></section>
+<section class="rh hidden" id="v-people" aria-labelledby="h-people"><h2 id="h-people">Roles a person has held</h2>
+<label>Person<select class="field" id="person"></select></label>
+<p class="sub" id="personsub"></p><div id="movebox"></div><ul class="hl" id="personlist"></ul></section>
+<section class="rh hidden" id="v-cand" aria-labelledby="h-cand"><h2 id="h-cand">President candidates</h2>
+<p class="sub">Current members (including the grace period) who have served on the Board in at least two different calendar years. Any Board role counts, including committee chairs. Superuser and Administrator service does not count.</p>
+<p class="sub" id="candsub"></p><ul class="hl" id="candlist"></ul></section>
+</div>
+</main>
+<footer class="site-foot"><div class="wrap">
+<div><b>Quilter&rsquo;s Guild of Parker County</b>
+<span>[Mailing address] &middot; [City], TX [ZIP]</span><br>
+<a href="privacy.html">Privacy Notice</a></div>
+<span style="align-self:flex-end">&copy; 2026 Quilter&rsquo;s Guild of Parker County</span>
+</div></footer>
+<script src="assets/js/supabase-js-2.119.0.js"></script>
+<script src="assets/js/config.js?v=20261118f"></script>
+<script src="assets/js/auth.js?v=20261118f"></script>
+<script src="assets/js/board.js?v=20261203a"></script>
+<script src="assets/js/shell.js?v=20261118f"></script>
+<script src="assets/js/role-history.js?v=20261204c"></script>
+<script src="assets/js/return-link.js?v=20261204c"></script>
+<script>
+QGPCShell.start({need:function(c){return QGPCBoard.can(c).board;}},function(c){
+  var $=function(i){return document.getElementById(i)},H=QGPCRoleHistory,el=H.el,sb=QGPC.sb;
+  var admin=c.isAdmin,seeAdmin=admin||c.has('president')||c.has('vice_president');
+  var rows=[],cands=null,order={},members=[],view='year',year=null,person='',open=null;
+  function note(t,bad){var n=$('note');n.textContent=t||'';n.className='msg '+(bad?'err':'ok')+(t?'':' hidden');n.style.margin='0';if(t)n.scrollIntoView({block:'nearest'});}
+  if(admin)$('admintools').classList.remove('hidden');
+  function name(x){return (x.first_name+' '+x.last_name).trim();}
+  function key(x){return x.member_id||('n:'+x.first_name.toLowerCase()+'|'+x.last_name.toLowerCase());}
+  function rank(x){return x.role_key&&order[x.role_key]!==undefined?order[x.role_key]:9000;}
+  function btn(t,fn,cls){var b=el('button','nbtn'+(cls?' '+cls:''),t);b.type='button';b.addEventListener('click',fn);return b;}
+  function empty(ul,t){var li=el('li');li.appendChild(el('span','sub',t));ul.appendChild(li);}
+
+  // an entry line, with note and delete for Administrators
+  function line(x,lead,second){
+    var li=el('li');li.appendChild(el('span','r',lead));
+    var w=el('span','w',second);
+    if(!x.member_id)w.appendChild(el('span','tag gray','Not linked to a member'));
+    if(x.note)w.appendChild(el('div','sub',x.note));
+    li.appendChild(w);
+    if(!admin)return li;
+    if(H.isAdminRole(x.role_key)&&!c.isSuper){li.appendChild(el('span','a'));return li;} // keeps the columns lined up
+    var a=el('span','a'),what=': '+name(x)+', '+x.role_label+', '+x.year;
+    var nb=btn(x.note?'Edit note':'Add note',function(){open='n'+x.id;paint();});nb.setAttribute('aria-label',nb.textContent+what);
+    var db=btn('Delete',function(){open='d'+x.id;paint();},'del');db.setAttribute('aria-label','Delete'+what);
+    a.appendChild(nb);a.appendChild(db);li.appendChild(a);
+    if(open==='d'+x.id){
+      var p=el('div','full row');p.appendChild(el('span',null,'Delete this entry ('+name(x)+', '+x.role_label+', '+x.year+')? Use this only for mistakes.'));
+      p.appendChild(btn('Yes, delete',function(){run('role_history_delete',{p_id:x.id},'Entry deleted.');},'del'));
+      p.appendChild(btn('Keep',function(){open=null;paint();}));li.appendChild(p);
+    }
+    if(open==='n'+x.id){
+      var f=el('div','full row'),i=el('input','field');i.maxLength=300;i.value=x.note||'';i.setAttribute('aria-label','Note');i.placeholder='For example: served January to May';i.style.flex='1 1 240px';
+      f.appendChild(i);f.appendChild(btn('Save',function(){run('role_history_set_note',{p_id:x.id,p_note:i.value},'Note saved.');},'solid'));
+      f.appendChild(btn('Cancel',function(){open=null;paint();}));li.appendChild(f);
+    }
+    return li;
+  }
+  function run(fn,args,done){
+    note('');
+    sb.rpc(fn,args).then(function(r){
+      if(r.error){note(r.error.message,true);return;}
+      open=null;note(done);load();
+    });
+  }
+  function paintYear(){
+    var years=[];rows.forEach(function(x){if(years.indexOf(x.year)<0)years.push(x.year);});years.sort(function(a,b){return b-a;});
+    var s=$('year');s.textContent='';
+    years.forEach(function(y){var o=el('option',null,String(y));o.value=y;s.appendChild(o);});
+    if(years.indexOf(year)<0)year=years[0]||null;if(year)s.value=year;
+    var ul=$('yearlist');ul.textContent='';
+    var list=rows.filter(function(x){return x.year===year;}).sort(function(a,b){return rank(a)-rank(b)||a.role_label.localeCompare(b.role_label)||a.last_name.localeCompare(b.last_name);});
+    $('yearsub').textContent=list.length?list.length+(list.length===1?' entry':' entries'):'';
+    if(!list.length)empty(ul,'No board history has been recorded yet.');
+    list.forEach(function(x){ul.appendChild(line(x,x.role_label,name(x)));});
+  }
+  function paintPeople(){
+    var map={},keys=[];
+    rows.forEach(function(x){var k=key(x);if(!map[k]){map[k]={first:x.first_name,last:x.last_name,id:x.member_id,list:[]};keys.push(k);}map[k].list.push(x);});
+    keys.sort(function(a,b){return map[a].last.localeCompare(map[b].last)||map[a].first.localeCompare(map[b].first);});
+    var s=$('person');s.textContent='';var o0=el('option',null,keys.length?'Choose a person':'No board history yet');o0.value='';s.appendChild(o0);
+    keys.forEach(function(k){var p=map[k],o=el('option',null,p.last+', '+p.first+(p.id?'':' (not linked)'));o.value=k;s.appendChild(o);});
+    if(!map[person])person='';s.value=person;
+    var ul=$('personlist'),mb=$('movebox');ul.textContent='';mb.textContent='';$('personsub').textContent='';
+    var p=map[person];if(!p)return;
+    var yrs={};p.list.forEach(function(x){if(!H.isAdminRole(x.role_key))yrs[x.year]=1;});var n=Object.keys(yrs).length;
+    $('personsub').textContent='Board service in '+n+(n===1?' calendar year.':' different calendar years.');
+    p.list.slice().sort(function(a,b){return b.year-a.year||rank(a)-rank(b);}).forEach(function(x){ul.appendChild(line(x,String(x.year),x.role_label));});
+    if(admin)mb.appendChild(movePanel(p));
+  }
+  // move a person's whole history to a (different) member record, or unlink it
+  function movePanel(p){
+    var box=el('div');
+    var label=p.id?'Move this history to another member record':'Link to a member record';
+    if(open!=='move'){box.appendChild(btn(label,function(){open='move';paint();}));return box;}
+    var l=el('label',null,'Member to receive the history ('+p.list.length+(p.list.length===1?' entry':' entries')+')');
+    var s=el('select','field');var o=el('option',null,'Choose a member');o.value='';s.appendChild(o);
+    members.forEach(function(m){if(m.id===p.id)return;var x=el('option',null,m.last_name+', '+m.first_name+' — '+m.email);x.value=m.id;s.appendChild(x);});
+    if(p.id){var u=el('option',null,'No member: keep the name only');u.value='none';s.appendChild(u);}
+    l.appendChild(s);box.appendChild(l);
+    var acts=el('div','row');acts.style.marginTop='8px';
+    var go=btn(p.id?'Move history':'Link history',function(){
+      var to=s.value==='none'?null:s.value;
+      person=to||'';
+      run('role_history_move',{p_from:p.id,p_first:p.first,p_last:p.last,p_to:to},p.id?'History moved.':'History linked.');
+    },'solid');go.disabled=true;
+    s.addEventListener('change',function(){go.disabled=!s.value;});
+    acts.appendChild(go);acts.appendChild(btn('Cancel',function(){open=null;paint();}));box.appendChild(acts);
+    return box;
+  }
+  function paintCand(){
+    var ul=$('candlist');ul.textContent='';$('candsub').textContent='';
+    if(!cands){empty(ul,'The list could not be loaded.');return;}
+    $('candsub').textContent=cands.length+(cands.length===1?' member qualifies.':' members qualify.');
+    if(!cands.length)empty(ul,'No one qualifies yet.');
+    cands.forEach(function(m){
+      var li=el('li');li.appendChild(el('span','r',m.first_name+' '+m.last_name));
+      var w=el('span','w',m.years.length+' years: '+m.years.join(', '));
+      if(m.president_years&&m.president_years.length)w.appendChild(el('span','tag','President '+m.president_years.join(', ')));
+      w.appendChild(el('div','sub',m.roles));li.appendChild(w);ul.appendChild(li);
+    });
+  }
+  function paint(){
+    ['year','people','cand'].forEach(function(v){$('v-'+v).classList.toggle('hidden',v!==view);});
+    if(view==='year')paintYear();else if(view==='people')paintPeople();else paintCand();
+  }
+  [].forEach.call(document.querySelectorAll('.tabs button'),function(b){
+    b.addEventListener('click',function(){
+      view=b.getAttribute('data-v');open=null;note('');
+      [].forEach.call(document.querySelectorAll('.tabs button'),function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});
+      paint();
+    });
+  });
+  $('year').addEventListener('change',function(){year=+this.value;open=null;paint();});
+  $('person').addEventListener('change',function(){person=this.value;open=null;paint();});
+  function load(){
+    Promise.all([
+      H.all(function(){return sb.from('role_history').select('id,year,role_key,role_label,member_id,first_name,last_name,note').order('year',{ascending:false}).order('id');}),
+      sb.from('roles').select('role_key,sort_order'),
+      sb.rpc('president_candidates'),
+      admin?H.all(function(){return sb.from('members_with_status').select('id,first_name,last_name,email').order('last_name').order('id');}):Promise.resolve([])
+    ]).then(function(res){
+      rows=res[0].filter(function(x){return seeAdmin||!H.isAdminRole(x.role_key);});
+      (res[1].data||[]).forEach(function(r){order[r.role_key]=r.sort_order<10?8000+r.sort_order:r.sort_order;});
+      cands=res[2].error?null:(res[2].data||[]);members=res[3];
+      $('loading').classList.add('hidden');paint();
+    }).catch(function(){$('loading').textContent='We could not load the board history. Please try again.';$('loading').classList.remove('hidden');});
+  }
+  load();
+});
+</script>
+</body></html>

@@ -69,6 +69,7 @@ a.acard:hover,a.acard:focus-visible{border-color:var(--cobalt)}
 <script src="assets/js/auth.js?v=20261118f"></script>
 <script src="assets/js/shell.js?v=20261118f"></script>
 <script src="assets/js/comfort.js?v=20261118f"></script>
+<script src="assets/js/role-history.js?v=20261204c"></script>
 <script>
 QGPCShell.start({need:function(c){return c.isAdmin;}},function(ctx){
   var $=function(i){return document.getElementById(i)};
@@ -86,6 +87,7 @@ QGPCShell.start({need:function(c){return c.isAdmin;}},function(ctx){
       ['Workshop Settings','site-settings','workshop-settings.html','Set the maximum workshop subsidy and the non-member workshop fee.'],
       ['Quilting Interests','block-of-the-month','interests-manage.html','Add, rename and delete the interest choices members can check.'],
       ['Assign Roles','roles-and-permissions','roles.html','Assign and reassign board and committee roles.'],
+      ['Board Role History','roles-and-permissions','role-history.html?back=admin','Past boards, roles each person has held and President candidates.'],
       ['Backups','site-administration','backups.html','Back up the site, see the last backup and set reminders.'],
       ['Reported Messages','reported-messages','reported-messages.html','Review private messages that members have reported.']
     ]},
@@ -107,6 +109,8 @@ QGPCShell.start({need:function(c){return c.isAdmin;}},function(ctx){
     $('content').insertBefore(b,$('secs'));
   });
   var box=$('secs');
+  // board roles not yet confirmed for this year
+  QGPCRoleHistory.banner($('content'),box);
   SECTIONS.forEach(function(s){
     if(s.superOnly&&!ctx.isSuper)return;
     var sec=el('section','asec'),h=el('div','h');h.appendChild(el('h2',null,s.title));

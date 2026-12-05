@@ -58,6 +58,7 @@
 </div></section>
 <div class="mwrap" style="max-width:1200px" id="content">
 <p id="note" class="msg ok hidden" role="status"></p>
+<p style="margin:0"><a class="nbtn" href="role-history.html?back=roles" style="display:inline-flex;align-items:center;text-decoration:none">Board Role History</a></p>
 <p id="loading" role="status">Loading roles&hellip;</p>
 <div id="groups" style="display:flex;flex-direction:column;gap:32px"></div>
 </div>
@@ -72,10 +73,13 @@
 <script src="assets/js/config.js?v=20261118f"></script>
 <script src="assets/js/auth.js?v=20261118f"></script>
 <script src="assets/js/shell.js?v=20261118f"></script>
+<script src="assets/js/role-history.js?v=20261204c"></script>
 <script>
 QGPCShell.start({need:function(c){return c.isAdmin;}},function(c){
   var $=function(i){return document.getElementById(i)};
   var MAX_ADMINS=4;
+  // reminder until this year's role holders are confirmed
+  QGPCRoleHistory.banner($('content'),$('note'),[['Review and confirm {year}','role-confirm.html']]);
   // What each role can edit (chips). r = rust (site-wide), otherwise blue.
   var AREAS={
     superuser:[['Entire site, code and files','r']],

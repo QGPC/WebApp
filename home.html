@@ -102,6 +102,8 @@ ul.evl h3{margin:0;font-size:var(--fs-lg)}ul.evl .sub{font-size:var(--fs-md);col
 </div></section>
 <div class="wrap"><div class="page">
 <p id="note" class="msg err hidden" role="alert"></p>
+<section class="card hcard hidden" id="roles-card" aria-labelledby="roles-h" role="alert" style="border:2px solid var(--persimmon)"><div class="hcard-h"><h2 id="roles-h">Update board roles</h2><span class="ptacts" style="margin:0"><a class="nbtn" href="roles.html">Assign Roles</a><a class="btn-save small" id="roles-go" href="role-confirm.html">Review and confirm</a></span></div>
+<p style="margin:0;line-height:1.5">Board history for this year is not recorded until the role holders are confirmed.</p></section>
 <section class="card hcard hidden" id="backup-card" aria-labelledby="backup-h" role="alert" style="border:2px solid var(--persimmon)"><div class="hcard-h"><h2 id="backup-h">Time for a backup</h2><a class="btn-save small" href="backups.html">Go to Backups</a></div>
 <p id="backup-txt" style="margin:0;line-height:1.5"></p></section>
 <section class="card hcard hidden" id="todo-card" aria-labelledby="todo-h"><div class="hcard-h"><h2 id="todo-h">Board To-Do List</h2><button type="button" class="nbtn" id="todo-min" aria-expanded="true" aria-controls="todo-body">Minimize</button></div>
@@ -269,12 +271,19 @@ ul.evl h3{margin:0;font-size:var(--fs-lg)}ul.evl .sub{font-size:var(--fs-md);col
           $('backup-txt').textContent=d.never?'No backup of the site has been made yet. A Superuser or Administrator can make one on the Backups page.':'A backup was due '+(n<0?(-n)+' day'+(n===-1?'':'s')+' ago':'today')+'. The last one was made '+new Date(d.last_at).toLocaleDateString([], {timeZone:'America/Chicago',year:'numeric',month:'long',day:'numeric'})+'. It takes about a minute on the Backups page, and a backup made by anyone clears this reminder for everyone.';
           c.classList.remove('hidden');
         }):Promise.resolve();
+        // Board roles not yet confirmed for this year: a card and a mark on Site Administration
+        var roleYear=0,pend9=(isAdm&&sa)?QGPC.sb.rpc('role_year_status').then(function(r){
+          var d=r&&r.data;if(r.error||!d||d.confirmed)return;
+          roleYear=d.year;$('roles-h').textContent='Update board roles for '+d.year+', then confirm';$('roles-go').textContent='Review and confirm '+d.year;
+          $('roles-card').classList.remove('hidden');
+        }):Promise.resolve();
         var pend6=full?QGPC.sb.rpc('unread_message_count').then(function(r){var n=(!r.error&&r.data>0)?r.data:0;var b=$('msg-badge');b.textContent=n;b.classList.toggle('hidden',!n);b.setAttribute('aria-label',n+' unread '+(n===1?'message':'messages'));}):Promise.resolve();
         if(full)$('msg-pill').classList.remove('hidden');
         var NEWKEYS={'Programs & Workshops':['programs'],'Block of the Month':['bom'],'Newsletters':['newsletters'],'Member Directory':['directory'],'Comfort Quilts':['comfort'],'Patriot Patchwork':['patriot'],'Our Community':['sunshine','news'],'Retreats':['retreats'],'Bees':['bees'],'About our Guild':['about']};
         var pend4=full?QGPCNew.me().then(QGPCNew.keys).then(function(nk){MEMBER.forEach(function(t){t.isNew=(NEWKEYS[t.l]||[]).some(function(k){return nk[k];});});}):Promise.resolve();
-        return Promise.all([pending,pend2,pend3,pend4,pend5,pend6,pend7,pend8]).then(function(){
+        return Promise.all([pending,pend2,pend3,pend4,pend5,pend6,pend7,pend8,pend9]).then(function(){
         if(reports){sa.badgeLabel=(reports===1?'report waiting':'reports waiting')+(sa.badge?', and a backup is due':'');sa.badge=reports;}
+        if(roleYear){sa.badgeLabel=sa.badge?sa.badgeLabel+', and board roles need confirming':'board roles need confirming';sa.badge=sa.badge||'!';}
         var all=jobs.concat(full?MEMBER:PUBLIC),bar=(isAdm&&full)?jobs.length:PER_BAR;   // Superuser/Administrators: every member tile sits under More
         fill('tilebar',all.slice(0,bar));
         if(all.length>bar){fill('more-areas',all.slice(bar));$('more-btn').classList.remove('hidden');}

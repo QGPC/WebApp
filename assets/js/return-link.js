@@ -3,6 +3,9 @@
 // anyone elsewhere. A new "See" button needs its page added to this list.
 (function(){
   var FROM={
+    'admin':'Site Administration',
+    'roles':'Assign Roles',
+    'role-history':'Board Role History',
     'bees-manage':'Beekeeper',
     'board':'Board Meeting',
     'block-of-the-month-manage':'Block of the Month Coordinator',
