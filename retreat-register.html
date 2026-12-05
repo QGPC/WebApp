@@ -22,10 +22,12 @@
 .field{margin:0}
 .field[readonly]{background:var(--sand);color:var(--muted-dark)}
 textarea.field{min-height:80px;resize:vertical;font-family:inherit}
-.info{margin:0;font-size:var(--fs-md);line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
-.su{padding:12px 14px;border-radius:12px;background:var(--cream);border:1px solid var(--sand-dk)}
-.su b{display:block;font-size:var(--fs-md);margin-bottom:4px}
-.web{align-self:flex-start;min-height:44px;display:inline-flex;align-items:center;font-weight:700;overflow-wrap:anywhere}
+.btn-save .go-note{display:block;font-weight:500;font-size:var(--fs-sm);line-height:1.35;margin-top:2px}
+.btn-save.two{padding:10px 28px;border-radius:18px;max-width:100%}
+.conf{padding:18px;border-radius:14px;background:var(--cream);border:2px solid var(--cobalt);display:flex;flex-direction:column;gap:10px;overflow-wrap:anywhere}
+.conf h3{margin:0;font:400 var(--fs-lg) 'Young Serif',Georgia,serif}.conf h3:focus{outline:none}
+.conf p{margin:0;font-size:var(--fs-md);line-height:1.5;white-space:pre-wrap}
+.conf a.btn-save{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;max-width:100%;box-sizing:border-box;padding:10px 24px;text-align:center;text-decoration:none}
 </style>
 </head><body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -45,9 +47,12 @@ textarea.field{min-height:80px;resize:vertical;font-family:inherit}
 <p id="loading" role="status" style="margin:0">Loading&hellip;</p>
 <section class="cqc hidden" id="card" aria-labelledby="r-name">
 <div><h2 id="r-name"></h2><p class="sub" id="r-when"></p><p class="sub" id="r-cost"></p></div>
-<a class="web hidden" id="r-web" target="_blank" rel="noopener">Visit the retreat center&rsquo;s website (opens in a new tab)</a>
-<div class="su hidden" id="r-su"><b>Payment and other details</b><p class="info" id="r-su-t"></p></div>
-<p class="msg ok hidden" id="done" style="margin:0"></p>
+<div class="conf hidden" id="done" role="region" aria-labelledby="done-h">
+<h3 id="done-h" tabindex="-1"></h3>
+<p class="hidden" id="done-next">To finish, register on the retreat center&rsquo;s website.</p>
+<p id="done-info"></p>
+<a class="btn-save hidden" id="done-go">Continue to the retreat center&rsquo;s website</a>
+</div>
 <p class="msg err hidden" id="closed" style="margin:0">Registration for this retreat is closed. Please contact the Retreats Chair.</p>
 <form id="form" class="hidden" novalidate style="display:flex;flex-direction:column;gap:14px">
 <div><label class="lbl" for="f-name">Name</label><input class="field" id="f-name" readonly></div>
@@ -56,7 +61,7 @@ textarea.field{min-height:80px;resize:vertical;font-family:inherit}
 <div><label class="lbl" for="f-note">Note to the Retreats Chair (optional)</label><textarea class="field" id="f-note" maxlength="500"></textarea></div>
 <p class="sub" style="margin:0">Filled in from your membership record. A change here applies to this registration only; to change your record, use My Profile.</p>
 <p class="msg err hidden" id="f-err" role="alert" style="margin:0"></p>
-<div><button class="btn-save" id="f-save" type="submit">Register</button></div>
+<div><button class="btn-save" id="f-save" type="submit">Register<span class="go-note hidden" id="go-note">You will then be directed to the retreat center&rsquo;s website for registration</span></button></div>
 </form></section>
 <section class="infobox"><div><h2>Who sees your registration</h2><p>You, the Retreats Chair, Administrators and the Superuser. To change or cancel a registration, contact the Retreats Chair.</p></div></section>
 </div>
@@ -70,7 +75,7 @@ textarea.field{min-height:80px;resize:vertical;font-family:inherit}
 <script src="assets/js/supabase-js-2.119.0.js"></script>
 <script src="assets/js/config.js?v=20261118f"></script>
 <script src="assets/js/auth.js?v=20261118f"></script>
-<script src="assets/js/tilebar.js?v=20261205b"></script>
+<script src="assets/js/tilebar.js?v=20261205c"></script>
 <script src="assets/js/shell.js?v=20261118f"></script>
 <script src="assets/js/comfort.js?v=20261118f"></script>
 <script src="assets/js/format.js?v=20261118f"></script>
@@ -78,7 +83,7 @@ textarea.field{min-height:80px;resize:vertical;font-family:inherit}
 QGPCShell.start({need:function(c){return c.full||c.isAdmin;}},function(ctx){
   var $=function(i){return document.getElementById(i)};
   var C=QGPCComfort,sb=QGPC.sb,m=ctx.member;
-  var id=(location.search.match(/[?&]r=([0-9a-fA-F-]{36})/)||[])[1],retreat=null;
+  var id=(location.search.match(/[?&]r=([0-9a-fA-F-]{36})/)||[])[1],retreat=null,site=null;
   function show(i,on){$(i).classList.toggle('hidden',!on);}
   function say(t,bad){var n=$('status');n.textContent=t;n.className='msg '+(bad?'err':'ok');n.style.margin='0';n.scrollIntoView({behavior:'smooth',block:'nearest'});}
   function ferr(t){$('f-err').textContent=t||'';show('f-err',!!t);}
@@ -86,7 +91,9 @@ QGPCShell.start({need:function(c){return c.full||c.isAdmin;}},function(ctx){
   function fail(t){$('loading').classList.add('hidden');say(t,true);}
   function registered(g){
     show('form',false);show('closed',false);show('done',true);
-    $('done').textContent='You are registered for this retreat (registered '+C.nice(g.registered_at)+'). Email: '+g.email+(g.phone?' \u00B7 Phone: '+g.phone:'')+(g.note?' \u00B7 Your note: '+g.note:'');
+    $('done-h').textContent='You\u2019re on the Guild\u2019s list for '+retreat.name+'.';
+    $('done-info').textContent=['Registered '+C.nice(g.registered_at),'Name: '+(g.name||m.first_name+' '+m.last_name),'Email: '+g.email,g.phone?'Phone: '+g.phone:'',g.note?'Your note: '+g.note:''].filter(Boolean).join('\n');
+    if(site){$('done-go').href=site;show('done-go',true);show('done-next',true);}
   }
   function mine(){return sb.from('retreat_registrations').select('*').eq('retreat_id',id).eq('member_id',m.id).limit(1);}
   if(!id){location.href='retreats.html';return;}
@@ -98,8 +105,8 @@ QGPCShell.start({need:function(c){return c.full||c.isAdmin;}},function(ctx){
     $('r-name').textContent=retreat.name;
     $('r-when').textContent=[range(retreat),retreat.place].filter(Boolean).join(' \u00B7 ');
     $('r-cost').textContent=retreat.cost_text?'Cost: '+retreat.cost_text:'';
-    var u=C.safeUrl(retreat.website_url);if(u){$('r-web').href=u;show('r-web',true);}
-    if(retreat.signup_text){$('r-su-t').textContent=retreat.signup_text;show('r-su',true);}
+    site=C.safeUrl(retreat.website_url);
+    if(site){show('go-note',true);$('f-save').classList.add('two');}
     var g=res[1].data&&res[1].data[0];
     if(g)return registered(g);
     if(C.today()>retreat.starts_on){show('closed',true);return;}
@@ -120,7 +127,7 @@ QGPCShell.start({need:function(c){return c.full||c.isAdmin;}},function(ctx){
       return mine().then(function(r){
         var g=r.data&&r.data[0];
         registered(g||{registered_at:new Date().toISOString(),email:email,phone:$('f-phone').value.trim(),note:$('f-note').value.trim()});
-        say('You are registered.');
+        $('done-h').focus();$('done').scrollIntoView({behavior:'smooth',block:'nearest'});
       });
     });
   });

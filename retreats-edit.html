@@ -66,9 +66,8 @@ textarea.field{min-height:96px;resize:vertical;font-family:inherit}
 <div><label class="lbl" for="f-end">Last day (leave empty for a one-day retreat)</label><input class="field" id="f-end" type="date"></div></div>
 <div class="row2"><div><label class="lbl" for="f-place">Where</label><input class="field" id="f-place" maxlength="200"></div>
 <div><label class="lbl" for="f-cost">Cost</label><input class="field" id="f-cost" maxlength="200" placeholder="$250, meals included"></div></div>
-<div><label class="lbl" for="f-web">Retreat center website (optional)</label><input class="field" id="f-web" type="url" maxlength="500" placeholder="https://..."><p class="sub" style="font-size:var(--fs-sm)">Copy the address from your browser. It must start with https:// or http://.</p></div>
+<div><label class="lbl" for="f-web">Retreat center website (optional)</label><input class="field" id="f-web" type="url" maxlength="500" placeholder="https://..."><p class="sub" style="font-size:var(--fs-sm)">Copy the address from your browser. It must start with https:// or http://. Members who register are sent to this address.</p></div>
 <div><label class="lbl" for="f-about">About this retreat</label><textarea class="field" id="f-about" maxlength="2000"></textarea></div>
-<div><label class="lbl" for="f-signup">Payment and other details (shown on the Register page)</label><textarea class="field" id="f-signup" maxlength="1000" placeholder="For example: pay by check to the Retreats Chair at the next meeting."></textarea></div>
 <div role="group" aria-labelledby="ph-t"><span class="lbl" id="ph-t">Photos (optional)</span>
 <div class="pl2" id="ph-list"></div>
 <label class="drop" id="ph-drop">Add photos<input type="file" id="ph-file" accept="image/jpeg,image/png" multiple class="sr-file"></label>
@@ -91,7 +90,7 @@ textarea.field{min-height:96px;resize:vertical;font-family:inherit}
 <script src="assets/js/supabase-js-2.119.0.js"></script>
 <script src="assets/js/config.js?v=20261118f"></script>
 <script src="assets/js/auth.js?v=20261118f"></script>
-<script src="assets/js/tilebar.js?v=20261205b"></script>
+<script src="assets/js/tilebar.js?v=20261205c"></script>
 <script src="assets/js/shell.js?v=20261118f"></script>
 <script src="assets/js/comfort.js?v=20261118f"></script>
 <script>
@@ -180,7 +179,7 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('retreats_chair');}},f
         var w=el('div');w.style.cssText='display:flex;gap:10px;flex-wrap:wrap';w.appendChild(y);w.appendChild(k);cf.appendChild(w);R.appendChild(cf);
       }else{
         var e=el('button','nbtn','Edit');e.type='button';e.onclick=function(){
-          editId=n.id;$('f-name').value=n.name;$('f-start').value=n.starts_on;$('f-end').value=n.ends_on||'';$('f-place').value=n.place||'';$('f-web').value=n.website_url||'';$('f-cost').value=n.cost_text||'';$('f-about').value=n.about||'';$('f-signup').value=n.signup_text||'';setPhotos(n.photos);
+          editId=n.id;$('f-name').value=n.name;$('f-start').value=n.starts_on;$('f-end').value=n.ends_on||'';$('f-place').value=n.place||'';$('f-web').value=n.website_url||'';$('f-cost').value=n.cost_text||'';$('f-about').value=n.about||'';setPhotos(n.photos);
           $('f-t').textContent='Change this retreat';$('f-save').textContent='Save changes';$('f-cancel').classList.remove('hidden');ferr('');$('f-t').scrollIntoView({behavior:'smooth'});
         };
         var d=el('button','nbtn del','Delete');d.type='button';d.onclick=function(){confirmId=n.id;draw();};
@@ -193,7 +192,7 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('retreats_chair');}},f
   $('f-cancel').onclick=reset;
   $('form').addEventListener('submit',function(e){
     e.preventDefault();ferr('');
-    var rec={name:$('f-name').value.trim(),starts_on:$('f-start').value,ends_on:$('f-end').value||null,place:$('f-place').value.trim()||null,website_url:$('f-web').value.trim()||null,cost_text:$('f-cost').value.trim()||null,about:$('f-about').value.trim()||null,signup_text:$('f-signup').value.trim()||null};
+    var rec={name:$('f-name').value.trim(),starts_on:$('f-start').value,ends_on:$('f-end').value||null,place:$('f-place').value.trim()||null,website_url:$('f-web').value.trim()||null,cost_text:$('f-cost').value.trim()||null,about:$('f-about').value.trim()||null};
     if(!rec.name)return ferr('Please type the name of the retreat.');
     if(!/^\d{4}-\d{2}-\d{2}$/.test(rec.starts_on))return ferr('Please choose the first day.');
     if(rec.website_url&&!/^https?:\/\/\S+$/i.test(rec.website_url))return ferr('The website address must start with https:// or http:// and have no spaces.');

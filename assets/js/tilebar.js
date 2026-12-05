@@ -126,6 +126,8 @@
         var one=function(l){return jobs.filter(function(j){return j.l===l;})[0];};
         var mt=one('Membership Chair'),cq=one('Comfort Quilts Chair'),pp=one('Stars and Stitches Chair'),sr=one('Sunshine & Shadows Review'),sa=one('Site Administration');
         var p=[];
+        var rt=one('Retreat Chair');
+        if(rt)p.push(safe(sb.from('retreat_registrations').select('id',{count:'exact',head:true}).eq('seen_by_chair',false).then(function(r){var n=(!r.error&&r.count>0)?r.count:0;rt.badge=n;rt.badgeLabel=n===1?'new registration':'new registrations';})));
         if(mt)p.push(safe(sb.from('membership_requests').select('id',{count:'exact',head:true}).in('status',['new','paid']).then(function(r){mt.badge=(!r.error&&r.count>0)?r.count:0;})));
         if(cq)p.push(safe(sb.rpc('comfort_chair_counts').then(function(r){var d=r&&r.data;if(Array.isArray(d))d=d[0];var n=(!r.error&&d)?(d.new_quilts||0)+(d.new_kits||0):0;cq.badge=n;cq.badgeLabel='new claims';})));
         if(pp)p.push(safe(sb.rpc('stars_chair_counts').then(function(r){var d=r&&r.data;if(Array.isArray(d))d=d[0];var n=(!r.error&&d)?(d.new_quilts||0)+(d.new_kits||0):0;pp.badge=n;pp.badgeLabel='new claims';})));

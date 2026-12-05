@@ -261,6 +261,8 @@ ul.evl h3{margin:0;font-size:var(--fs-lg)}ul.evl .sub{font-size:var(--fs-md);col
         var pend8=pp?QGPC.sb.rpc('stars_chair_counts').then(function(r){var d=r&&r.data;if(Array.isArray(d))d=d[0];var n=(!r.error&&d)?(d.new_quilts||0)+(d.new_kits||0):0;pp.badge=n;pp.badgeLabel='new claims';}):Promise.resolve();
         var sr=jobs.filter(function(j){return j.l==='Sunshine & Shadows Review';})[0];
         var pend3=sr?QGPC.sb.rpc('sunshine_pending_count').then(function(r){sr.badge=(!r.error&&r.data>0)?r.data:0;sr.badgeLabel='notes waiting';}):Promise.resolve();
+        var rt=jobs.filter(function(j){return j.l==='Retreat Chair';})[0];
+        var pend10=rt?QGPC.sb.from('retreat_registrations').select('id',{count:'exact',head:true}).eq('seen_by_chair',false).then(function(r){var n=(!r.error&&r.count>0)?r.count:0;rt.badge=n;rt.badgeLabel=n===1?'new registration':'new registrations';}):Promise.resolve();
         var sa=jobs.filter(function(j){return j.l==='Site Administration';})[0];
         // Reports waiting show on Site Administration (with the backup reminder, if one is due)
         var reports=0,pend5=(isAdm&&sa)?QGPC.sb.rpc('reported_messages_waiting').then(function(r){reports=(!r.error&&r.data>0)?r.data:0;}):Promise.resolve();
@@ -281,7 +283,7 @@ ul.evl h3{margin:0;font-size:var(--fs-lg)}ul.evl .sub{font-size:var(--fs-md);col
         if(full)$('msg-pill').classList.remove('hidden');
         var NEWKEYS={'Programs & Workshops':['programs'],'Block of the Month':['bom'],'Newsletters':['newsletters'],'Member Directory':['directory'],'Comfort Quilts':['comfort'],'Stars and Stitches':['stars'],'Our Community':['sunshine','news'],'Retreats':['retreats'],'Bees':['bees'],'About our Guild':['about']};
         var pend4=full?QGPCNew.me().then(QGPCNew.keys).then(function(nk){MEMBER.forEach(function(t){t.isNew=(NEWKEYS[t.l]||[]).some(function(k){return nk[k];});});}):Promise.resolve();
-        return Promise.all([pending,pend2,pend3,pend4,pend5,pend6,pend7,pend8,pend9]).then(function(){
+        return Promise.all([pending,pend2,pend3,pend4,pend5,pend6,pend7,pend8,pend9,pend10]).then(function(){
         if(reports){sa.badgeLabel=(reports===1?'report waiting':'reports waiting')+(sa.badge?', and a backup is due':'');sa.badge=reports;}
         if(roleYear){sa.badgeLabel=sa.badge?sa.badgeLabel+', and board roles need confirming':'board roles need confirming';sa.badge=sa.badge||'!';}
         var all=jobs.concat(full?MEMBER:PUBLIC),bar=(isAdm&&full)?jobs.length:PER_BAR;   // Superuser/Administrators: every member tile sits under More

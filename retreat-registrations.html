@@ -46,7 +46,7 @@ textarea.field{min-height:80px;resize:vertical;font-family:inherit}
 <p class="empty hidden" id="noret">No retreats yet. Add one under Edit Retreats first.</p>
 <div class="hidden" id="main-part" style="display:flex;flex-direction:column;gap:22px">
 <div><label class="lbl" for="pick">Retreat</label><select class="field" id="pick" style="max-width:520px"></select></div>
-<section class="cqc" aria-labelledby="l-t"><h2 id="l-t">Registered</h2><div id="list"></div></section>
+<section class="cqc" aria-labelledby="l-t"><div class="cqh"><h2 id="l-t">Registered</h2><button class="nbtn hidden" id="seen" type="button"></button></div><div id="list"></div></section>
 <section class="cqc" aria-labelledby="f-t"><div class="cqh"><h2 id="f-t">Add a registration</h2></div>
 <form id="form" novalidate style="display:flex;flex-direction:column;gap:14px">
 <div id="who-row"><label class="lbl" for="f-member">Member</label><select class="field" id="f-member" style="max-width:420px"></select></div>
@@ -70,14 +70,17 @@ textarea.field{min-height:80px;resize:vertical;font-family:inherit}
 <script src="assets/js/supabase-js-2.119.0.js"></script>
 <script src="assets/js/config.js?v=20261118f"></script>
 <script src="assets/js/auth.js?v=20261118f"></script>
-<script src="assets/js/tilebar.js?v=20261205b"></script>
+<script src="assets/js/tilebar.js?v=20261205c"></script>
 <script src="assets/js/shell.js?v=20261118f"></script>
 <script src="assets/js/comfort.js?v=20261118f"></script>
 <script src="assets/js/format.js?v=20261118f"></script>
 <script>
 QGPCShell.start({need:function(c){return c.isAdmin||c.has('retreats_chair');}},function(ctx){
   var $=function(i){return document.getElementById(i)};
-  var C=QGPCComfort,sb=QGPC.sb,el=C.el,retreats=[],regs=[],members=[],rid=null,editId=null,confirmId=null,gen=0;
+  var C=QGPCComfort,sb=QGPC.sb,el=C.el,retreats=[],regs=[],members=[],rid=null,editId=null,confirmId=null,gen=0,newBy={};
+  function unseen(){return regs.filter(function(g){return g.seen_by_chair===false;});}
+  function label(r){var n=newBy[r.id];return r.name+' \u2013 '+range(r)+(n?' ('+n+' new)':'');}
+  function drawSeen(){var n=unseen().length,b=$('seen');b.textContent='Mark '+n+' new as seen';b.disabled=false;show('seen',!!n);}
   function show(i,on){$(i).classList.toggle('hidden',!on);}
   function say(t,bad){var n=$('status');n.textContent=t;n.className='msg '+(bad?'err':'ok');n.style.margin='0';n.scrollIntoView({behavior:'smooth',block:'nearest'});}
   function ferr(t){$('f-err').textContent=t||'';show('f-err',!!t);}
@@ -95,10 +98,11 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('retreats_chair');}},f
   }
   function draw(){
     var l=$('list');l.textContent='';
-    $('l-t').textContent='Registered ('+regs.length+')';
+    $('l-t').textContent='Registered ('+regs.length+')';drawSeen();
     if(!regs.length){l.appendChild(el('p','empty','Nobody has registered for this retreat yet.'));return;}
     regs.slice().sort(function(a,b){return a.name.toLowerCase()<b.name.toLowerCase()?-1:1;}).forEach(function(g){
       var r=el('div','rowi'),L=el('div','l');L.appendChild(el('b',null,g.name));
+      if(g.seen_by_chair===false){var nb=el('span','cbadge','New');nb.style.marginLeft='8px';L.appendChild(nb);}
       L.appendChild(el('div','sub',[g.email,g.phone].filter(Boolean).join(' \u00B7 ')));
       L.appendChild(el('div','sub','Registered '+C.nice(g.registered_at)+(g.added_by&&g.added_by!==g.member_id?' (added for them)':'')));
       if(g.note)L.appendChild(el('div','sub','Note: '+g.note));
@@ -130,7 +134,10 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('retreats_chair');}},f
     return sb.from('retreat_registrations').select('*').eq('retreat_id',want).then(function(r){
       if(g!==gen)return;
       if(r.error){say('The list could not be loaded. Please refresh.',true);return;}
-      regs=r.data||[];draw();
+      regs=r.data||[];
+      if(unseen().length)newBy[want]=unseen().length;else delete newBy[want];
+      retreats.forEach(function(x){var o=$('pick').querySelector('option[value="'+x.id+'"]');if(o)o.textContent=label(x);});
+      draw();
       var chosen=$('f-member').value;drawMembers();$('f-member').value=chosen;
     });
   }
@@ -139,7 +146,15 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('retreats_chair');}},f
     $('f-email').value=x?x.email||'':'';$('f-phone').value=x?x.phone||'':'';ferr('');
   });
   $('f-cancel').onclick=reset;
-  $('pick').addEventListener('change',function(){rid=this.value;regs=[];confirmId=null;reset();$('list').textContent='';$('l-t').textContent='Registered';load();});
+  $('seen').onclick=function(){
+    var ids=unseen().map(function(g){return g.id;});if(!ids.length)return;
+    this.disabled=true;
+    sb.from('retreat_registrations').update({seen_by_chair:true}).in('id',ids).select('id').then(function(x){
+      if(x.error||!x.data||!x.data.length)say('That did not save. Please refresh and try again.',true);else say('Marked as seen.');
+      load();
+    });
+  };
+  $('pick').addEventListener('change',function(){rid=this.value;regs=[];confirmId=null;reset();show('seen',false);$('list').textContent='';$('l-t').textContent='Registered';load();});
   $('form').addEventListener('submit',function(e){
     e.preventDefault();ferr('');
     var id=editId,email=$('f-email').value.trim(),phone=$('f-phone').value.trim(),note=$('f-note').value.trim(),name=$('f-name').value.trim(),who=$('f-member').value;
@@ -157,16 +172,19 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('retreats_chair');}},f
       say(id?'Changes saved.':'Registration added.');reset();$('f-member').value='';load();
     });
   });
-  Promise.all([sb.from('retreats').select('id,name,starts_on,ends_on').order('starts_on',{ascending:true}),sb.rpc('retreat_member_choices')]).then(function(res){
+  Promise.all([sb.from('retreats').select('id,name,starts_on,ends_on').order('starts_on',{ascending:true}),sb.rpc('retreat_member_choices'),
+    sb.from('retreat_registrations').select('retreat_id').eq('seen_by_chair',false)]).then(function(res){
     $('loading').classList.add('hidden');
     if(res[0].error){say('The retreats could not be loaded. Please refresh.',true);return;}
     retreats=res[0].data||[];
     if(!retreats.length){show('noret',true);return;}
     if(res[1].error)say('The member list could not be loaded, so you cannot add a registration right now. Please refresh.',true);
     members=res[1].data||[];
-    var p=$('pick');retreats.forEach(function(r){p.appendChild(option(r.id,r.name+' \u2013 '+range(r)));});
-    // start on the next retreat still to come, or the latest one
-    var next=retreats.filter(function(r){return (r.ends_on||r.starts_on)>=C.today();})[0]||retreats[retreats.length-1];
+    (res[2].data||[]).forEach(function(g){newBy[g.retreat_id]=(newBy[g.retreat_id]||0)+1;});
+    var p=$('pick');retreats.forEach(function(r){p.appendChild(option(r.id,label(r)));});
+    // start on a retreat with new registrations (one still to come first), else the next retreat, else the latest
+    var coming=function(r){return (r.ends_on||r.starts_on)>=C.today();},isNew=function(r){return newBy[r.id];};
+    var next=retreats.filter(function(r){return coming(r)&&isNew(r);})[0]||retreats.filter(isNew)[0]||retreats.filter(coming)[0]||retreats[retreats.length-1];
     rid=p.value=next.id;$('main-part').classList.remove('hidden');reset();load();
   });
 });
