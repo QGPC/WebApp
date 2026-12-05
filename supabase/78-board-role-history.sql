@@ -439,10 +439,10 @@ begin
                         and (r.role_key = 'superuser' or (v_admins and r.role_key = 'administrator')))));
   foreach t in array array['membership_requests','workshop_registrations','whats_new','last_seen','notices','special_notices',
       'member_emails','sunshine_notes','comfort_kit_claims','quilts_needing_work','comfort_log_in','comfort_log_out',
-      'comfort_year_start','patriot_kit_claims','patriot_quilts_needing_work','patriot_log_in','patriot_log_out','patriot_year_start','member_imports','board_todo_done','board_todo_checks','personal_todo_done','personal_todos','meeting_attendance','meeting_visitors',
+      'comfort_year_start','stars_kit_claims','stars_quilts_needing_work','stars_log_in','stars_log_out','stars_year_start','member_imports','board_todo_done','board_todo_checks','personal_todo_done','personal_todos','meeting_attendance','meeting_visitors',
       'board_attendance','board_guests','board_quorum','board_agendas','board_minutes','board_reports',
       'board_todos','program_months','program_month_costs','program_costs','nonmember_fees','workshop_materials','newsletters','charities',
-      'bees','guild_history_entries','comfort_patterns','patriot_patterns','news_items','retreats','events','guild_contact','site_appearance',
+      'bees','guild_history_entries','comfort_patterns','stars_patterns','news_items','retreats','events','guild_contact','site_appearance',
       'conversations','message_blocks','member_messaging',
       'bom_years','bom_months','bom_files',
       'role_year_confirmations'] loop
@@ -472,7 +472,7 @@ declare
   buckets    text[] := array['special-notices'];
   n          bigint;
   content_tables text[] := array['workshop_materials','program_month_costs','program_costs','program_months',
-      'nonmember_fees','newsletters','charities','bees','guild_history_entries','comfort_patterns','patriot_patterns','news_items','retreats','events','board_todos',
+      'nonmember_fees','newsletters','charities','bees','guild_history_entries','comfort_patterns','stars_patterns','news_items','retreats','events','board_todos',
       'bom_files','bom_months','bom_years','bom_settings',
       'board_agendas','board_minutes','board_reports'];
   existing   text[] := '{}';
@@ -501,7 +501,7 @@ begin
   -- test activity (always cleared)
   foreach t in array array['membership_requests','workshop_registrations','whats_new','last_seen','notices','special_notices',
       'member_emails','sunshine_notes','comfort_kit_claims','quilts_needing_work','comfort_log_in','comfort_log_out',
-      'comfort_year_start','patriot_kit_claims','patriot_quilts_needing_work','patriot_log_in','patriot_log_out','patriot_year_start','member_imports','board_todo_done','board_todo_checks','personal_todo_done','personal_todos','meeting_attendance','meeting_visitors','board_attendance','board_guests','board_quorum','signin_link_requests',
+      'comfort_year_start','stars_kit_claims','stars_quilts_needing_work','stars_log_in','stars_log_out','stars_year_start','member_imports','board_todo_done','board_todo_checks','personal_todo_done','personal_todos','meeting_attendance','meeting_visitors','board_attendance','board_guests','board_quorum','signin_link_requests',
       'conversations','message_blocks','member_messaging'] loop
     if to_regclass('public.' || quote_ident(t)) is not null then
       execute format('delete from public.%I where true', t);
@@ -536,7 +536,7 @@ begin
     if array_length(existing, 1) is not null then
       execute 'truncate table ' || (select string_agg(format('public.%I', e), ', ') from unnest(existing) e) || ' cascade';
     end if;
-    buckets := buckets || array['program-photos','workshop-materials','comfort-patterns','patriot-patterns','newsletters','bees','block-of-the-month','board-files'];
+    buckets := buckets || array['program-photos','workshop-materials','comfort-patterns','stars-patterns','newsletters','bees','block-of-the-month','board-files'];
   end if;
 
   -- settings and appearance

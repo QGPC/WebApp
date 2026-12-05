@@ -52,14 +52,14 @@
 </div></div></header>
 <main id="main">
 <section class="banner hst" aria-labelledby="pg-title"><div class="banner-in" style="padding:32px 24px 40px;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap">
-<div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0;max-width:640px"><span class="eyebrow">Patriot Patchwork Chair</span>
+<div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0;max-width:640px"><span class="eyebrow">Stars and Stitches Chair</span>
 <h1 id="pg-title" style="margin:0">Pattern Library</h1><p class="stat-line" id="lead">Add, replace and remove the patterns members can download. Each pattern needs a PDF and a photo of the finished quilt.</p></div>
 
 </div></section>
 <div class="mwrap" style="max-width:1200px;gap:22px" id="content">
 
-<a class="backlink" href="patriot-manager.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to Patriot Patchwork Manager</a>
-<div class="toplinks"><a class="nbtn" href="patriot-patterns.html?back=patriot-pattern-manage">See the Pattern Library &rarr;</a></div>
+<a class="backlink" href="stars-manager.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to Stars and Stitches Manager</a>
+<div class="toplinks"><a class="nbtn" href="stars-patterns.html?back=stars-pattern-manage">See the Pattern Library &rarr;</a></div>
 <section class="blue-note hidden" id="newkits" aria-live="polite"><div><h2 id="nk-t" style="margin:0;font:400 var(--fs-lg)/1.2 var(--serif)"></h2><ul id="nk-list"></ul></div><button class="nbtn" id="nk-seen" type="button">Mark all as seen</button></section>
 <p id="status" class="msg hidden" role="status" aria-live="polite" style="margin:0"></p>
 <section class="cqc" aria-labelledby="pt"><div class="cqh"><div><h2 id="pt">Patterns</h2><p class="sub">Each pattern needs a PDF and a photo of the finished quilt. Press Save on a pattern after you change it.</p></div>
@@ -67,7 +67,7 @@
 <p id="loading" role="status" style="margin:0">Loading&hellip;</p>
 <p class="empty hidden" id="none">No patterns yet. Choose &ldquo;Add a pattern&rdquo; to start the library.</p>
 <div id="list" style="display:flex;flex-direction:column;gap:16px"></div></section>
-<section class="infobox"><div><h2>Who can use this page</h2><p>The Patriot Patchwork Chair, Administrators and the Superuser. Members see a &ldquo;Kits available&rdquo; button on a pattern when the number of kits is more than 0, and can claim one kit each. Photos are shrunk to a web size when you upload them. Keep the original PDF and photo in the Guild&rsquo;s Drive folder.</p></div></section>
+<section class="infobox"><div><h2>Who can use this page</h2><p>The Stars and Stitches Chair, Administrators and the Superuser. Members see a &ldquo;Kits available&rdquo; button on a pattern when the number of kits is more than 0, and can claim one kit each. Photos are shrunk to a web size when you upload them. Keep the original PDF and photo in the Guild&rsquo;s Drive folder.</p></div></section>
 </div>
 </main>
 <footer class="site-foot"><div class="wrap">
@@ -80,16 +80,16 @@
 <script src="assets/js/config.js?v=20261118f"></script>
 <script src="assets/js/auth.js?v=20261118f"></script>
 <script src="assets/js/shell.js?v=20261118f"></script>
-<script src="assets/js/patriot.js?v=20261204a"></script>
+<script src="assets/js/stars.js?v=20261205b"></script>
 <script>
-QGPCShell.start({need:function(c){return c.has('patriot_patchwork_chair')||c.isAdmin;}},function(ctx){
+QGPCShell.start({need:function(c){return c.has('stars_and_stitches_chair')||c.isAdmin;}},function(ctx){
   var $=function(i){return document.getElementById(i)};
-  var C=QGPCPatriot,sb=QGPC.sb,el=C.el,B=C.BUCKET;
+  var C=QGPCStars,sb=QGPC.sb,el=C.el,B=C.BUCKET;
   var pats=[],claims=[],sizes=[],urls={},confirmId=null,fresh=[];
   var LEVELS=['Beginner','Easy','Intermediate'];
   function say(t,bad){var n=$('status');n.textContent=t;n.className='msg '+(bad?'err':'ok');n.style.margin='0';n.scrollIntoView({behavior:'smooth',block:'nearest'});}
   function load(){
-    return Promise.all([sb.from('patriot_patterns').select('*').order('name'),sb.rpc('patriot_kit_claims_list'),sb.from('patriot_sizes').select('name').order('sort_order')]).then(function(r){
+    return Promise.all([sb.from('stars_patterns').select('*').order('name'),sb.rpc('stars_kit_claims_list'),sb.from('stars_sizes').select('name').order('sort_order')]).then(function(r){
       $('loading').classList.add('hidden');
       if(r[0].error){say('Could not load the patterns. Please refresh and try again.',true);return;}
       pats=r[0].data||[];claims=r[1].data||[];sizes=(r[2].data||[]).map(function(x){return x.name;});
@@ -103,7 +103,7 @@ QGPCShell.start({need:function(c){return c.has('patriot_patchwork_chair')||c.isA
     var ul=$('nk-list');ul.textContent='';
     nw.forEach(function(c){var li=el('li');var a=el('strong',null,c.member_name||'A member');li.appendChild(a);li.appendChild(document.createTextNode(' claimed a kit of '));li.appendChild(el('strong',null,c.pattern_name));li.appendChild(document.createTextNode(' ('+(c.size_name||'size not set')+', '+c.level+') on '+C.nice(c.claimed_at)+'.'));ul.appendChild(li);});
   }
-  $('nk-seen').onclick=function(){sb.rpc('patriot_kits_mark_seen').then(function(r){if(r.error)say('That did not work. Please try again.',true);else{say('Marked as seen.');load();}});};
+  $('nk-seen').onclick=function(){sb.rpc('stars_kits_mark_seen').then(function(r){if(r.error)say('That did not work. Please try again.',true);else{say('Marked as seen.');load();}});};
   function field(label,node){var d=el('div'),l=el('label','lbl',label);d.appendChild(l);d.appendChild(node);return d;}
   function card(p){
     var isNew=!p.id,st={photo:null,pdf:null};
@@ -134,10 +134,10 @@ QGPCShell.start({need:function(c){return c.has('patriot_patchwork_chair')||c.isA
       if(c.handed_out_at){
         li.appendChild(el('span','pl','Handed out '+C.nice(c.handed_out_at).replace(/,? \d{4}$/,'')));
         b=el('button','nbtn','Undo');b.type='button';b.setAttribute('aria-label','Undo hand out for '+(c.member_name||'this member'));
-        b.onclick=function(){b.disabled=true;sb.rpc('patriot_kit_undo_hand_out',{p_claim:c.id}).then(function(r){if(r.error)say((r.error.message||'That did not work.')+' Please try again.',true);else say('Hand out undone. The kit is back on the shelf.');load();});};
+        b.onclick=function(){b.disabled=true;sb.rpc('stars_kit_undo_hand_out',{p_claim:c.id}).then(function(r){if(r.error)say((r.error.message||'That did not work.')+' Please try again.',true);else say('Hand out undone. The kit is back on the shelf.');load();});};
       }else{
         b=el('button','nbtn solid','Hand out');b.type='button';b.setAttribute('aria-label','Mark the kit handed out to '+(c.member_name||'this member'));
-        b.onclick=function(){b.disabled=true;sb.rpc('patriot_kit_hand_out',{p_claim:c.id}).then(function(r){if(r.error)say((r.error.message||'That did not work.')+' Please try again.',true);else say('Marked as handed out. Kits available went down by 1.');load();});};
+        b.onclick=function(){b.disabled=true;sb.rpc('stars_kit_hand_out',{p_claim:c.id}).then(function(r){if(r.error)say((r.error.message||'That did not work.')+' Please try again.',true);else say('Marked as handed out. Kits available went down by 1.');load();});};
       }
       li.appendChild(b);kl.appendChild(li);
     });
@@ -158,7 +158,7 @@ QGPCShell.start({need:function(c){return c.has('patriot_patchwork_chair')||c.isA
       var cf=el('div','confirm');cf.appendChild(el('p',null,'Remove “'+p.name+'” and its files? Kit claims on it go too. This can’t be undone.'));
       var rw2=el('div','saverow'),y=el('button','btn-del solid','Yes, remove');y.type='button';var k=el('button','btn-cancel','Keep it');k.type='button';
       k.onclick=function(){confirmId=null;draw();};y.onclick=function(){y.disabled=true;
-        sb.storage.from(B).remove([p.photo_path,p.pdf_path].filter(Boolean)).then(function(){return sb.from('patriot_patterns').delete().eq('id',p.id);}).then(function(r){confirmId=null;if(r.error)say('That did not remove. Please try again.',true);else say('Removed “'+p.name+'”.');load();});};
+        sb.storage.from(B).remove([p.photo_path,p.pdf_path].filter(Boolean)).then(function(){return sb.from('stars_patterns').delete().eq('id',p.id);}).then(function(r){confirmId=null;if(r.error)say('That did not remove. Please try again.',true);else say('Removed “'+p.name+'”.');load();});};
       rw2.appendChild(y);rw2.appendChild(k);cf.appendChild(rw2);right.appendChild(cf);
     }
     var er=el('p','msg err hidden');er.setAttribute('role','alert');er.style.margin='0';right.appendChild(er);
@@ -174,7 +174,7 @@ QGPCShell.start({need:function(c){return c.has('patriot_patchwork_chair')||c.isA
       var up=Promise.resolve();
       if(st.photo)up=up.then(function(){return C.shrink(st.photo,1600);}).then(function(b){var path='photos/'+C.uuid()+'.jpg';return sb.storage.from(B).upload(path,b,{contentType:'image/jpeg'}).then(function(r){if(r.error)throw r.error;if(p.photo_path)oldFiles.push(p.photo_path);rec.photo_path=path;});});
       if(st.pdf)up=up.then(function(){var path='pdfs/'+C.uuid()+'-'+C.safeName(st.pdf.name);return sb.storage.from(B).upload(path,st.pdf,{contentType:'application/pdf'}).then(function(r){if(r.error)throw r.error;if(p.pdf_path)oldFiles.push(p.pdf_path);rec.pdf_path=path;});});
-      up.then(function(){return isNew?sb.from('patriot_patterns').insert(rec):sb.from('patriot_patterns').update(rec).eq('id',p.id);}).then(function(r){
+      up.then(function(){return isNew?sb.from('stars_patterns').insert(rec):sb.from('stars_patterns').update(rec).eq('id',p.id);}).then(function(r){
         if(r.error)throw r.error;
         if(oldFiles.length)sb.storage.from(B).remove(oldFiles);
         if(isNew)fresh.splice(fresh.indexOf(p),1);

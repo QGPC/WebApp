@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Patriot Patchwork</title>
+<title>Stars and Stitches</title>
 <link rel="icon" href="assets/icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16.png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
@@ -56,7 +56,7 @@ table.sz td{padding:10px;border-bottom:1px solid var(--sand-dk)}
 <main id="main">
 <section class="banner hst" aria-labelledby="pg-title"><div class="banner-in" style="padding:32px 24px 40px;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap">
 <div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0;max-width:640px"><span class="eyebrow">Our outreach</span>
-<h1 id="pg-title" style="margin:0">Patriot Patchwork</h1><p class="stat-line" id="lead">Patriot Patchwork is one of our Guild&rsquo;s outreach programs. Anyone is welcome to help.</p><div id="member-btns" class="hidden" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:8px"></div>
+<h1 id="pg-title" style="margin:0">Stars and Stitches</h1><p class="stat-line" id="lead">Stars and Stitches is one of our Guild&rsquo;s outreach programs. Anyone is welcome to help.</p><div id="member-btns" class="hidden" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:8px"></div>
 <p id="visitor-note" class="hidden" style="margin:8px 0 0;font-size:var(--fs-sm);color:#E6E9F2">Members can sign in to see the Pattern Library and the quilts waiting to be finished.</p></div>
 <section aria-labelledby="stats-title" style="flex:0 1 400px;min-width:min(100%,280px);box-sizing:border-box;background:#fff;color:var(--ink);border-radius:18px;padding:18px 22px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 28px rgba(15,20,40,.30)">
 <div><h2 id="stats-title" style="margin:0;font:400 var(--fs-xl) 'Young Serif',Georgia,serif">By the numbers</h2><span id="stats-as" style="font-size:var(--fs-sm);color:var(--muted)">&nbsp;</span></div>
@@ -76,7 +76,7 @@ table.sz td{padding:10px;border-bottom:1px solid var(--sand-dk)}
 <section class="cqc" aria-labelledby="sizes-h"><h2 id="sizes-h">Quilt sizes we need</h2>
 <table class="sz"><thead><tr><th scope="col">Quilt</th><th scope="col">Finished size</th></tr></thead><tbody id="sizes"></tbody></table><p class="empty hidden" id="sizes-none">Sizes have not been added yet.</p></section>
 </div>
-<section class="cqc" aria-labelledby="orgs-h"><div class="cqh"><div><h2 id="orgs-h">Organizations we support</h2><p class="sub">Where your quilts go, and how many each has received this year. Select one for its address and details.</p></div><a class="nbtn hidden" id="edit" href="patriot-manager.html">Patriot Patchwork Chair tools</a></div>
+<section class="cqc" aria-labelledby="orgs-h"><div class="cqh"><div><h2 id="orgs-h">Organizations we support</h2><p class="sub">Where your quilts go, and how many each has received this year. Select one for its address and details.</p></div><a class="nbtn hidden" id="edit" href="stars-manager.html">Stars and Stitches Chair tools</a></div>
 <ul class="orgs" id="orgs"></ul><p class="empty hidden" id="orgs-none">The list of organizations has not been added yet.</p>
 <p id="other" class="hidden" style="margin:0;font-size:var(--fs-md);color:var(--muted-dark)"></p></section>
 </div>
@@ -90,23 +90,23 @@ table.sz td{padding:10px;border-bottom:1px solid var(--sand-dk)}
 <script src="assets/js/supabase-js-2.119.0.js"></script>
 <script src="assets/js/config.js?v=20261118f"></script>
 <script src="assets/js/auth.js?v=20261118f"></script>
-<script src="assets/js/tilebar.js?v=20261204c"></script>
-<script src="assets/js/newbadge.js?v=20261118f" data-page="patriot"></script>
-<script src="assets/js/patriot.js?v=20261204a"></script>
+<script src="assets/js/tilebar.js?v=20261205b"></script>
+<script src="assets/js/newbadge.js?v=20261118f" data-page="stars"></script>
+<script src="assets/js/stars.js?v=20261205b"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)};
-  var C=QGPCPatriot,sb=QGPC.sb,el=C.el;
+  var C=QGPCStars,sb=QGPC.sb,el=C.el;
   var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
   function bigBtn(href,label,svg){var a=el('a','nbtn',null);a.href=href;a.style.cssText='background:#fff;min-height:48px;font-size:var(--fs-md);padding:0 20px 0 16px';a.innerHTML=svg;a.appendChild(document.createTextNode(label));return a;}
   C.who().then(function(w){
     if(w.signedIn)$('homelink').href='home.html';
     if(w.full){
       var box=$('member-btns');box.classList.remove('hidden');
-      box.appendChild(bigBtn('patriot-patterns.html','Pattern Library','<img src="assets/tiles/patriot-library.svg" alt="" width="24" height="24" style="border-radius:5px">'));
-      var q=bigBtn('patriot-quilts-needing-work.html','Quilts Needing Work','<img src="assets/tiles/patriot-patchwork-manager.svg" alt="" width="24" height="24" style="border-radius:5px">');
+      box.appendChild(bigBtn('stars-patterns.html','Pattern Library','<img src="assets/tiles/stars-library.svg" alt="" width="24" height="24" style="border-radius:5px">'));
+      var q=bigBtn('stars-quilts-needing-work.html','Quilts Needing Work','<img src="assets/tiles/stars-and-stitches-manager.svg" alt="" width="24" height="24" style="border-radius:5px">');
       box.appendChild(q);
-      sb.rpc('patriot_quilts_unclaimed_count').then(function(r){
+      sb.rpc('stars_quilts_unclaimed_count').then(function(r){
         var n=r.data;if(r.error||!n)return;
         var b=el('span','cbadge',String(n));b.setAttribute('aria-hidden','true');q.appendChild(b);
         q.setAttribute('aria-label','Quilts Needing Work, '+C.plural(n,'quilt')+' not yet claimed');
@@ -115,10 +115,10 @@ table.sz td{padding:10px;border-bottom:1px solid var(--sand-dk)}
     if(w.manage)$('edit').classList.remove('hidden');
   });
   Promise.all([
-    sb.from('patriot_settings').select('*').limit(1),
-    sb.from('patriot_sizes').select('*').order('sort_order'),
-    sb.from('patriot_orgs').select('*').order('sort_order'),
-    sb.rpc('patriot_public_stats')
+    sb.from('stars_settings').select('*').limit(1),
+    sb.from('stars_sizes').select('*').order('sort_order'),
+    sb.from('stars_orgs').select('*').order('sort_order'),
+    sb.rpc('stars_public_stats')
   ]).then(function(r){
     var st=r[0].data&&r[0].data[0];
     if(st){
@@ -159,5 +159,5 @@ table.sz td{padding:10px;border-bottom:1px solid var(--sand-dk)}
   });
 })();
 </script>
-<script src="assets/js/return-link.js?v=20261204d"></script>
+<script src="assets/js/return-link.js?v=20261205b"></script>
 </body></html>

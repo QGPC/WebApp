@@ -152,14 +152,14 @@ values ('program-photos', 'program-photos', true, 2097152, array['image/jpeg','i
 on conflict (id) do update
   set public = true, file_size_limit = 2097152, allowed_mime_types = array['image/jpeg','image/png'];
 
-drop policy if exists pp_files_insert on storage.objects;
-create policy pp_files_insert on storage.objects
+drop policy if exists stars_files_insert on storage.objects;
+create policy stars_files_insert on storage.objects
   for insert to authenticated with check (bucket_id = 'program-photos' and public.can_edit_programs());
-drop policy if exists pp_files_update on storage.objects;
-create policy pp_files_update on storage.objects
+drop policy if exists stars_files_update on storage.objects;
+create policy stars_files_update on storage.objects
   for update to authenticated
   using (bucket_id = 'program-photos' and public.can_edit_programs())
   with check (bucket_id = 'program-photos' and public.can_edit_programs());
-drop policy if exists pp_files_delete on storage.objects;
-create policy pp_files_delete on storage.objects
+drop policy if exists stars_files_delete on storage.objects;
+create policy stars_files_delete on storage.objects
   for delete to authenticated using (bucket_id = 'program-photos' and public.can_edit_programs());

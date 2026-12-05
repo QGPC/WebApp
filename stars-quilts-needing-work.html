@@ -46,13 +46,13 @@
 </div></div></header>
 <main id="main">
 <section class="banner hst" aria-labelledby="pg-title"><div class="banner-in" style="padding:32px 24px 40px;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap">
-<div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0;max-width:640px"><span class="eyebrow">Patriot Patchwork</span>
+<div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0;max-width:640px"><span class="eyebrow">Stars and Stitches</span>
 <h1 id="pg-title" style="margin:0">Quilts Needing Work</h1><p class="stat-line" id="lead">These quilts are waiting to be finished. Claim one, finish it, and bring it back to a Guild meeting.</p></div>
 
 </div></section>
 <div class="mwrap" style="max-width:1200px;gap:22px" id="content">
-<a class="backlink" href="patriot-patchwork.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to Patriot Patchwork</a>
-<section class="blue-note hidden" id="mine-box" aria-live="polite"><div><h2 id="mine-t" style="margin:0;font:400 var(--fs-lg)/1.2 var(--serif)"></h2><p style="margin:4px 0 0">Thank you! The Patriot Patchwork Chair will see that you claimed this quilt. When a quilt is finished, bring it to any Guild meeting or contact the chair.</p></div></section>
+<a class="backlink" href="stars-and-stitches.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to Stars and Stitches</a>
+<section class="blue-note hidden" id="mine-box" aria-live="polite"><div><h2 id="mine-t" style="margin:0;font:400 var(--fs-lg)/1.2 var(--serif)"></h2><p style="margin:4px 0 0">Thank you! The Stars and Stitches Chair will see that you claimed this quilt. When a quilt is finished, bring it to any Guild meeting or contact the chair.</p></div></section>
 <section class="cqc" aria-labelledby="l-h">
 <div class="cqh"><div><h2 id="l-h">Waiting to be finished</h2><p class="sub" id="count">&nbsp;</p></div>
 <div class="seg" id="filters" role="group" aria-label="Filter by what is needed"></div></div>
@@ -61,7 +61,7 @@
 <p class="empty hidden" id="none"></p>
 <ul class="ql" id="list"></ul>
 </section>
-<section class="infobox"><div><h2>Have a quilt top you cannot finish?</h2><p>Bring it to any Guild meeting or contact the Patriot Patchwork Chair, and it will be added to this list.</p></div></section>
+<section class="infobox"><div><h2>Have a quilt top you cannot finish?</h2><p>Bring it to any Guild meeting or contact the Stars and Stitches Chair, and it will be added to this list.</p></div></section>
 </div>
 </main>
 <footer class="site-foot"><div class="wrap">
@@ -74,15 +74,15 @@
 <script src="assets/js/config.js?v=20261118f"></script>
 <script src="assets/js/auth.js?v=20261118f"></script>
 <script src="assets/js/shell.js?v=20261118f"></script>
-<script src="assets/js/patriot.js?v=20261204a"></script>
+<script src="assets/js/stars.js?v=20261205b"></script>
 <script>
 QGPCShell.start({need:function(c){return c.full||c.isAdmin;}},function(ctx){
   var $=function(i){return document.getElementById(i)};
-  var C=QGPCPatriot,sb=QGPC.sb,el=C.el;
+  var C=QGPCStars,sb=QGPC.sb,el=C.el;
   var rows=[],filter='All';
   function say(t,bad){var n=$('status');n.textContent=t;n.className='msg '+(bad?'err':'ok');n.style.margin='0';}
   function load(){
-    return sb.rpc('patriot_quilts_nw_list').then(function(r){
+    return sb.rpc('stars_quilts_nw_list').then(function(r){
       $('loading').classList.add('hidden');
       if(r.error){say('Could not load the list. Please refresh and try again.',true);return;}
       rows=r.data||[];draw();
@@ -116,10 +116,10 @@ QGPCShell.start({need:function(c){return c.full||c.isAdmin;}},function(ctx){
       li.appendChild(dl);
       if(q.mine){
         var m=el('div','mineline');m.appendChild(el('span',null,'You are finishing this one'));
-        var g=el('button','nbtn','Give it back');g.type='button';g.setAttribute('aria-label','Give back '+q.name);g.onclick=function(){g.disabled=true;act('patriot_quilt_release',q,'You gave “'+q.name+'” back.');};m.appendChild(g);li.appendChild(m);
+        var g=el('button','nbtn','Give it back');g.type='button';g.setAttribute('aria-label','Give back '+q.name);g.onclick=function(){g.disabled=true;act('stars_quilt_release',q,'You gave “'+q.name+'” back.');};m.appendChild(g);li.appendChild(m);
       }else if(!q.claimed){
         var b=el('button','btn-save','Claim this quilt');b.type='button';b.style.alignSelf='flex-start';b.setAttribute('aria-label','Claim '+q.name);
-        b.onclick=function(){b.disabled=true;act('patriot_quilt_claim',q,'You claimed “'+q.name+'”. Thank you!');};li.appendChild(b);
+        b.onclick=function(){b.disabled=true;act('stars_quilt_claim',q,'You claimed “'+q.name+'”. Thank you!');};li.appendChild(b);
       }else li.appendChild(el('span',null,'Another member is finishing this one.'));
       ul.appendChild(li);
     });
@@ -127,5 +127,5 @@ QGPCShell.start({need:function(c){return c.full||c.isAdmin;}},function(ctx){
   load();
 });
 </script>
-<script src="assets/js/return-link.js?v=20261204d"></script>
+<script src="assets/js/return-link.js?v=20261205b"></script>
 </body></html>

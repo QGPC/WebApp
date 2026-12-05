@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Patriot Patchwork Page Admin</title>
+<title>Stars and Stitches Page Admin</title>
 <link rel="icon" href="assets/icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16.png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
@@ -48,14 +48,14 @@
 </div></div></header>
 <main id="main">
 <section class="banner hst" aria-labelledby="pg-title"><div class="banner-in" style="padding:32px 24px 40px;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap">
-<div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0;max-width:640px"><span class="eyebrow">Patriot Patchwork Chair</span>
-<h1 id="pg-title" style="margin:0">Patriot Patchwork Page Admin</h1><p class="stat-line" id="lead">Keep the Patriot Patchwork page up to date: welcome text, sizes, needs and organizations.</p></div>
+<div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0;max-width:640px"><span class="eyebrow">Stars and Stitches Chair</span>
+<h1 id="pg-title" style="margin:0">Stars and Stitches Page Admin</h1><p class="stat-line" id="lead">Keep the Stars and Stitches page up to date: welcome text, sizes, needs and organizations.</p></div>
 
 </div></section>
 <div class="mwrap" style="max-width:1200px;gap:22px" id="content">
 
-<a class="backlink" href="patriot-manager.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to Patriot Patchwork Manager</a>
-<div class="toplinks"><a class="nbtn" href="patriot-patchwork.html?back=patriot-page-admin">See the Patriot Patchwork page &rarr;</a></div>
+<a class="backlink" href="stars-manager.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to Stars and Stitches Manager</a>
+<div class="toplinks"><a class="nbtn" href="stars-and-stitches.html?back=stars-page-admin">See the Stars and Stitches page &rarr;</a></div>
 <section class="cqc" aria-labelledby="mi"><div class="cqh"><div><h2 id="mi">Welcome text</h2><p class="sub">The short paragraph in the banner.</p></div>
 <div class="savebar"><span class="msg ok hidden" id="ok-intro" role="status">Saved</span><button class="btn-save" id="sv-intro" type="button">Save</button></div></div>
 <textarea class="field" id="intro" rows="3" maxlength="500" aria-labelledby="mi"></textarea></section>
@@ -73,7 +73,7 @@
 <div id="orgs" style="display:flex;flex-direction:column;gap:10px"></div>
 <button class="nbtn" id="add-org" type="button" style="align-self:flex-start">+ Add an organization</button></section>
 <p id="err" class="msg err hidden" role="alert" style="margin:0"></p>
-<section class="infobox"><div><h2>Who can use this page</h2><p>The Patriot Patchwork Chair, Administrators and the Superuser. Removing an organization keeps its quilts in the statistics under &ldquo;other organizations.&rdquo;</p></div></section>
+<section class="infobox"><div><h2>Who can use this page</h2><p>The Stars and Stitches Chair, Administrators and the Superuser. Removing an organization keeps its quilts in the statistics under &ldquo;other organizations.&rdquo;</p></div></section>
 </div>
 </main>
 <footer class="site-foot"><div class="wrap">
@@ -86,11 +86,11 @@
 <script src="assets/js/config.js?v=20261118f"></script>
 <script src="assets/js/auth.js?v=20261118f"></script>
 <script src="assets/js/shell.js?v=20261118f"></script>
-<script src="assets/js/patriot.js?v=20261204a"></script>
+<script src="assets/js/stars.js?v=20261205b"></script>
 <script>
-QGPCShell.start({need:function(c){return c.has('patriot_patchwork_chair')||c.isAdmin;}},function(ctx){
+QGPCShell.start({need:function(c){return c.has('stars_and_stitches_chair')||c.isAdmin;}},function(ctx){
   var $=function(i){return document.getElementById(i)};
-  var C=QGPCPatriot,sb=QGPC.sb,el=C.el;
+  var C=QGPCStars,sb=QGPC.sb,el=C.el;
   var sizes=[],needs=[],orgs=[],orig={sizes:[],orgs:[]};
   function bad(t){var n=$('err');n.textContent=t;n.classList.remove('hidden');n.scrollIntoView({behavior:'smooth',block:'nearest'});}
   function okMsg(k){$('err').classList.add('hidden');var n=$('ok-'+k);n.classList.remove('hidden');setTimeout(function(){n.classList.add('hidden');},4000);}
@@ -119,7 +119,7 @@ QGPCShell.start({need:function(c){return c.has('patriot_patchwork_chair')||c.isA
       box.appendChild(w);});}
 
   function load(){
-    return Promise.all([sb.from('patriot_settings').select('*').limit(1),sb.from('patriot_sizes').select('*').order('sort_order'),sb.from('patriot_orgs').select('*').order('sort_order')]).then(function(r){
+    return Promise.all([sb.from('stars_settings').select('*').limit(1),sb.from('stars_sizes').select('*').order('sort_order'),sb.from('stars_orgs').select('*').order('sort_order')]).then(function(r){
       if(r[0].error||r[1].error||r[2].error){bad('Could not load the page. Please refresh and try again.');return;}
       var st=r[0].data[0]||{};$('intro').value=st.intro||'';$('drop').value=st.drop_off||'';
       needs=(Array.isArray(st.needs)?st.needs:[]).map(function(t){return {text:t};});
@@ -140,21 +140,21 @@ QGPCShell.start({need:function(c){return c.has('patriot_patchwork_chair')||c.isA
   }
   $('sv-intro').onclick=function(){
     var b=this;b.disabled=true;
-    sb.from('patriot_settings').update({intro:$('intro').value.trim()}).eq('id',true).then(function(r){b.disabled=false;if(r.error)bad('That did not save. Please try again.');else okMsg('intro');});
+    sb.from('stars_settings').update({intro:$('intro').value.trim()}).eq('id',true).then(function(r){b.disabled=false;if(r.error)bad('That did not save. Please try again.');else okMsg('intro');});
   };
   $('sv-sizes').onclick=function(){
     var b=this;sizes=sizes.filter(function(z){return z.name.trim();});
     var names=sizes.map(function(z){return z.name.trim().toLowerCase();});
     if(names.some(function(n,i){return names.indexOf(n)!==i;})){bad('Two sizes have the same name. Please give each size its own name.');return;}
     b.disabled=true;
-    syncList('patriot_sizes',sizes,orig.sizes,function(z){return {name:z.name.trim(),finished_size:z.finished_size.trim()||null};}).then(function(e){
+    syncList('stars_sizes',sizes,orig.sizes,function(z){return {name:z.name.trim(),finished_size:z.finished_size.trim()||null};}).then(function(e){
       b.disabled=false;if(e){bad('That did not save. Please try again.');return;}
       orig.sizes=sizes.map(function(z){return z.id;});drawSizes();okMsg('sizes');});
   };
   $('sv-needs').onclick=function(){
     var b=this;b.disabled=true;
     var list=needs.map(function(n){return n.text.trim();}).filter(Boolean);
-    sb.from('patriot_settings').update({needs:list,drop_off:$('drop').value.trim()}).eq('id',true).then(function(r){
+    sb.from('stars_settings').update({needs:list,drop_off:$('drop').value.trim()}).eq('id',true).then(function(r){
       b.disabled=false;if(r.error){bad('That did not save. Please try again.');return;}
       needs=list.map(function(t){return {text:t};});drawNeeds();okMsg('needs');});
   };
@@ -166,7 +166,7 @@ QGPCShell.start({need:function(c){return c.has('patriot_patchwork_chair')||c.isA
       if(w&&!/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(w)){orgs[i]._open=true;drawOrgs();bad('The website address for “'+orgs[i].name+'” does not look right. It should look like https://example.org');return;}
       orgs[i].website=w;}
     b.disabled=true;
-    syncList('patriot_orgs',orgs,orig.orgs,function(o){return {name:o.name.trim(),address:(o.address||'').trim()||null,what:(o.what||'').trim()||null,website:(o.website||'').trim()||null};}).then(function(e){
+    syncList('stars_orgs',orgs,orig.orgs,function(o){return {name:o.name.trim(),address:(o.address||'').trim()||null,what:(o.what||'').trim()||null,website:(o.website||'').trim()||null};}).then(function(e){
       b.disabled=false;if(e){bad('That did not save. Please try again.');return;}
       orig.orgs=orgs.map(function(o){return o.id;});drawOrgs();okMsg('orgs');});
   };

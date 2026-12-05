@@ -1,7 +1,7 @@
-// Shared helpers for the Patriot Patchwork pages. Load after auth.js (needs QGPC).
+// Shared helpers for the Stars and Stitches pages. Load after auth.js (needs QGPC).
 (function(){
-  var BUCKET='patriot-patterns';
-  var C=window.QGPCPatriot={
+  var BUCKET='stars-patterns';
+  var C=window.QGPCStars={
     BUCKET:BUCKET,
     el:function(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;},
     // 'Oct 6, 2026' in Guild time, from a date (YYYY-MM-DD) or a timestamp
@@ -13,7 +13,7 @@
     today:function(){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());},
     uuid:function(){return (window.crypto&&crypto.randomUUID)?crypto.randomUUID():(Date.now().toString(16)+Math.random().toString(16).slice(2));},
     safeUrl:function(u){return /^https?:\/\//i.test(u||'')?u:null;},
-    // Who is looking at a public page: signed in? a full member? may they manage Patriot Patchwork?
+    // Who is looking at a public page: signed in? a full member? may they manage Stars and Stitches?
     // Follows the "Acting as" choice from the member home page, like QGPCShell does.
     who:function(){
       var none={signedIn:false,full:false,manage:false,roles:[]};
@@ -29,7 +29,7 @@
             var roles=pick?(pick==='member'?[]:[pick]):held;
             var has=function(k){return roles.indexOf(k)>-1;};
             var adm=has('superuser')||has('administrator');
-            return {signedIn:true,member:m,roles:roles,full:adm||m.status==='active'||m.status==='grace',manage:adm||has('patriot_patchwork_chair')};
+            return {signedIn:true,member:m,roles:roles,full:adm||m.status==='active'||m.status==='grace',manage:adm||has('stars_and_stitches_chair')};
           });
         });
       });

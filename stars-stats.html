@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Patriot Patchwork Statistics</title>
+<title>Stars and Stitches Statistics</title>
 <link rel="icon" href="assets/icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16.png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
@@ -50,8 +50,8 @@
 </div></div></header>
 <main id="main">
 <section class="banner hst" aria-labelledby="pg-title"><div class="banner-in" style="padding:32px 24px 40px;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap">
-<div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0;max-width:640px"><span class="eyebrow">Patriot Patchwork Chair</span>
-<h1 id="pg-title" style="margin:0">Patriot Patchwork Statistics</h1><p class="stat-line" id="lead">Record quilts as they come in and as they go out to the organizations we support.</p></div>
+<div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0;max-width:640px"><span class="eyebrow">Stars and Stitches Chair</span>
+<h1 id="pg-title" style="margin:0">Stars and Stitches Statistics</h1><p class="stat-line" id="lead">Record quilts as they come in and as they go out to the organizations we support.</p></div>
 <section aria-label="Totals" style="flex:0 1 420px;min-width:min(100%,280px);box-sizing:border-box;background:#fff;color:var(--ink);border-radius:18px;padding:18px 22px;box-shadow:0 10px 28px rgba(15,20,40,.30)">
 <h2 id="tot-t" style="margin:0 0 10px;font:400 var(--fs-xl) 'Young Serif',Georgia,serif">Current Year</h2>
 <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center">
@@ -62,8 +62,8 @@
 </div></section>
 <div class="mwrap" style="max-width:1200px;gap:22px" id="content">
 
-<a class="backlink" href="patriot-manager.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to Patriot Patchwork Manager</a>
-<div class="toplinks"><span class="sub">These totals appear on the Patriot Patchwork page.</span></div>
+<a class="backlink" href="stars-manager.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to Stars and Stitches Manager</a>
+<div class="toplinks"><span class="sub">These totals appear on the Stars and Stitches page.</span></div>
 <section class="cqc" aria-labelledby="lg"><div><h2 id="lg" style="margin:0;font:400 var(--fs-xl) 'Young Serif',Georgia,serif">Quilts in and out</h2><p class="sub">Fill in either section or both, then choose Update the log once.</p></div>
 <div class="logcols">
 <div><h3>Quilts received</h3><div style="display:grid;gap:12px"><div><label class="lbl" for="in-date">Date received</label><input class="field" type="date" id="in-date"></div>
@@ -84,7 +84,7 @@
 <section class="cqc" aria-labelledby="en"><div><h2 id="en" style="margin:0;font:400 var(--fs-xl) 'Young Serif',Georgia,serif">Entries for the year</h2><p class="sub">Remove an entry if it was typed by mistake.</p></div>
 <p id="status" class="msg hidden" role="status" aria-live="polite" style="margin:0"></p>
 <ul class="ent" id="entries"></ul><p class="empty hidden" id="no-ent">No entries for this year yet.</p></section>
-<section class="infobox"><div><h2>Who can use this page</h2><p>The Patriot Patchwork Chair, Administrators and the Superuser. Marking a quilt finished on Quilts Needing Work adds one &ldquo;quilt in&rdquo; here, dated that day.</p></div></section>
+<section class="infobox"><div><h2>Who can use this page</h2><p>The Stars and Stitches Chair, Administrators and the Superuser. Marking a quilt finished on Quilts Needing Work adds one &ldquo;quilt in&rdquo; here, dated that day.</p></div></section>
 </div>
 </main>
 <footer class="site-foot"><div class="wrap">
@@ -97,11 +97,11 @@
 <script src="assets/js/config.js?v=20261118f"></script>
 <script src="assets/js/auth.js?v=20261118f"></script>
 <script src="assets/js/shell.js?v=20261118f"></script>
-<script src="assets/js/patriot.js?v=20261204a"></script>
+<script src="assets/js/stars.js?v=20261205b"></script>
 <script>
-QGPCShell.start({need:function(c){return c.has('patriot_patchwork_chair')||c.isAdmin;}},function(ctx){
+QGPCShell.start({need:function(c){return c.has('stars_and_stitches_chair')||c.isAdmin;}},function(ctx){
   var $=function(i){return document.getElementById(i)};
-  var C=QGPCPatriot,sb=QGPC.sb,el=C.el;
+  var C=QGPCStars,sb=QGPC.sb,el=C.el;
   var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   var today=C.today(),curYear=+today.slice(0,4);
   var ins=[],outs=[],starts={},orgs=[],year=curYear,confirmId=null;
@@ -116,7 +116,7 @@ QGPCShell.start({need:function(c){return c.has('patriot_patchwork_chair')||c.isA
     return Math.max(0,startFor(y-1,(depth||0)+1)+sum(inYear(ins,'received_on',y-1))-sum(inYear(outs,'given_on',y-1)));
   }
   function load(){
-    return Promise.all([sb.from('patriot_log_in').select('*').order('received_on'),sb.from('patriot_log_out').select('*').order('given_on'),sb.from('patriot_year_start').select('*'),sb.from('patriot_orgs').select('id,name').order('sort_order')]).then(function(r){
+    return Promise.all([sb.from('stars_log_in').select('*').order('received_on'),sb.from('stars_log_out').select('*').order('given_on'),sb.from('stars_year_start').select('*'),sb.from('stars_orgs').select('id,name').order('sort_order')]).then(function(r){
       if(r[0].error||r[1].error||r[2].error){say('Could not load the log. Please refresh and try again.',true);return;}
       ins=r[0].data||[];outs=r[1].data||[];starts={};(r[2].data||[]).forEach(function(x){starts[x.year]=x.on_hand;});orgs=r[3].data||[];
       fillSelects();draw();
@@ -140,12 +140,12 @@ QGPCShell.start({need:function(c){return c.has('patriot_patchwork_chair')||c.isA
     var inN=$('in-n').value.trim(),outN=$('out-n').value.trim(),jobs=[],msg=[];
     if(!inN&&!outN){er.textContent='Fill in quilts received, quilts given out, or both.';er.classList.remove('hidden');return;}
     if(inN){var n=wholeNum(inN);if(!n||!$('in-date').value){er.textContent='For quilts received, enter a date and a whole number of quilts (1 or more).';er.classList.remove('hidden');return;}
-      jobs.push(sb.from('patriot_log_in').insert({received_on:$('in-date').value,n:n}));msg.push(C.plural(n,'quilt')+' received');}
+      jobs.push(sb.from('stars_log_in').insert({received_on:$('in-date').value,n:n}));msg.push(C.plural(n,'quilt')+' received');}
     if(outN){var m=wholeNum(outN),sel=$('out-org').value,label,orgId=null;
       if(sel==='other'){label=$('out-other').value.trim();if(!label){er.textContent='Please type the name of the other organization.';er.classList.remove('hidden');return;}}
       else{var o=orgs.filter(function(x){return x.id===sel;})[0];if(!o){er.textContent='Please choose the receiving organization.';er.classList.remove('hidden');return;}label=o.name;orgId=o.id;}
       if(!m||!$('out-date').value){er.textContent='For quilts given out, enter a date and a whole number of quilts (1 or more).';er.classList.remove('hidden');return;}
-      jobs.push(sb.from('patriot_log_out').insert({given_on:$('out-date').value,n:m,org_id:orgId,org_label:label}));msg.push(C.plural(m,'quilt')+' given out to '+label);}
+      jobs.push(sb.from('stars_log_out').insert({given_on:$('out-date').value,n:m,org_id:orgId,org_label:label}));msg.push(C.plural(m,'quilt')+' given out to '+label);}
     var b=this;b.disabled=true;
     Promise.all(jobs).then(function(rs){b.disabled=false;var e=rs.filter(function(r){return r.error;})[0];
       if(e){er.textContent='That did not save. Please try again.';er.classList.remove('hidden');return;}
@@ -154,7 +154,7 @@ QGPCShell.start({need:function(c){return c.has('patriot_patchwork_chair')||c.isA
   };
   $('start').addEventListener('change',function(){
     var s=this.value.trim(),bad=!/^\d+$/.test(s);$('start-err').classList.toggle('hidden',!bad);if(bad){draw(true);return;}
-    sb.from('patriot_year_start').upsert({year:year,on_hand:+s}).then(function(r){if(r.error)say('That did not save. Please try again.',true);else{starts[year]=+s;draw();}});
+    sb.from('stars_year_start').upsert({year:year,on_hand:+s}).then(function(r){if(r.error)say('That did not save. Please try again.',true);else{starts[year]=+s;draw();}});
   });
 
   function chart(startN,mi,mo){
@@ -212,7 +212,7 @@ QGPCShell.start({need:function(c){return c.has('patriot_patchwork_chair')||c.isA
       var li=el('li');li.appendChild(el('span',null,C.nice(r.d)+' — '+r.txt));
       if(confirmId===r.id){var s=el('span');s.style.cssText='display:flex;gap:8px;align-items:center';s.appendChild(el('strong',null,'Remove this entry?'));
         var y=el('button','btn-del solid','Yes, remove');y.type='button';var k=el('button','btn-cancel','Keep it');k.type='button';k.onclick=function(){confirmId=null;draw();};
-        y.onclick=function(){y.disabled=true;sb.from(r.t==='in'?'patriot_log_in':'patriot_log_out').delete().eq('id',r.id).then(function(x){confirmId=null;if(x.error)say('That did not remove. Please try again.',true);else say('Removed.');load();});};
+        y.onclick=function(){y.disabled=true;sb.from(r.t==='in'?'stars_log_in':'stars_log_out').delete().eq('id',r.id).then(function(x){confirmId=null;if(x.error)say('That did not remove. Please try again.',true);else say('Removed.');load();});};
         s.appendChild(y);s.appendChild(k);li.appendChild(s);}
       else{var b=el('button','nbtn del','Remove');b.type='button';b.setAttribute('aria-label','Remove entry: '+C.nice(r.d)+', '+r.txt);b.onclick=function(){confirmId=r.id;draw();};li.appendChild(b);}
       en.appendChild(li);
