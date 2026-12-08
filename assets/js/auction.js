@@ -52,10 +52,24 @@
       window.print();
     });
   }
-  function overlay(title){
-    var o=el('div','abox'),box=el('div');o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',title);
+  // a pop-up: Escape closes it, Tab stays inside it, and focus goes back where it was
+  function overlay(title,onClose){
+    var o=el('div','abox'),box=el('div'),from=document.activeElement;o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',title);
     box.appendChild(el('b',null,title));o.appendChild(box);document.body.appendChild(o);
-    return {el:o,box:box};
+    function close(){
+      if(!o.parentNode)return;
+      document.removeEventListener('keydown',key,true);o.remove();if(onClose)onClose();
+      if(from&&document.contains(from)&&from.focus)from.focus({preventScroll:true});
+    }
+    function key(e){
+      if(e.key==='Escape'){e.preventDefault();close();return;}
+      if(e.key!=='Tab')return;
+      var f=o.querySelectorAll('button:not([disabled])');if(!f.length)return;
+      var i=Array.prototype.indexOf.call(f,document.activeElement);
+      e.preventDefault();f[i<0?0:(i+(e.shiftKey?f.length-1:1))%f.length].focus();
+    }
+    document.addEventListener('keydown',key,true);
+    return {el:o,box:box,close:close};
   }
   function showQR(title,value,caption){
     qrData(value,600).then(function(url){
@@ -65,15 +79,16 @@
       row.appendChild(btn('Print','solid',function(){
         var t=el('div','qtag'),i=el('img');i.src=url;i.alt='';t.appendChild(el('b',null,title));t.appendChild(i);t.appendChild(el('span',null,caption));printNodes([t]);
       }));
-      var c=btn('Close','',function(){d.el.remove();});row.appendChild(c);d.box.appendChild(row);c.focus();
+      var c=btn('Close','',d.close);row.appendChild(c);d.box.appendChild(row);c.focus();
     });
   }
   // camera scanner: calls onCode(text) for each code read; return true from onCode to close
   function scan(title,onCode){
-    var d=overlay(title),v=el('video'),msg=el('p','sub','Point the camera at the QR code.'),stream=null,done=false;
+    var stream=null,done=false;
+    var d=overlay(title,function(){done=true;if(stream)stream.getTracks().forEach(function(t){t.stop();});});
+    var v=el('video'),msg=el('p','sub','Point the camera at the QR code.');
     v.setAttribute('playsinline','');v.muted=true;d.box.appendChild(v);d.box.appendChild(msg);
-    function close(){done=true;if(stream)stream.getTracks().forEach(function(t){t.stop();});d.el.remove();}
-    d.box.appendChild(btn('Cancel','',close));
+    var close=d.close,cancel=btn('Cancel','',close);d.box.appendChild(cancel);cancel.focus();
     var detector=null;try{if(window.BarcodeDetector)detector=new BarcodeDetector({formats:['qr_code']});}catch(e){}
     var cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true}),last='',lastAt=0;
     function read(){
@@ -99,6 +114,23 @@
       stream=s;v.srcObject=s;return v.play().then(tick);
     }).catch(function(){msg.textContent='The camera is not available. Close this and type the number instead.';});
   }
+
+  // "Are you sure" boxes: focus moves to the safe choice when one appears, and back when it closes
+  var last=null,open=null,back=null;
+  document.addEventListener('focusin',function(e){if(!e.target.closest('.confirm'))last=e.target;});
+  new MutationObserver(function(){
+    var now=null;
+    Array.prototype.some.call(document.querySelectorAll('.confirm:not(.hidden)'),function(c){if(c.getClientRects().length){now=c;return true;}return false;});
+    if(now===open)return;
+    var was=open;open=now;
+    if(now){
+      back=last;
+      var b=now.querySelector('button:not(.del):not(.solid)')||now.querySelector('button');
+      if(b){b.focus({preventScroll:true});now.scrollIntoView({behavior:'smooth',block:'nearest'});}
+    }else if(was&&(document.activeElement===document.body||was.contains(document.activeElement))&&back&&document.contains(back)&&back.getClientRects().length){
+      back.focus({preventScroll:true});
+    }
+  }).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
 
   window.QGPCAuction={start:start,el:el,btn:btn,show:show,say:say,param:param,qrData:qrData,printNodes:printNodes,showQR:showQR,scan:scan};
 })();

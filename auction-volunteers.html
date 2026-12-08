@@ -26,7 +26,7 @@
 .hav{flex:0 0 auto;width:32px;height:32px;border-radius:999px;background:var(--mist);color:var(--cobalt);display:flex;align-items:center;justify-content:center;font-size:var(--fs-sm);font-weight:700}
 .hav.vac{background:var(--sand);color:#8A8F9C}
 .hname{font-size:var(--fs-md)}.hname.vac{color:var(--muted);font-style:italic}
-.hmini{min-height:32px;padding:0 12px;border-radius:999px;border:1.5px solid var(--persimmon-dark);background:#fff;color:var(--persimmon-dark);font:600 var(--fs-sm) var(--sans);cursor:pointer}
+.hmini{min-height:44px;padding:0 12px;border-radius:999px;border:1.5px solid var(--persimmon-dark);background:#fff;color:var(--persimmon-dark);font:600 var(--fs-sm) var(--sans);cursor:pointer}
 .areas{display:flex;flex-wrap:wrap;gap:6px}
 .area{font-size:var(--fs-sm);font-weight:600;padding:4px 10px;border-radius:999px;background:var(--mist);color:var(--cobalt)}
 .area.r{background:var(--peach);color:var(--persimmon-dark)}
@@ -74,7 +74,7 @@
 <script src="assets/js/supabase-js-2.119.0.js"></script>
 <script src="assets/js/config.js?v=20261118f"></script>
 <script src="assets/js/auth.js?v=20261118f"></script>
-<script src="assets/js/tilebar.js?v=20261208h"></script>
+<script src="assets/js/tilebar.js?v=20261208j"></script>
 <script src="assets/js/shell.js?v=20261118f"></script>
 <script>
 QGPCShell.start({need:function(c){return c.isAdmin||c.has('auction_chair');}},function(){
@@ -104,7 +104,8 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('auction_chair');}},fu
         load();
       });
     });
-    row.appendChild(yes);row.appendChild(button('btn-cancel','Keep',function(){openRemove=null;draw();}));p.appendChild(row);return p;
+    var keep=button('btn-cancel','Keep',function(){openRemove=null;draw();});row.appendChild(yes);row.appendChild(keep);p.appendChild(row);
+    setTimeout(function(){keep.focus();},0);return p;
   }
   function assignPanel(R){
     var key=R[0],other=key==='doc1'?'doc2':key==='doc2'?'doc1':null;
