@@ -134,6 +134,9 @@
         var p=[];
         var rt=one('Retreat Chair');
         var ac=one('Auction Chair');
+        // Quilt Entry volunteers review donations too; the count goes on their Auction Tasks tile (unless the Chair tile already has it).
+        var at=!ac&&aucRoles.indexOf('quilt')>-1?one('Auction Tasks'):null;
+        if(at)p.push(safe(sb.rpc('auction_donation_list').then(function(r){var n=(!r.error&&r.data)?r.data.length:0;at.badge=n;at.badgeLabel=n===1?'donated quilt to review':'donated quilts to review';})));
         if(ac)p.push(safe(sb.rpc('auction_donation_list').then(function(r){var n=(!r.error&&r.data)?r.data.length:0;ac.badge=n;ac.badgeLabel=n===1?'donated quilt to review':'donated quilts to review';})));
         if(rt)p.push(safe(sb.from('retreat_registrations').select('id',{count:'exact',head:true}).eq('seen_by_chair',false).then(function(r){var n=(!r.error&&r.count>0)?r.count:0;rt.badge=n;rt.badgeLabel=n===1?'new registration':'new registrations';})));
         if(mt)p.push(safe(sb.from('membership_requests').select('id',{count:'exact',head:true}).in('status',['new','paid']).then(function(r){mt.badge=(!r.error&&r.count>0)?r.count:0;})));
