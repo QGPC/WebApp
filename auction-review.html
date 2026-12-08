@@ -51,7 +51,7 @@
 <script src="assets/js/auth.js?v=20261118f"></script>
 <script src="assets/js/tilebar.js?v=20261208h"></script>
 <script src="assets/js/shell.js?v=20261118f"></script>
-<script src="assets/js/auction.js?v=20261208c"></script>
+<script src="assets/js/auction.js?v=20261208i"></script>
 <script>
 QGPCAuction.start({role:'quilt'},function(A){
   var Q=QGPCAuction,el=Q.el,$=function(i){return document.getElementById(i)},box=A.sb.storage.from('auction-photos');
@@ -79,7 +79,7 @@ QGPCAuction.start({role:'quilt'},function(A){
           if(!ok&&!note.value.trim()){Q.say('Type a note to tell the member what to change.',true);note.focus();return;}
           yes.disabled=no.disabled=true;
           A.sb.rpc('auction_review',{p_id:q.id,p_accept:ok,p_note:note.value.trim()||null,p_seen:q.updated_at}).then(function(x){
-            if(x.error){var m=x.error.message||'';Q.say(/changed|no longer|locked|note/.test(m)?m:'That did not save. Please refresh and try again.',true);}
+            if(x.error){var m=x.error.message||'';Q.say(/changed|no longer|locked|Bidding is open|note/.test(m)?m:'That did not save. Please refresh and try again.',true);}
             else Q.say(ok?q.name+' is now quilt #'+x.data+'.':q.name+' was sent back to '+q.donor+'.');
             load();
           });

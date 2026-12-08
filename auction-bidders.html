@@ -54,11 +54,12 @@
 <script src="assets/js/tilebar.js?v=20261208h"></script>
 <script src="assets/js/shell.js?v=20261118f"></script>
 <script src="assets/js/qrcode-1.5.1.min.js?v=20261208c"></script>
-<script src="assets/js/auction.js?v=20261208c"></script>
+<script src="assets/js/auction.js?v=20261208i"></script>
 <script>
 QGPCAuction.start({role:'bidder'},function(A){
   var Q=QGPCAuction,el=Q.el,$=function(i){return document.getElementById(i)},all=[];
-  Q.show('add',A.canWrite);
+  Q.show('add',A.canAdd);
+  if(A.locked&&!A.past)$('locknote').textContent='Bidding is open. You can add bidders, but not change or delete them.';
   function draw(){
     var t=$('find').value.trim().toLowerCase(),u=$('list');u.textContent='';
     var list=all.filter(function(b){return !t||String(b.bidder_number)===t.replace('#','')||b.name.toLowerCase().indexOf(t)>-1;});
@@ -76,7 +77,7 @@ QGPCAuction.start({role:'bidder'},function(A){
         var r=el('div','btns');
         r.appendChild(Q.btn('Yes, delete','del',function(){this.disabled=true;
           A.sb.from('auction_bidders').delete().eq('id',b.id).select('id').then(function(x){
-            if(x.error||!x.data.length)Q.say('That bidder could not be deleted. They may already have bids or a checkout, or the data is locked.',true);
+            if(x.error||!x.data.length)Q.say('That bidder could not be deleted. They may already have bids or a checkout, or bidding is open.',true);
             else Q.say(b.name+' deleted.');
             load();});}));
         r.appendChild(Q.btn('Cancel','',function(){box.remove();d.disabled=false;}));box.appendChild(r);li.appendChild(box);d.disabled=true;

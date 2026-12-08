@@ -39,18 +39,18 @@
 <label for="find">Search by number or name</label><input class="field" id="find" type="search" autocomplete="off">
 <p class="sub" id="count" role="status"></p><ul class="alist qpick" id="list"></ul></section>
 <div id="entry" class="hidden"><h2 id="sel-h" tabindex="-1"></h2><p class="msg hidden" id="banner" role="status" style="margin:0"></p>
-<form class="cqc hidden" id="p1" novalidate aria-labelledby="p1-h"><h2 id="p1-h">Documentarian 1</h2>
+<form class="cqc hidden" id="p1" novalidate aria-labelledby="p1-h"><h2 id="p1-h">Bid Recorder 1</h2>
 <div class="fgrid"><div><label for="amt1">Winning bid amount ($)</label><input class="field" id="amt1" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00"><p class="sub diff hidden" id="amt1-d">Does not match the other entry</p></div>
 <div><label for="bid1">Winning bidder number</label><input class="field" id="bid1" type="number" min="1" step="1" inputmode="numeric"><p class="sub diff hidden" id="bid1-d">Does not match the other entry</p></div></div>
 <p class="msg err hidden" id="err1" role="alert" style="margin:0"></p>
 <div class="btns"><button type="submit" class="nbtn solid" id="save1">Save entry</button><span class="sub" id="saved1"></span></div></form>
-<form class="cqc hidden" id="p2" novalidate aria-labelledby="p2-h"><h2 id="p2-h">Documentarian 2</h2>
+<form class="cqc hidden" id="p2" novalidate aria-labelledby="p2-h"><h2 id="p2-h">Bid Recorder 2</h2>
 <div class="fgrid"><div><label for="amt2">Winning bid amount ($)</label><input class="field" id="amt2" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00"><p class="sub diff hidden" id="amt2-d">Does not match the other entry</p></div>
 <div><label for="bid2">Winning bidder number</label><input class="field" id="bid2" type="number" min="1" step="1" inputmode="numeric"><p class="sub diff hidden" id="bid2-d">Does not match the other entry</p></div></div>
 <p class="msg err hidden" id="err2" role="alert" style="margin:0"></p>
 <div class="btns"><button type="submit" class="nbtn solid" id="save2">Save entry</button><span class="sub" id="saved2"></span></div></form>
 <div class="btns"><button type="button" class="nbtn hidden" id="redo">Modify finalized bid</button></div>
-<div class="confirm hidden" id="confirm"><p>Clear this bid so both documentarians enter it again?</p><div class="btns"><button type="button" class="nbtn del" id="conf-yes">Yes, clear it</button><button type="button" class="nbtn" id="conf-no">Cancel</button></div></div>
+<div class="confirm hidden" id="confirm"><p>Clear this bid so both Bid Recorders enter it again?</p><div class="btns"><button type="button" class="nbtn del" id="conf-yes">Yes, clear it</button><button type="button" class="nbtn" id="conf-no">Cancel</button></div></div>
 </div></div>
 <style>
 .bidwork{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:22px;align-items:start}.bidwork.hidden,#entry.hidden,#entry .hidden{display:none}
@@ -61,7 +61,7 @@
 .diff{color:var(--persimmon-dark);font-weight:700;margin:-8px 0 10px}.field.bad{border:2px solid var(--persimmon-dark)}
 </style>
 <section class="access" aria-labelledby="access-title"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto;margin-top:2px"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
-<div><h2 id="access-title">Who can use this page</h2><p>Documentarians for this auction, the Auction Chair, Administrators and the Superuser.</p></div></section>
+<div><h2 id="access-title">Who can use this page</h2><p>Bid Recorders for this auction, the Auction Chair, Administrators and the Superuser.</p></div></section>
 </div>
 </main>
 <footer class="site-foot"><div class="wrap">
@@ -75,7 +75,7 @@
 <script src="assets/js/auth.js?v=20261118f"></script>
 <script src="assets/js/tilebar.js?v=20261208h"></script>
 <script src="assets/js/shell.js?v=20261118f"></script>
-<script src="assets/js/auction.js?v=20261208c"></script>
+<script src="assets/js/auction.js?v=20261208i"></script>
 <script>
 QGPCAuction.start({role:null},function(A){
   var Q=QGPCAuction,el=Q.el,$=function(i){return document.getElementById(i)},rows=[],sel=null,dirty={},busy=false;
@@ -126,10 +126,10 @@ QGPCAuction.start({role:null},function(A){
     $('sel-h').focus({preventScroll:true});$('entry').scrollIntoView({behavior:'smooth',block:'nearest'});
   }
   function paintOpen(){
-    var t=A.past?'This is an earlier auction. Bids are entered for the current auction only.':!A.locked?'Bidding is not open yet. It opens when the Auction Chair locks the data.':'';
+    var t=A.past?'This is an earlier auction. Bids are entered for the current auction only.':!A.locked?'Bidding is not open yet. The Auction Chair opens it.':'';
     $('closed').textContent=t;Q.show('closed',!!t);Q.show('work',!t);
   }
-  // checks every few seconds, so each documentarian sees the other's progress (and the lock opening)
+  // checks every few seconds, so each Bid Recorder sees the other's progress (and bidding opening)
   function load(){
     if(A.past){paintOpen();return Promise.resolve();}
     return A.sb.from('auction_events').select('data_locked').eq('year',A.year).limit(1).then(function(e){
@@ -166,7 +166,7 @@ QGPCAuction.start({role:null},function(A){
     var b=this;b.disabled=true;
     A.sb.rpc('auction_reset_bid',{p_quilt:sel}).then(function(r){
       b.disabled=false;Q.show('confirm',false);
-      if(r.error){Q.say(/checked out/.test(r.error.message)?r.error.message:'That bid could not be cleared. Please try again.',true);return;}
+      if(r.error){Q.say(/checked out|not open/.test(r.error.message)?r.error.message:'That bid could not be cleared. Please try again.',true);return;}
       dirty={};return load();
     });
   };

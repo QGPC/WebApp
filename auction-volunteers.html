@@ -83,8 +83,8 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('auction_chair');}},fu
   var openAssign=null,openRemove=null;     // role  and  'role|member'
   // key, label, note under the label, page the task opens
   var ROLES=[['quilt','Quilt Entry','','Quilts'],['bidder','Bidder Entry','','Bidders'],
-    ['doc1','Documentarian 1','Cannot also be Documentarian 2','Bid Documentation'],
-    ['doc2','Documentarian 2','Cannot also be Documentarian 1','Bid Documentation'],
+    ['doc1','Bid Recorder 1','Cannot also be Bid Recorder 2','Bid Documentation'],
+    ['doc2','Bid Recorder 2','Cannot also be Bid Recorder 1','Bid Documentation'],
     ['checkout','Checkout','','Checkout'],['delivery','Delivery','','Delivery']];
   function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
   function button(cls,text,fn){var b=el('button',cls,text);b.type='button';b.addEventListener('click',fn);return b;}
@@ -119,7 +119,7 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('auction_chair');}},fu
       var m=pool.filter(function(x){return x.id===sel.value;})[0];if(!m)return;
       var name=m.name.split(', ').reverse().join(' ');go.disabled=true;
       sb.from('auction_volunteers').insert({year:year,member_id:m.id,role:key}).then(function(r){
-        if(r.error)say(/one_documentarian/.test(r.error.message)?'One person cannot be both Documentarian 1 and Documentarian 2.':'That did not save. Please refresh and try again.',true);
+        if(r.error)say(/one_documentarian/.test(r.error.message)?'One person cannot be both Bid Recorder 1 and Bid Recorder 2.':'That did not save. Please refresh and try again.',true);
         else{openAssign=null;say('Added '+name+' to '+R[1]+'.');}
         load();
       });

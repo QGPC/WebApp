@@ -28,7 +28,7 @@
 <main id="main">
 <section class="banner hst" aria-labelledby="pg-title"><div class="banner-in" style="padding:32px 24px 40px;align-items:center;justify-content:space-between;gap:20px">
 <div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0"><span class="eyebrow" id="eyebrow">Auction</span>
-<h1 id="pg-title" style="margin:0">Prepare for Auction</h1><select class="field" id="year" aria-label="Auction year" style="width:auto;min-width:130px;margin:0;font-weight:700" disabled></select><p class="stat-line">Bid documentation opens only while data is locked.</p></div>
+<h1 id="pg-title" style="margin:0">Prepare for Auction</h1><select class="field" id="year" aria-label="Auction year" style="width:auto;min-width:130px;margin:0;font-weight:700" disabled></select><p class="stat-line">Bids can be recorded only while bidding is open.</p></div>
 </div></section>
 <div class="mwrap" style="max-width:1200px;gap:22px" id="content">
 <a class="backlink" data-year href="auction-chair.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to Auction Chair</a>
@@ -53,21 +53,21 @@
 <script src="assets/js/auth.js?v=20261118f"></script>
 <script src="assets/js/tilebar.js?v=20261208h"></script>
 <script src="assets/js/shell.js?v=20261118f"></script>
-<script src="assets/js/auction.js?v=20261208c"></script>
+<script src="assets/js/auction.js?v=20261208i"></script>
 <script>
 QGPCAuction.start({role:'manager'},function(A){
   var Q=QGPCAuction,el=Q.el,$=function(i){return document.getElementById(i)};
   function paint(){
-    $('lock-h').textContent=A.locked?'Data is locked':'Data is unlocked';
-    $('lock-sub').textContent=A.past?'This auction is over and cannot be changed.':A.locked?'Quilts and bidders cannot be changed. Bid documentation is open.':'Quilts and bidders can still be changed. Bid documentation is closed.';
-    $('toggle').textContent=A.locked?'Unlock data':'Lock data';
+    $('lock-h').textContent=A.locked?'Bidding is open':'Bidding is closed';
+    $('lock-sub').textContent=A.past?'This auction is over and cannot be changed.':A.locked?'Bids can be recorded. Bidders can be added, but quilts and bidders cannot be changed.':'Quilts and bidders can be changed. Bids cannot be recorded yet.';
+    $('toggle').textContent=A.locked?'Close Bidding':'Open Bidding';
     Q.show('toggle',!A.past);Q.show('lock-sec',true);
     if($('locknote'))Q.show('locknote',A.past);
   }
   $('toggle').onclick=function(){
-    $('conf-q').textContent=A.locked?'Unlock data? Quilts and bidders can be changed again, and bid documentation closes until you lock it again.'
-      :'Lock data? Quilts and bidders cannot be added, changed or deleted while locked, and bid documentation opens.';
-    $('conf-yes').textContent=A.locked?'Yes, unlock':'Yes, lock';Q.show('confirm',true);
+    $('conf-q').textContent=A.locked?'Close bidding? Quilts and bidders can be changed again, and bids cannot be recorded until you open it again.'
+      :'Open bidding? Bids can be recorded. Bidders can still be added, but quilts cannot be added, and quilts and bidders cannot be changed or deleted.';
+    $('conf-yes').textContent=A.locked?'Yes, close it':'Yes, open it';Q.show('confirm',true);
   };
   $('conf-no').onclick=function(){Q.show('confirm',false);};
   $('conf-yes').onclick=function(){
@@ -75,7 +75,7 @@ QGPCAuction.start({role:'manager'},function(A){
     A.sb.from('auction_events').update({data_locked:on,locked_at:on?new Date().toISOString():null,locked_by:on?A.ctx.member.id:null}).eq('year',A.year).select('year').then(function(r){
       b.disabled=false;Q.show('confirm',false);
       if(r.error||!r.data.length){Q.say('That did not save. Please refresh and try again.',true);return;}
-      A.locked=on;paint();Q.say(on?'Data is now locked.':'Data is now unlocked.');
+      A.locked=on;paint();Q.say(on?'Bidding is now open.':'Bidding is now closed.');
     });
   };
   function line(ok,title,detail){
@@ -91,7 +91,7 @@ QGPCAuction.start({role:'manager'},function(A){
     line(q>0,q+(q===1?' quilt registered':' quilts registered'));
     line(b.length>0,b.length+(b.length===1?' bidder registered':' bidders registered'));
     line(!none.length,none.length?none.length+' without a bidder number':'Every bidder has a number',none.map(function(x){return x.name;}).join(', '));
-    [['doc1','Documentarian 1'],['doc2','Documentarian 2']].forEach(function(d){
+    [['doc1','Bid Recorder 1'],['doc2','Bid Recorder 2']].forEach(function(d){
       var who=(r[2].data||[]).filter(function(v){return v.role===d[0];}).map(function(v){return v.name;});
       line(who.length>0,d[1]+(who.length?' assigned':' not assigned'),who.join(', '));
     });

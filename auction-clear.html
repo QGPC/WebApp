@@ -37,7 +37,7 @@
 <section class="cqc hidden" id="now-sec" aria-labelledby="now-h"><h2 id="now-h">What is entered now</h2><ul class="alist" id="now"></ul></section>
 <form class="cqc hidden" id="form" novalidate aria-labelledby="clr-h"><h2 id="clr-h">Clear practice data</h2>
 <p class="sub">Use this after a practice run, before entering the real auction. It cannot be undone.</p>
-<p style="margin:0;line-height:1.5">Removes this auction&rsquo;s quilts and their photos, members&rsquo; donations, bids, checkouts, payments, delivery marks and bidder cards, and unlocks the data. Volunteers and earlier auctions are not changed.</p>
+<p style="margin:0;line-height:1.5">Removes this auction&rsquo;s quilts and their photos, members&rsquo; donations, bids, checkouts, payments, delivery marks and bidder cards, and closes bidding. Volunteers and earlier auctions are not changed.</p>
 <fieldset style="border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:10px"><legend style="font-weight:700;margin-bottom:8px">Bidders</legend>
 <label class="pick"><input type="radio" name="keep" value="1" checked><span>Keep bidders&rsquo; contact details. They get new bidder numbers.</span></label>
 <label class="pick"><input type="radio" name="keep" value="0"><span>Remove all bidders too.</span></label></fieldset>
@@ -60,12 +60,18 @@
 <script src="assets/js/auth.js?v=20261118f"></script>
 <script src="assets/js/tilebar.js?v=20261208h"></script>
 <script src="assets/js/shell.js?v=20261118f"></script>
-<script src="assets/js/auction.js?v=20261208c"></script>
+<script src="assets/js/auction.js?v=20261208i"></script>
 <script>
 QGPCAuction.start({role:'manager'},function(A){
   var Q=QGPCAuction,el=Q.el,$=function(i){return document.getElementById(i)},busy=false;
   if(A.past){Q.say('This is an earlier auction. It cannot be cleared.');return;}
-  Q.show('form',true);
+  // not offered from the auction date on (the database refuses it too)
+  A.sb.from('auction_events').select('event_date').eq('year',A.year).limit(1).then(function(r){
+    if(r.error||!r.data.length){Q.say('This page could not be loaded. Please refresh.',true);return;}
+    var d=r.data[0].event_date,today=new Date().toLocaleDateString('en-CA',{timeZone:'America/Chicago'});
+    if(d&&d<=today)Q.say('The auction date has arrived, so this auction\u2019s information can no longer be cleared.');
+    else Q.show('form',true);
+  });
   function counts(){
     var t=[['auction_quilts','id','Quilts'],['auction_bidders','id','Bidders'],['auction_cards','card_number','Bidder cards'],['auction_bids','quilt_id','Quilts with bids'],['auction_checkouts','id','Checkouts']];
     return Promise.all(t.map(function(x){return A.sb.from(x[0]).select(x[1]).eq('year',A.year).limit(2000);})).then(function(r){

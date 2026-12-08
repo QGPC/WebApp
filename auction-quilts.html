@@ -54,7 +54,7 @@
 <script src="assets/js/tilebar.js?v=20261208h"></script>
 <script src="assets/js/shell.js?v=20261118f"></script>
 <script src="assets/js/qrcode-1.5.1.min.js?v=20261208c"></script>
-<script src="assets/js/auction.js?v=20261208c"></script>
+<script src="assets/js/auction.js?v=20261208i"></script>
 <script>
 QGPCAuction.start({role:'quilt'},function(A){
   var Q=QGPCAuction,el=Q.el,$=function(i){return document.getElementById(i)},all=[],urls={};
@@ -81,7 +81,7 @@ QGPCAuction.start({role:'quilt'},function(A){
         var r=el('div','btns');
         r.appendChild(Q.btn('Yes, delete it','del',function(){this.disabled=true;
           A.sb.from('auction_quilts').delete().eq('id',q.id).select('id').then(function(x){
-            if(x.error||!x.data.length){Q.say('That quilt could not be deleted. It may already have bids, or the data is locked.',true);}
+            if(x.error||!x.data.length){Q.say('That quilt could not be deleted. A bid has been entered for it, or bidding is open.',true);}
             else{if(q.photo_path)A.sb.storage.from('auction-photos').remove([q.photo_path]);Q.say('Quilt #'+q.quilt_number+' deleted.');}
             load();});}));
         r.appendChild(Q.btn('Cancel','',function(){box.remove();d.disabled=false;}));box.appendChild(r);li.appendChild(box);d.disabled=true;

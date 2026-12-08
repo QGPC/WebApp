@@ -24,13 +24,14 @@
         var asked=+param('year'),pick=years.filter(function(y){return y.year===asked;})[0]||years[0];
         var A={ctx:ctx,sb:sb,mgr:mgr,roles:roles,year:pick.year,latest:years[0].year,past:pick.year!==years[0].year,locked:!!pick.data_locked};
         A.canWrite=!A.past&&!A.locked;
+        A.canAdd=!A.past;   // bidders may still be added while bidding is open
         A.q=A.past?'?year='+A.year:'';
         var ys=$('year');years.forEach(function(y){var o=el('option',null,y.year);o.value=y.year;ys.appendChild(o);});
         ys.value=A.year;ys.disabled=false;
         ys.onchange=function(){location.href=location.pathname.split('/').pop()+'?year='+ys.value;};
         if($('eyebrow'))$('eyebrow').textContent=A.past?'Auction (view only)':'Auction';
         Array.prototype.forEach.call(document.querySelectorAll('a[data-year]'),function(a){a.href=a.getAttribute('href')+A.q;});
-        if($('locknote')){var t=A.past?'This is an earlier auction. It can be viewed but not changed.':A.locked?'Data is locked for the auction. The Auction Chair can unlock it.':'';
+        if($('locknote')){var t=A.past?'This is an earlier auction. It can be viewed but not changed.':A.locked?'Bidding is open. Quilts and bidders cannot be changed until the Auction Chair closes bidding.':'';
           $('locknote').textContent=t;show('locknote',!!t);}
         ready(A);
       }).catch(fail);

@@ -62,11 +62,12 @@
 <script src="assets/js/tilebar.js?v=20261208h"></script>
 <script src="assets/js/shell.js?v=20261118f"></script>
 <script src="assets/js/jsQR-1.4.0.js?v=20261208c"></script>
-<script src="assets/js/auction.js?v=20261208c"></script>
+<script src="assets/js/auction.js?v=20261208i"></script>
 <script>
 QGPCAuction.start({role:'bidder'},function(A){
   var Q=QGPCAuction,$=function(i){return document.getElementById(i)},id=Q.param('id'),old=null;
-  if(!A.canWrite){location.replace('auction-bidders.html'+A.q);return;}
+  if(!(id?A.canWrite:A.canAdd)){location.replace('auction-bidders.html'+A.q);return;}
+  if(A.locked)$('locknote').textContent='Bidding is open. Check the details before saving: they cannot be changed until bidding closes.';
   function err(t){$('ferr').textContent=t;Q.show('ferr',!!t);}
   // null = no such card; otherwise the name holding it (or '' if free)
   function holder(n){
@@ -109,7 +110,7 @@ QGPCAuction.start({role:'bidder'},function(A){
       var q=old?A.sb.from('auction_bidders').update(v).eq('id',old.id):A.sb.from('auction_bidders').insert(v);
       return q.select('bidder_number').then(function(r){
         if(r.error||!r.data.length){var m=r.error?r.error.message:'';
-          return undo(/not recogni|locked/i.test(m)?m:/duplicate/i.test(m)?'That number was just taken. Please try again.':'The bidder was not saved. Please refresh and try again.');}
+          return undo(/not recogni|locked|bidding is open/i.test(m)?m:/duplicate/i.test(m)?'That number was just taken. Please try again.':'The bidder was not saved. Please refresh and try again.');}
         location.href='auction-bidders.html?saved='+r.data[0].bidder_number;
       });
     }).catch(function(){undo('The bidder was not saved. Please refresh and try again.');});
