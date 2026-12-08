@@ -40,10 +40,11 @@
 <section class="cqc hidden" id="won" aria-labelledby="won-h"><h2 id="won-h" tabindex="-1"></h2>
 <p class="sub" id="count" role="status"></p><ul class="alist" id="list"></ul>
 <p class="msg hidden" id="fb" role="status" style="margin:0"></p>
+<div class="confirm hidden" id="uconfirm"><p id="uconf-q"></p><div class="btns"><button type="button" class="nbtn del" id="uconf-yes">Yes, undo it</button><button type="button" class="nbtn" id="uconf-no">Keep it</button></div></div>
 <form class="find" id="qform" novalidate><div><label for="qnum">Quilt number</label><input class="field" id="qnum" type="number" min="1" step="1" inputmode="numeric"></div>
 <button type="submit" class="nbtn" id="mark">Mark delivered</button><button type="button" class="nbtn solid" id="qscan">Scan quilt QR</button></form>
 <div class="btns"><button type="button" class="nbtn" id="again">Next bidder</button></div></section>
-<style>.hidden,.cqc.hidden,.btns.hidden{display:none!important}
+<style>.hidden,.cqc.hidden,.btns.hidden,.confirm.hidden{display:none!important}
 .sum{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:700;font-size:var(--fs-xl);margin:0}
 .pline{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.pline>div{flex:1 1 140px;min-width:0}.pline .field{margin:4px 0 0}
 .find{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.find>div{flex:1 1 200px}.find .field{margin:4px 0 0}
@@ -89,7 +90,9 @@ QGPCAuction.start({role:'delivery'},function(A){
   $('scan').onclick=function(){
     Q.scan('Scan bidder QR code',function(text,tell){
       var t=String(text).trim();
-      if(/^[1-9]\d{0,5}$/.test(t)){$('num').value=t;lookup(+t);return true;}
+      var m=t.match(/^B-([1-9]\d{0,5})$/);
+      if(m){$('num').value=m[1];lookup(+m[1]);return true;}
+      if(/^Q-\d+$/.test(t)){tell('That is a quilt tag. Scan the bidder\u2019s code.');return false;}
       return A.sb.from('auction_cards').select('card_number').eq('year',A.year).eq('qr_token',t).limit(1).then(function(r){
         if(r.error||!r.data.length){tell('That is not a bidder card for this auction.');return false;}
         $('num').value=r.data[0].card_number;lookup(r.data[0].card_number);return true;
@@ -108,7 +111,7 @@ QGPCAuction.start({role:'delivery'},function(A){
   }
   if(A.past){Q.show('findform',false);Q.say('This is an earlier auction. It can be viewed in Reports but not changed.');return;}
 
-  function reset(){bidder=null;Q.show('won',false);Q.show('fb',false);}
+  function reset(){bidder=null;Q.show('won',false);Q.show('fb',false);Q.show('uconfirm',false);}
   function fb(t,bad){var f=$('fb');f.textContent=t;f.className='msg '+(bad?'err':'ok');f.style.margin='0';}
   function draw(){
     return A.sb.from('auction_deliveries').select('quilt_id,delivered_at').eq('checkout_id',co).then(function(r){
@@ -117,11 +120,26 @@ QGPCAuction.start({role:'delivery'},function(A){
         var u=$('list');u.textContent='';var done=0;
         r.data.sort(function(x,y){return m[x.quilt_id].quilt_number-m[y.quilt_id].quilt_number;}).forEach(function(d){
           var q=m[d.quilt_id];if(d.delivered_at)done++;
-          row(u,'#'+q.quilt_number+' \u00b7 '+q.name,null,d.delivered_at?'Delivered':'Waiting');});
+          var li=row(u,'#'+q.quilt_number+' \u00b7 '+q.name,null,d.delivered_at?'Delivered':'Waiting');
+          if(d.delivered_at){var ub=Q.btn('Undo delivered','',function(){askUndo(q.quilt_number);});ub.setAttribute('aria-label','Undo delivered for quilt '+q.quilt_number);li.appendChild(ub);}});
         $('count').textContent=done===r.data.length?'All '+done+(done===1?' quilt':' quilts')+' delivered.':done+' of '+r.data.length+' delivered';
       });
     });
   }
+  var undoN=null;
+  function askUndo(n){
+    undoN=n;$('uconf-q').textContent='Mark quilt '+n+' as not delivered yet?';Q.show('fb',false);Q.show('uconfirm',true);
+    $('uconf-no').focus({preventScroll:true});$('uconfirm').scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+  $('uconf-no').onclick=function(){Q.show('uconfirm',false);};
+  $('uconf-yes').onclick=function(){
+    var b=this,n=undoN;b.disabled=true;
+    function bad(){b.disabled=false;Q.show('uconfirm',false);fb('That may not have saved. Look the bidder up again.',true);}
+    A.sb.rpc('auction_undo_delivery',{p_bidder:bidder.id,p_quilt_number:n}).then(function(r){
+      if(r.error||!r.data)return bad();
+      b.disabled=false;Q.show('uconfirm',false);fb('Quilt '+n+' is marked as waiting again.');return draw();
+    }).catch(bad);
+  };
   function open(b){
     return A.sb.from('auction_checkouts').select('id').eq('bidder_id',b.id).limit(1).then(function(r){
       if(r.error)throw 0;
@@ -131,6 +149,7 @@ QGPCAuction.start({role:'delivery'},function(A){
     });
   }
   function deliver(n){
+    Q.show('uconfirm',false);
     return A.sb.rpc('auction_deliver',{p_bidder:bidder.id,p_quilt_number:n}).then(function(r){
       if(r.error){fb('That did not save. Please try again.',true);return;}
       if(!r.data){fb('Quilt '+n+' is not part of this bidder\u2019s checkout. Do not hand it over.',true);return;}
@@ -145,8 +164,9 @@ QGPCAuction.start({role:'delivery'},function(A){
   $('qscan').onclick=function(){
     Q.scan('Scan quilt QR tag',function(text,tell){
       var t=String(text).trim();
-      if(!/^[1-9]\d{0,5}$/.test(t)){tell('That is not a quilt tag.');return false;}
-      deliver(+t);return true;
+      var m=t.match(/^Q-([1-9]\d{0,5})$/);
+      if(!m){tell(/^(B-\d+|QA-.+)$/.test(t)?'That is a bidder code. Scan the tag on the quilt.':'That is not a quilt tag.');return false;}
+      deliver(+m[1]);return true;
     });
   };
   $('again').onclick=function(){reset();$('num').value='';$('num').focus();window.scrollTo({top:0,behavior:'smooth'});};

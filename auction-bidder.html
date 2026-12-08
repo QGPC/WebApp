@@ -95,6 +95,19 @@ QGPCAuction.start({role:'bidder'},function(A){
     $('name').value=old.name;$('address').value=old.address||'';$('phone').value=old.phone||'';$('email').value=old.email||'';
     $('card').value=old.has_card?old.bidder_number:'';
   }
+  var okd='';   // the name and phone the volunteer has chosen to save anyway
+  function plain(t){return String(t||'').toLowerCase().replace(/\s+/g,' ').trim();}
+  function digits(t){var d=String(t||'').replace(/\D/g,'');return d.length<7?'':d.slice(-10);}
+  // other bidders with the same name or phone number
+  function twins(v){
+    var nm=plain(v.name),ph=digits(v.phone);
+    if(old&&nm===plain(old.name)&&ph===digits(old.phone))return Promise.resolve([]);
+    return A.sb.from('auction_bidders').select('id,name,phone,bidder_number').eq('year',A.year).limit(2000).then(function(r){
+      if(r.error)throw r.error;
+      return r.data.filter(function(b){return (!old||b.id!==old.id)&&(plain(b.name)===nm||(ph&&digits(b.phone)===ph));});
+    });
+  }
+  ['name','phone'].forEach(function(i){$(i).oninput=function(){if(okd){okd='';err('');$('save').textContent='Save bidder';}};});
   $('form').onsubmit=function(ev){
     ev.preventDefault();err('');
     var v={name:$('name').value.trim(),address:$('address').value.trim()||null,phone:$('phone').value.trim()||null,email:$('email').value.trim()||null};
@@ -106,12 +119,19 @@ QGPCAuction.start({role:'bidder'},function(A){
     function undo(t){b.disabled=false;b.textContent='Save bidder';err(t);}
     (n?holder(+n):Promise.resolve('')).then(function(who){
       if(who)return undo('Number '+n+' already belongs to '+who+'.');
+      var key=plain(v.name)+'|'+digits(v.phone);
+      return (okd===key?Promise.resolve([]):twins(v)).then(function(same){
+      if(same.length){
+        okd=key;undo('Possibly already registered: '+same.slice(0,3).map(function(x){return x.name+' (bidder '+x.bidder_number+(x.phone?', '+x.phone:'')+')';}).join('; ')+'. If this is a different person, press Save anyway.');
+        b.textContent='Save anyway';return;
+      }
       if(!old)v.year=A.year;
       var q=old?A.sb.from('auction_bidders').update(v).eq('id',old.id):A.sb.from('auction_bidders').insert(v);
       return q.select('bidder_number').then(function(r){
         if(r.error||!r.data.length){var m=r.error?r.error.message:'';
           return undo(/not recogni|locked|bidding is open/i.test(m)?m:/duplicate/i.test(m)?'That number was just taken. Please try again.':'The bidder was not saved. Please refresh and try again.');}
         location.href='auction-bidders.html?saved='+r.data[0].bidder_number;
+      });
       });
     }).catch(function(){undo('The bidder was not saved. Please refresh and try again.');});
   };

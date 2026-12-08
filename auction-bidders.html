@@ -71,7 +71,7 @@ QGPCAuction.start({role:'bidder'},function(A){
       li.appendChild(inf);li.appendChild(el('span','tag',b.has_card?'Card linked':'No card'));
       var row=el('div','btns');
       if(A.canWrite){var e=el('a','nbtn','Edit');e.href='auction-bidder.html?id='+b.id;row.appendChild(e);}
-      row.appendChild(Q.btn('QR code','',function(){Q.showQR('Bidder #'+b.bidder_number,b.bidder_number,b.name);}));
+      row.appendChild(Q.btn('QR code','',function(){Q.showQR('Bidder #'+b.bidder_number,'B-'+b.bidder_number,b.name);}));
       if(A.canWrite){var d=Q.btn('Delete','del',function(){
         var box=el('div','confirm');box.style.flex='1 1 100%';box.appendChild(el('p',null,'Delete bidder #'+b.bidder_number+' '+b.name+'? This cannot be undone.'));
         var r=el('div','btns');

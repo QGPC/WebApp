@@ -85,7 +85,7 @@ QGPCAuction.start({role:'quilt'},function(A){
     $('pg-title').textContent='Edit Quilt';
     $('name').value=old.name;$('num').value=old.quilt_number;$('piecer').value=old.piecer_name;$('quilter').value=old.quilter_name;
     $('width').value=Number(old.width_in);$('height').value=Number(old.height_in);$('pitch').value=old.sales_pitch||'';
-    Q.show('qr',true);$('qr').onclick=function(){Q.showQR('Quilt #'+old.quilt_number,old.quilt_number,old.name);};
+    Q.show('qr',true);$('qr').onclick=function(){Q.showQR('Quilt #'+old.quilt_number,'Q-'+old.quilt_number,old.name);};
     if(old.photo_path)A.sb.storage.from('auction-photos').createSignedUrl(old.photo_path,3600).then(function(s){
       if(s.data){$('now').src=s.data.signedUrl;Q.show('now',true);}});
   }

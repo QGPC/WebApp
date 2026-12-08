@@ -75,7 +75,7 @@ QGPCAuction.start({role:'quilt'},function(A){
       li.appendChild(inf);
       var row=el('div','btns');
       if(A.canWrite){var e=el('a','nbtn','Edit');e.href='auction-quilt.html?id='+q.id;row.appendChild(e);}
-      row.appendChild(Q.btn('QR tag','',function(){Q.showQR('Quilt #'+q.quilt_number,q.quilt_number,q.name);}));
+      row.appendChild(Q.btn('QR tag','',function(){Q.showQR('Quilt #'+q.quilt_number,'Q-'+q.quilt_number,q.name);}));
       if(A.canWrite){var d=Q.btn('Delete','del',function(){
         var box=el('div','confirm');box.style.flex='1 1 100%';box.appendChild(el('p',null,'Delete quilt #'+q.quilt_number+' \u201c'+q.name+'\u201d? This cannot be undone.'));
         var r=el('div','btns');

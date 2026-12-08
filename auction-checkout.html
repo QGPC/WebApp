@@ -94,7 +94,9 @@ QGPCAuction.start({role:'checkout'},function(A){
   $('scan').onclick=function(){
     Q.scan('Scan bidder QR code',function(text,tell){
       var t=String(text).trim();
-      if(/^[1-9]\d{0,5}$/.test(t)){$('num').value=t;lookup(+t);return true;}
+      var m=t.match(/^B-([1-9]\d{0,5})$/);
+      if(m){$('num').value=m[1];lookup(+m[1]);return true;}
+      if(/^Q-\d+$/.test(t)){tell('That is a quilt tag. Scan the bidder\u2019s code.');return false;}
       return A.sb.from('auction_cards').select('card_number').eq('year',A.year).eq('qr_token',t).limit(1).then(function(r){
         if(r.error||!r.data.length){tell('That is not a bidder card for this auction.');return false;}
         $('num').value=r.data[0].card_number;lookup(r.data[0].card_number);return true;

@@ -39,6 +39,7 @@
 <label for="find">Search by number or name</label><input class="field" id="find" type="search" autocomplete="off">
 <p class="sub" id="count" role="status"></p><ul class="alist qpick" id="list"></ul></section>
 <div id="entry" class="hidden"><h2 id="sel-h" tabindex="-1"></h2><p class="msg hidden" id="banner" role="status" style="margin:0"></p>
+<div class="confirm hidden" id="leave"><p id="leave-q"></p><div class="btns"><button type="button" class="nbtn solid" id="leave-no">Keep typing</button><button type="button" class="nbtn del" id="leave-yes">Discard it</button></div></div>
 <form class="cqc hidden" id="p1" novalidate aria-labelledby="p1-h"><h2 id="p1-h">Bid Recorder 1</h2>
 <div class="fgrid"><div><label for="amt1">Winning bid amount ($)</label><input class="field" id="amt1" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00"><p class="sub diff hidden" id="amt1-d">Does not match the other entry</p></div>
 <div><label for="bid1">Winning bidder number</label><input class="field" id="bid1" type="number" min="1" step="1" inputmode="numeric"><p class="sub diff hidden" id="bid1-d">Does not match the other entry</p></div></div>
@@ -121,24 +122,40 @@ QGPCAuction.start({role:null},function(A){
     Q.show('redo',fin);if(!fin)Q.show('confirm',false);
   }
   function err(s,t){$('err'+s).textContent=t;Q.show('err'+s,!!t);}
-  function choose(id){
-    sel=id;dirty={};[1,2].forEach(function(s){err(s,'');});Q.show('confirm',false);drawList();drawEntry();
-    $('sel-h').focus({preventScroll:true});$('entry').scrollIntoView({behavior:'smooth',block:'nearest'});
+  var next=null;
+  function toEntry(){$('sel-h').focus({preventScroll:true});$('entry').scrollIntoView({behavior:'smooth',block:'nearest'});}
+  // something typed in a form that is still showing, and not saved
+  function unsaved(){return [1,2].some(function(s){return dirty[s]&&!$('p'+s).classList.contains('hidden')&&($('amt'+s).value||$('bid'+s).value);});}
+  function choose(id,discard){
+    if(id===sel){Q.show('leave',false);toEntry();return;}
+    if(!discard&&unsaved()){
+      next=id;$('leave-q').textContent='The bid typed for quilt #'+current().quilt_number+' is not saved. Discard it?';Q.show('leave',true);
+      $('leave-no').focus({preventScroll:true});$('leave').scrollIntoView({behavior:'smooth',block:'nearest'});return;
+    }
+    sel=id;dirty={};[1,2].forEach(function(s){err(s,'');});Q.show('confirm',false);Q.show('leave',false);drawList();drawEntry();
+    toEntry();
   }
+  $('leave-no').onclick=function(){Q.show('leave',false);};
+  $('leave-yes').onclick=function(){choose(next,true);};
   function paintOpen(){
     var t=A.past?'This is an earlier auction. Bids are entered for the current auction only.':!A.locked?'Bidding is not open yet. The Auction Chair opens it.':'';
     $('closed').textContent=t;Q.show('closed',!!t);Q.show('work',!t);
   }
   // checks every few seconds, so each Bid Recorder sees the other's progress (and bidding opening)
+  var asked=0,shown=0;   // so a slow, older answer never replaces a newer one
   function load(){
     if(A.past){paintOpen();return Promise.resolve();}
+    var mine_=++asked;
     return A.sb.from('auction_events').select('data_locked').eq('year',A.year).limit(1).then(function(e){
       if(e.error||!e.data.length)throw 0;
+      if(mine_<shown)return;
       A.locked=!!e.data[0].data_locked;paintOpen();
-      if(!A.locked)return;
+      if(!A.locked){shown=mine_;return;}
       return A.sb.rpc('auction_bid_list').then(function(r){
         if(r.error)throw 0;
-        var next=JSON.stringify(r.data);if(next===JSON.stringify(rows)&&$('count').textContent)return;
+        if(mine_<shown)return;
+        shown=mine_;
+        var got=JSON.stringify(r.data);if(got===JSON.stringify(rows)&&$('count').textContent)return;
         rows=r.data;drawList();drawEntry();
       });
     });
