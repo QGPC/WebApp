@@ -103,10 +103,15 @@
       b.setAttribute('aria-label',n+' unread '+(n===1?'message':'messages'));
     }));
   }
+  // Visitors get an Auctions tile while the Auction Chair has the page open.
+  function showPublic(){
+    var go=function(r){show(r&&r.data===true?PUBLIC.concat([{l:'Auctions',i:'auctions',href:'auctions.html'}]):PUBLIC);};
+    Promise.resolve(sb.rpc('auction_page_open')).then(go,function(){go();});
+  }
   QGPC.session().then(function(s){
-    if(!s){show(PUBLIC);return;}
+    if(!s){showPublic();return;}
     return sb.from('members_with_status').select('*').eq('auth_user_id',s.user.id).limit(1).then(function(r){
-      if(r.error||!r.data||!r.data.length){show(PUBLIC);return;}
+      if(r.error||!r.data||!r.data.length){showPublic();return;}
       var m=r.data[0];
       return Promise.all([sb.from('member_roles').select('role_key').eq('member_id',m.id),Promise.resolve(sb.rpc('auction_my_roles')).catch(function(){return {};}),Promise.resolve(sb.rpc('auction_page_open')).catch(function(){return {};})]).then(function(two){
         var rr=two[0],aucRoles=(two[1]&&two[1].data)||[];
@@ -153,7 +158,8 @@
         return Promise.all(p).then(function(){
           if(reports){sa.badgeLabel=(reports===1?'report waiting':'reports waiting')+(sa.badge?', and a backup is due':'');sa.badge=reports;}
           if(roleYear){sa.badgeLabel=sa.badge?sa.badgeLabel+', and board roles need confirming':'board roles need confirming';sa.badge=sa.badge||'!';}
-          show(jobs.concat(full?MEMBER:PUBLIC),(isAdm&&full)?jobs.length:PER_BAR);});
+          if(!full){showPublic();return;}
+          show(jobs.concat(MEMBER),isAdm?jobs.length:PER_BAR);});
       });
     });
   }).catch(function(){show(PUBLIC);});

@@ -49,7 +49,7 @@
 <script src="assets/js/supabase-js-2.119.0.js"></script>
 <script src="assets/js/config.js?v=20261118f"></script>
 <script src="assets/js/auth.js?v=20261118f"></script>
-<script src="assets/js/tilebar.js?v=20261208k"></script>
+<script src="assets/js/tilebar.js?v=20261208m"></script>
 <script src="assets/js/shell.js?v=20261118f"></script>
 <script src="assets/js/auction.js?v=20261208j"></script>
 <script>
@@ -71,7 +71,8 @@ QGPCAuction.start({role:'quilt'},function(A){
           box.createSignedUrl(q.photo_path,3600).then(function(s){if(s.data)im.src=s.data.signedUrl;});}
         var inf=el('div','info');inf.appendChild(el('b',null,q.name));
         [ 'Donated by '+q.donor+', '+new Date(q.created_at).toLocaleDateString('en-US',{timeZone:'America/Chicago',month:'long',day:'numeric'}),
-          'Piecer: '+q.piecer_name+' \u00b7 Quilter: '+q.quilter_name+' \u00b7 '+Number(q.width_in)+' \u00d7 '+Number(q.height_in)+' in',
+          'Maker: '+q.piecer_name+' \u00b7 Quilter: '+q.quilter_name+' \u00b7 '+Number(q.height_in)+' \u00d7 '+Number(q.width_in)+' in (length \u00d7 width)',
+          q.donor_phone?'Phone: '+q.donor_phone:'',
           q.sales_pitch?'\u201c'+q.sales_pitch+'\u201d':'' ].forEach(function(t){if(t){var s=el('span',null,t);s.style.display='block';inf.appendChild(s);}});
         li.appendChild(inf);
         var foot=el('div');foot.style.flex='1 1 100%';

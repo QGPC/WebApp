@@ -88,7 +88,7 @@
 <script src="assets/js/supabase-js-2.119.0.js"></script>
 <script src="assets/js/config.js?v=20261118f"></script>
 <script src="assets/js/auth.js?v=20261118f"></script>
-<script src="assets/js/tilebar.js?v=20261208k"></script>
+<script src="assets/js/tilebar.js?v=20261208m"></script>
 <script src="assets/js/shell.js?v=20261118f"></script>
 <script src="assets/js/auction.js?v=20261208j"></script>
 <script>
@@ -99,12 +99,12 @@ QGPCAuction.start({role:'manager'},function(A){
   function save(values){return A.sb.from('auction_events').update(values).eq('year',A.year).select('year').then(function(r){if(r.error||!r.data.length)throw 0;});}
   function paint(){
     $('state').textContent=open?'Showing to members':'Hidden from members';$('state').className=open?'pl':'pl gray';
-    $('statetext').textContent=open?'All current members can see the Auctions page and donate quilts.':'While hidden, only the Auction Chair, Administrators and the Superuser can see it.';
+    $('statetext').textContent=open?'Current members can see the Auctions page and donate quilts. Visitors see the date, place and how the auction works.':'While hidden, only the Auction Chair, Administrators and the Superuser can see it.';
     $('toggle').textContent=open?'Hide from members':'Show to members';
   }
   $('toggle').onclick=function(){
     var b=this,on=!open;b.disabled=true;
-    save({page_open:on}).then(function(){open=on;paint();b.disabled=false;Q.say(on?'Members can now see the Auctions page.':'The Auctions page is now hidden.');})
+    save({page_open:on}).then(function(){open=on;paint();b.disabled=false;Q.say(on?'The Auctions page is now showing to members and visitors.':'The Auctions page is now hidden.');})
       .catch(function(){b.disabled=false;Q.say('That did not save. Please refresh and try again.',true);});
   };
   var forms=Array.prototype.slice.call(document.querySelectorAll('form[data-f]'));

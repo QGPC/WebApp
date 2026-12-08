@@ -37,11 +37,11 @@
 <section class="cqc hidden" id="closed"><h2>Nothing to show yet</h2><p>The Auction Chair has not opened this page.</p></section>
 <section class="cqc hidden" id="when" aria-labelledby="when-h"><h2 id="when-h">When and where</h2><p id="whenline" style="font-weight:700"></p><p class="prose" id="place"></p></section>
 <section class="cqc hidden" id="how" aria-labelledby="how-h"><h2 id="how-h">How to donate a quilt</h2><p class="prose" id="howtext"></p><p id="due" style="font-weight:700"></p><p class="sub hidden" id="nomore"></p><div class="btns" id="donate"><a class="nbtn solid" href="auctions-donate.html">Donate a quilt</a></div></section>
+<section class="cqc hidden" id="nonmember" aria-labelledby="nm-h"><h2 id="nm-h">Not a Guild member?</h2><p>The Auction Chair and Quilt Entry volunteers can accept quilt donations from non-members. <span id="nm-how">Contact the Guild to arrange it.</span></p></section>
 <section class="cqc hidden" id="works" aria-labelledby="works-h"><h2 id="works-h">How the auction works</h2><p class="prose" id="workstext"></p></section>
 <section class="cqc hidden" id="mine" aria-labelledby="mine-h"><h2 id="mine-h">My donated quilts</h2><ul class="alist" id="mylist"></ul><p class="sub hidden" id="chairline"></p></section>
-<section class="cqc hidden" id="gallery" aria-labelledby="gal-h"><h2 id="gal-h">Donated quilts</h2><p class="sub" id="galnone"></p><div class="gal" id="gal"></div></section>
 <section class="access" aria-labelledby="access-title"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto;margin-top:2px"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
-<div><h2 id="access-title">Who can use this page</h2><p>Current members, once the Auction Chair has opened the page.</p></div></section>
+<div><h2 id="access-title">Who can use this page</h2><p id="whotext">Current members, once the Auction Chair has opened the page.</p></div></section>
 </div>
 </main>
 <footer class="site-foot"><div class="wrap">
@@ -53,32 +53,51 @@
 <script src="assets/js/supabase-js-2.119.0.js"></script>
 <script src="assets/js/config.js?v=20261118f"></script>
 <script src="assets/js/auth.js?v=20261118f"></script>
-<script src="assets/js/tilebar.js?v=20261208k"></script>
+<script src="assets/js/tilebar.js?v=20261208m"></script>
 <script src="assets/js/shell.js?v=20261118f"></script>
 <script src="assets/js/auction.js?v=20261208j"></script>
 <script>
 var Q=QGPCAuction,el=Q.el,$=function(i){return document.getElementById(i)},box=QGPC.sb.storage.from('auction-photos');
 
-QGPCShell.start({need:function(c){return c.full;}},function(){
-  function day(s){return s?new Date(s+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}):'';}
+function day(s){return s?new Date(s+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}):'';}
+function whenWhere(d){
+  $('subline').textContent='The '+d.year+' Guild quilt auction.';
+  $('whenline').textContent=[day(d.event_date),d.event_time].filter(Boolean).join(' \u00b7 ')||'Date to be announced';
+  $('place').textContent=d.place||'';Q.show('when',true);
+  $('workstext').textContent=d.how_works||'';Q.show('works',!!d.how_works);
+}
+// Visitors, and members who are not current, see the date, place and how the auction works.
+function visitor(){
+  Array.prototype.forEach.call(document.querySelectorAll('.head-actions .whoami, #out'),function(e){e.classList.add('hidden');e.style.display='none';});
+  Array.prototype.forEach.call(document.querySelectorAll('.site-head a.brand, .site-head a.homelink'),function(a){a.href='index.html';});
+  $('whotext').textContent='Anyone, once the Auction Chair has opened the page. Members donate online.';
+  QGPC.sb.rpc('auction_public').then(function(r){
+    if(r.error||!r.data){Q.say('This page could not be loaded. Please refresh.',true);return;}
+    if(!r.data.visible){Q.show('closed',true);return;}
+    whenWhere(r.data);Q.show('nonmember',true);
+    QGPC.sb.from('guild_contact').select('email').limit(1).then(function(g){
+      var m=g.data&&g.data[0]&&g.data[0].email;if(!m)return;
+      var s=$('nm-how'),a=el('a',null,'Contact the Guild');a.href='mailto:'+m;s.textContent='';s.appendChild(a);s.appendChild(document.createTextNode(' to arrange it.'));
+    });
+  });
+}
+function member(){QGPCShell.start({},function(ctx){
+  if(!ctx.full){visitor();return;}
   function stamp(s){return new Date(s).toLocaleDateString('en-US',{timeZone:'America/Chicago',month:'long',day:'numeric'});}
   function load(){
     return QGPC.sb.rpc('auction_page').then(function(r){
       if(r.error||!r.data){Q.say('This page could not be loaded. Please refresh.',true);return;}
       var d=r.data;
       if(!d.visible){Q.show('closed',true);return;}
-      $('subline').textContent='The '+d.year+' Guild quilt auction.';
+      whenWhere(d);
       Q.show('hiddennote',!d.open);
-      $('whenline').textContent=[day(d.event_date),d.event_time].filter(Boolean).join(' \u00b7 ')||'Date to be announced';
-      $('place').textContent=d.place||'';Q.show('when',true);
       $('howtext').textContent=d.how_donate||'';$('due').textContent=d.due_date?'Quilts are due by '+day(d.due_date)+'.':'';Q.show('how',true);
       var no=d.closed?'Donations for this auction have closed.':(d.mine||[]).length>=10?'You have reached the limit of 10 donated quilts for this auction.':'';
       $('nomore').textContent=no;Q.show('nomore',!!no);Q.show('donate',!no);
       var done=(d.mine||[]).some(function(q){return q.status==='accepted';});
       $('chairline').textContent='To change or withdraw an accepted quilt, contact the Auction Chair'+((d.chair||[]).length?': '+d.chair.join(', '):'')+'.';
       Q.show('chairline',done);
-      $('workstext').textContent=d.how_works||'';Q.show('works',!!d.how_works);
-      drawMine(d.mine||[]);drawGallery(d.quilts||[]);
+      drawMine(d.mine||[]);
     });
   }
   function drawMine(list){
@@ -108,24 +127,9 @@ QGPCShell.start({need:function(c){return c.full;}},function(){
       u.appendChild(li);
     });
   }
-  function drawGallery(list){
-    var g=$('gal');g.textContent='';Q.show('gallery',true);
-    $('galnone').textContent=list.length?'':'No quilts have been accepted yet.';
-    var paths=list.map(function(q){return q.photo_path;}).filter(Boolean);
-    (paths.length?box.createSignedUrls(paths,3600):Promise.resolve({data:[]})).then(function(s){
-      var url={};(s.data||[]).forEach(function(x){if(x.signedUrl)url[x.path]=x.signedUrl;});
-      g.textContent='';
-      list.forEach(function(q){
-        var f=el('figure'),src=url[q.photo_path];
-        if(src){var im=el('img');im.src=src;im.alt='Photo of '+q.name;im.loading='lazy';f.appendChild(im);}else f.appendChild(el('div','none','No photo'));
-        var c=el('figcaption');c.appendChild(el('b',null,q.name));
-        c.appendChild(el('span',null,q.piecer_name===q.quilter_name?'Pieced and quilted by '+q.piecer_name:'Pieced by '+q.piecer_name+', quilted by '+q.quilter_name));
-        f.appendChild(c);g.appendChild(f);
-      });
-    });
-  }
   if(Q.param('sent'))Q.say('Your quilt was sent for review.');
   load();
-});
+});}
+QGPC.session().then(function(s){if(s)member();else visitor();});
 </script>
 </body></html>

@@ -34,17 +34,22 @@
 <div class="mwrap" style="max-width:1200px;gap:22px" id="content">
 <a class="backlink" href="auctions.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to Auctions</a>
 <p id="status" class="msg hidden" role="status" aria-live="polite" style="margin:0"></p>
-<form class="cqc hidden" id="form" novalidate aria-labelledby="form-h"><h2 id="form-h">Quilt details</h2>
+<form class="cqc hidden" id="form" novalidate aria-label="Donate a quilt"><h2>Your information</h2>
 <div class="fgrid">
-<div><label for="name">Quilt name *</label><input class="field" id="name" maxlength="160"></div>
-<div><label for="piecer">Piecer&rsquo;s name *</label><input class="field" id="piecer" maxlength="160"></div>
-<div><label for="quilter">Quilter&rsquo;s name *</label><input class="field" id="quilter" maxlength="160"></div>
+<div><label for="donor">Your name</label><input class="field" id="donor" readonly style="background:var(--sand)"></div>
+<div><label for="phone">Phone number</label><input class="field" id="phone" type="tel" maxlength="40" autocomplete="tel"></div>
+</div>
+<h2>The quilt</h2>
+<div class="fgrid">
+<div style="grid-column:1/-1"><label for="name">Quilt name *</label><input class="field" id="name" maxlength="160"></div>
+<div><label for="height">Length (inches) *</label><input class="field" id="height" type="number" min="1" step="any" inputmode="decimal"></div>
 <div><label for="width">Width (inches) *</label><input class="field" id="width" type="number" min="1" step="any" inputmode="decimal"></div>
-<div><label for="height">Height (inches) *</label><input class="field" id="height" type="number" min="1" step="any" inputmode="decimal"></div>
+<div><label for="piecer">Maker&rsquo;s name *</label><input class="field" id="piecer" maxlength="160"></div>
+<div><label for="quilter">Quilter&rsquo;s name *</label><input class="field" id="quilter" maxlength="160"></div>
 </div>
 <div><label for="pitch">Sales pitch</label><textarea class="field" id="pitch" rows="3" maxlength="2000" placeholder="Optional description"></textarea></div>
 <div><label for="photo">Photo (optional)</label><img class="photo-now hidden" id="now" alt="Current photo"><input class="field" id="photo" type="file" accept="image/*"><label class="hidden" id="rmrow" style="margin:0 0 14px;font-weight:400"><input type="checkbox" id="rmphoto"> Remove this photo</label></div>
-<p class="sub">The Auction Chair and Quilt Entry volunteers see that you sent this. Once it is accepted, members can see the quilt&rsquo;s name, photo, piecer and quilter. <a href="privacy.html">Privacy Notice</a></p>
+<p class="sub">Your name, phone number and quilt details are seen by the Auction Chair, Quilt Entry volunteers and website administrators. <a href="privacy.html">Privacy Notice</a></p>
 <p class="msg err hidden" id="ferr" role="alert" style="margin:0"></p>
 <div class="btns"><button type="submit" class="nbtn solid" id="save">Send for review</button><a class="nbtn" href="auctions.html">Cancel</a></div>
 <p style="margin:12px 0 0;font-weight:600">Before delivery, please attach a note with your name and the quilt name.</p></form>
@@ -61,7 +66,7 @@
 <script src="assets/js/supabase-js-2.119.0.js"></script>
 <script src="assets/js/config.js?v=20261118f"></script>
 <script src="assets/js/auth.js?v=20261118f"></script>
-<script src="assets/js/tilebar.js?v=20261208k"></script>
+<script src="assets/js/tilebar.js?v=20261208m"></script>
 <script src="assets/js/shell.js?v=20261118f"></script>
 <script src="assets/js/auction.js?v=20261208j"></script>
 <script>
@@ -83,8 +88,8 @@ QGPCShell.start({need:function(c){return c.full;}},function(ctx){
   $('form').onsubmit=function(ev){
     ev.preventDefault();err('');
     var v={p_id:old?old.id:null,p_name:$('name').value.trim(),p_piecer:$('piecer').value.trim(),p_quilter:$('quilter').value.trim(),
-      p_width:parseFloat($('width').value),p_height:parseFloat($('height').value),p_pitch:$('pitch').value.trim()||null,p_photo:null,p_remove_photo:false};
-    if(!v.p_name||!v.p_piecer||!v.p_quilter||!(v.p_width>0)||!(v.p_height>0))return err('Quilt name, piecer, quilter, width and height are required.');
+      p_width:parseFloat($('width').value),p_height:parseFloat($('height').value),p_pitch:$('pitch').value.trim()||null,p_photo:null,p_remove_photo:false,p_phone:$('phone').value.trim()||null};
+    if(!v.p_name||!v.p_piecer||!v.p_quilter||!(v.p_width>0)||!(v.p_height>0))return err('Quilt name, maker, quilter, length and width are required.');
     var file=$('photo').files[0],b=$('save'),year=$('form').getAttribute('data-y');
     v.p_remove_photo=!file&&$('rmphoto').checked;
     b.disabled=true;b.textContent='Sending\u2026';
@@ -109,12 +114,15 @@ QGPCShell.start({need:function(c){return c.full;}},function(ctx){
     if(r.error||!r.data){Q.say('This page could not be loaded. Please refresh.',true);return;}
     if(!r.data.visible){location.replace('auctions.html');return;}
     $('form').setAttribute('data-y',r.data.year);
+    var me=r.data.me||{};$('donor').value=me.name||'';$('phone').value=me.phone||'';
+    if(!id)$('piecer').value=$('quilter').value=me.name||'';
     if(!id&&r.data.closed){Q.say('Donations for this auction have closed.',true);return;}
     if(!id&&(r.data.mine||[]).length>=10){Q.say('You have reached the limit of 10 donated quilts for this auction.',true);return;}
     if(id){
       old=(r.data.mine||[]).filter(function(q){return q.id===id&&q.status!=='accepted';})[0];
       if(!old){Q.say('That quilt can no longer be changed.',true);return;}
       $('pg-title').textContent='Change My Quilt';
+      $('phone').value=old.donor_phone||me.phone||'';
       $('name').value=old.name;$('piecer').value=old.piecer_name;$('quilter').value=old.quilter_name;
       $('width').value=Number(old.width_in);$('height').value=Number(old.height_in);$('pitch').value=old.sales_pitch||'';
       Q.show('rmrow',!!old.photo_path);

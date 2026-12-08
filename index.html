@@ -40,6 +40,7 @@ ul.notices h3{margin:0 0 4px;font-size:var(--fs-lg)}ul.notices p{margin:0;white-
 <li><a class="tile" href="stars-and-stitches.html"><img src="assets/tiles/stars-and-stitches.svg" alt="" width="34" height="34"><span class="lab">Stars and Stitches</span><span class="tip" role="tooltip">Our Stars and Stitches outreach program. See what is needed and the organizations we support.</span></a></li>
 <li><a class="tile" href="bees.html"><img src="assets/tiles/bees.svg" alt="" width="34" height="34"><span class="lab">Bees</span><span class="tip" role="tooltip">Small groups that meet to sew together. Find one to join.</span></a></li>
 <li><a class="tile" href="our-community.html"><img src="assets/tiles/our-community.svg" alt="" width="34" height="34"><span class="lab">Our Community</span><span class="tip" role="tooltip">How we care for and celebrate each other, and where the Guild has been in the news.</span></a></li>
+<li id="auc-tile" style="display:none"><a class="tile" href="auctions.html"><img src="assets/tiles/auctions.svg" alt="" width="34" height="34"><span class="lab">Auctions</span><span class="tip" role="tooltip">The Guild quilt auction: date, place and how it works.</span></a></li>
 <li><a class="tile" href="about-guild.html"><img src="assets/tiles/about.svg" alt="" width="34" height="34"><span class="lab">About our Guild</span><span class="tip" role="tooltip">Learn the purpose and history of our Guild.</span></a></li>
 </ul></nav></div></header>
 <script src="assets/js/navmenu.js?v=20261118f"></script>
@@ -89,6 +90,7 @@ ul.notices h3{margin:0 0 4px;font-size:var(--fs-lg)}ul.notices p{margin:0;white-
 <script src="assets/js/supabase-js-2.119.0.js"></script>
 <script src="assets/js/config.js?v=20261118f"></script>
 <script src="assets/js/auth.js?v=20261118f"></script>
+<script>Promise.resolve(QGPC.sb.rpc('auction_page_open')).then(function(r){if(r.data===true)document.getElementById('auc-tile').style.display='';},function(){});</script>
 <script src="assets/js/special-notices.js?v=20261118f"></script>
 <script>
 (function(){

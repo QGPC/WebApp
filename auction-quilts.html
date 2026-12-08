@@ -51,7 +51,7 @@
 <script src="assets/js/supabase-js-2.119.0.js"></script>
 <script src="assets/js/config.js?v=20261118f"></script>
 <script src="assets/js/auth.js?v=20261118f"></script>
-<script src="assets/js/tilebar.js?v=20261208k"></script>
+<script src="assets/js/tilebar.js?v=20261208m"></script>
 <script src="assets/js/shell.js?v=20261118f"></script>
 <script src="assets/js/qrcode-1.5.1.min.js?v=20261208c"></script>
 <script src="assets/js/auction.js?v=20261208j"></script>
@@ -71,7 +71,7 @@ QGPCAuction.start({role:'quilt'},function(A){
       var li=el('li','arow');
       if(urls[q.photo_path]){var im=el('img','thumb');im.src=urls[q.photo_path];im.alt='Photo of '+q.name;li.appendChild(im);}
       var inf=el('div','info');inf.appendChild(el('b',null,'#'+q.quilt_number+' \u00b7 '+q.name));
-      inf.appendChild(el('span',null,Number(q.width_in)+' \u00d7 '+Number(q.height_in)+' in. \u00b7 '+(q.piecer_name===q.quilter_name?'Pieced and quilted by '+q.piecer_name:'Pieced by '+q.piecer_name+' \u00b7 Quilted by '+q.quilter_name)));
+      inf.appendChild(el('span',null,Number(q.height_in)+' \u00d7 '+Number(q.width_in)+' in. (length \u00d7 width) \u00b7 '+(q.piecer_name===q.quilter_name?'Made and quilted by '+q.piecer_name:'Made by '+q.piecer_name+' \u00b7 Quilted by '+q.quilter_name)));
       li.appendChild(inf);
       var row=el('div','btns');
       if(A.canWrite){var e=el('a','nbtn','Edit');e.href='auction-quilt.html?id='+q.id;row.appendChild(e);}
