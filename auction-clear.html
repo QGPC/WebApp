@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clear Practice Data</title>
+<link rel="icon" href="assets/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="152x152" href="assets/icons/apple-touch-icon-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="assets/icons/apple-touch-icon-167.png">
+<link rel="apple-touch-icon" sizes="120x120" href="assets/icons/apple-touch-icon-120.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2F2B72">
+<meta name="apple-mobile-web-app-title" content="Quilters Guild">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=20261125a">
+<link rel="stylesheet" href="assets/css/auction.css?v=20261208c">
+</head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-head"><div class="wrap">
+<div class="head-top">
+<a class="brand" href="home.html"><img src="assets/icons/icon-104.png" alt=""><span><b>Quilter&rsquo;s Guild</b><span>of Parker County</span></span></a>
+<nav class="head-actions" aria-label="Home and account">
+<a class="homelink" href="home.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"></path></svg>Home</a>
+<span class="whoami"><span class="avatar sm" id="avatar" aria-hidden="true"></span><span class="who"><b id="who-name">&nbsp;</b><small id="who-role"></small></span></span>
+<button type="button" class="pill out" id="out">Sign out</button>
+</nav></div></div></header>
+<main id="main">
+<section class="banner hst" aria-labelledby="pg-title"><div class="banner-in" style="padding:32px 24px 40px;align-items:center;justify-content:space-between;gap:20px">
+<div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0"><span class="eyebrow" id="eyebrow">Auction</span>
+<h1 id="pg-title" style="margin:0">Clear Practice Data</h1><select class="field" id="year" aria-label="Auction year" style="width:auto;min-width:130px;margin:0;font-weight:700" disabled></select><p class="stat-line">Remove trial entries before the real auction.</p></div>
+</div></section>
+<div class="mwrap" style="max-width:1200px;gap:22px" id="content">
+<a class="backlink" data-year href="auction-chair.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to Auction Chair</a>
+
+<p id="status" class="msg hidden" role="status" aria-live="polite" style="margin:0"></p>
+<section class="cqc hidden" id="now-sec" aria-labelledby="now-h"><h2 id="now-h">What is entered now</h2><ul class="alist" id="now"></ul></section>
+<form class="cqc hidden" id="form" novalidate aria-labelledby="clr-h"><h2 id="clr-h">Clear practice data</h2>
+<p class="sub">Use this after a practice run, before entering the real auction. It cannot be undone.</p>
+<p style="margin:0;line-height:1.5">Removes this auction&rsquo;s quilts and their photos, bids, checkouts, payments, delivery marks and bidder cards, and unlocks the data. Volunteers and earlier auctions are not changed.</p>
+<fieldset style="border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:10px"><legend style="font-weight:700;margin-bottom:8px">Bidders</legend>
+<label class="pick"><input type="radio" name="keep" value="1" checked><span>Keep bidders&rsquo; contact details. They get new bidder numbers.</span></label>
+<label class="pick"><input type="radio" name="keep" value="0"><span>Remove all bidders too.</span></label></fieldset>
+<div><label for="phrase">Type RESET in capital letters</label><input class="field" id="phrase" autocomplete="off" autocapitalize="characters" spellcheck="false" style="max-width:260px"></div>
+<p class="msg err hidden" id="err" role="alert" style="margin:0"></p>
+<div class="btns"><button type="submit" class="nbtn del" id="go" disabled>Clear practice data</button></div></form>
+<style>.hidden,.cqc.hidden{display:none!important}.pick{display:flex;gap:10px;align-items:flex-start;line-height:1.45;cursor:pointer}.pick input{width:20px;height:20px;margin-top:2px;flex:0 0 auto}</style>
+<section class="access" aria-labelledby="access-title"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto;margin-top:2px"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+<div><h2 id="access-title">Who can use this page</h2><p>The Auction Chair, Administrators and the Superuser.</p></div></section>
+</div>
+</main>
+<footer class="site-foot"><div class="wrap">
+<div><b>Quilter&rsquo;s Guild of Parker County</b>
+<span>[Mailing address] &middot; [City], TX [ZIP]</span><br>
+<a href="privacy.html">Privacy Notice</a></div>
+<span style="align-self:flex-end">&copy; 2026 Quilter&rsquo;s Guild of Parker County</span>
+</div></footer>
+<script src="assets/js/supabase-js-2.119.0.js"></script>
+<script src="assets/js/config.js?v=20261118f"></script>
+<script src="assets/js/auth.js?v=20261118f"></script>
+<script src="assets/js/tilebar.js?v=20261208f"></script>
+<script src="assets/js/shell.js?v=20261118f"></script>
+<script src="assets/js/auction.js?v=20261208c"></script>
+<script>
+QGPCAuction.start({role:'manager'},function(A){
+  var Q=QGPCAuction,el=Q.el,$=function(i){return document.getElementById(i)},busy=false;
+  if(A.past){Q.say('This is an earlier auction. It cannot be cleared.');return;}
+  Q.show('form',true);
+  function counts(){
+    var t=[['auction_quilts','id','Quilts'],['auction_bidders','id','Bidders'],['auction_cards','card_number','Bidder cards'],['auction_bids','quilt_id','Quilts with bids'],['auction_checkouts','id','Checkouts']];
+    return Promise.all(t.map(function(x){return A.sb.from(x[0]).select(x[1]).eq('year',A.year).limit(2000);})).then(function(r){
+      var u=$('now');u.textContent='';
+      r.forEach(function(res,i){var li=el('li','arow'),inf=el('div','info');inf.appendChild(el('b',null,t[i][2]));li.appendChild(inf);li.appendChild(el('span','tag',res.error?'?':String(res.data.length)));u.appendChild(li);});
+      Q.show('now-sec',true);
+    });
+  }
+  function ready(){$('go').disabled=busy||$('phrase').value!=='RESET';}
+  $('phrase').oninput=ready;
+  function removePhotos(){
+    var box=A.sb.storage.from('auction-photos');
+    function pass(){
+      return box.list(String(A.year),{limit:100}).then(function(r){
+        if(r.error)throw r.error;
+        var files=(r.data||[]).filter(function(o){return o.id;}).map(function(o){return A.year+'/'+o.name;});
+        if(!files.length)return;
+        return box.remove(files).then(function(x){if(x.error)throw x.error;if(!x.data||!x.data.length)throw 0;return pass();});
+      });
+    }
+    return pass();
+  }
+  $('form').onsubmit=function(ev){
+    ev.preventDefault();if(busy||$('phrase').value!=='RESET')return;
+    var keep=document.querySelector('input[name=keep]:checked').value==='1';
+    busy=true;ready();Q.show('err',false);Q.show('status',false);$('go').textContent='Clearing\u2026';
+    function end(){busy=false;$('go').textContent='Clear practice data';ready();}
+    function bad(){end();$('err').textContent='The data may not have been cleared. Check the counts above and try again.';Q.show('err',true);counts();}
+    A.sb.rpc('auction_clear_practice',{p_year:A.year,p_keep_contacts:keep,p_phrase:'RESET'}).then(function(r){
+      if(r.error)return bad();
+      return removePhotos().then(function(){return true;},function(){return false;}).then(function(ok){
+        $('phrase').value='';end();A.locked=false;
+        Q.say('Practice data cleared for '+A.year+'.'+(ok?'':' Some quilt photos could not be removed; run this again to retry.'),!ok);
+        return counts();
+      });
+    }).catch(bad);
+  };
+  counts();
+});
+</script>
+</body></html>

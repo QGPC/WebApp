@@ -44,8 +44,10 @@
 <p class="sum" id="entered" role="status"></p><p class="msg err hidden" id="mismatch" style="margin:0"></p><p class="msg err hidden" id="perr" role="alert" style="margin:0"></p>
 <div class="btns"><button type="button" class="nbtn solid" id="confirm-btn" disabled>Confirm checkout</button></div>
 <div class="confirm hidden" id="confirm"><p id="conf-q"></p><div class="btns"><button type="button" class="nbtn solid" id="conf-yes">Yes, confirm</button><button type="button" class="nbtn" id="conf-no">Cancel</button></div></div></section>
+<div class="btns hidden" id="cancel-row"><button type="button" class="nbtn del" id="cancel-btn">Cancel this checkout</button></div>
+<div class="confirm hidden" id="cconfirm"><p id="cconf-q"></p><p class="msg err hidden" id="cerr" role="alert" style="margin:0"></p><div class="btns"><button type="button" class="nbtn del" id="cconf-yes">Yes, cancel the checkout</button><button type="button" class="nbtn" id="cconf-no">Keep it</button></div></div>
 <div class="btns hidden" id="next"><button type="button" class="nbtn solid" id="again">Next bidder</button></div>
-<style>.hidden,.cqc.hidden,.btns.hidden{display:none!important}
+<style>.hidden,.cqc.hidden,.btns.hidden,.confirm.hidden{display:none!important}
 .sum{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:700;font-size:var(--fs-xl);margin:0}
 .pline{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.pline>div{flex:1 1 140px;min-width:0}.pline .field{margin:4px 0 0}
 .find{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.find>div{flex:1 1 200px}.find .field{margin:4px 0 0}
@@ -111,7 +113,7 @@ QGPCAuction.start({role:'checkout'},function(A){
   }
   if(A.past){Q.show('findform',false);Q.say('This is an earlier auction. It can be viewed in Reports but not changed.');return;}
 
-  function reset(){bidder=null;['won','pay','next','confirm','note','perr','mismatch'].forEach(function(i){Q.show(i,false);});Q.show('status',false);}
+  function reset(){bidder=null;['won','pay','next','confirm','note','perr','mismatch','cancel-row','cconfirm','cerr'].forEach(function(i){Q.show(i,false);});Q.show('status',false);}
   function cents(v){return Math.round(Number(v)*100);}
   function lines(){
     return Array.prototype.map.call($('lines').children,function(d){return {method:d.querySelector('select').value,amount:d.querySelector('.amt').value.trim(),reference:d.querySelector('.ref').value.trim()};});
@@ -142,7 +144,7 @@ QGPCAuction.start({role:'checkout'},function(A){
       var won=r[0].data,co=r[1].data[0];
       return Promise.all([quilts(won.map(function(x){return x.quilt_id;})),
         co?A.sb.from('auction_payments').select('method,amount,reference').eq('checkout_id',co.id):null,
-        co?A.sb.from('auction_deliveries').select('quilt_id').eq('checkout_id',co.id):null]).then(function(m){
+        co?A.sb.from('auction_deliveries').select('quilt_id,delivered_at').eq('checkout_id',co.id):null]).then(function(m){
         bidder=b;var u=$('list');u.textContent='';due=0;
         $('won-h').textContent=b.name+' \u00b7 Bidder '+b.bidder_number;
         won.sort(function(x,y){return m[0][x.quilt_id].quilt_number-m[0][y.quilt_id].quilt_number;}).forEach(function(w){
@@ -155,6 +157,12 @@ QGPCAuction.start({role:'checkout'},function(A){
           var late=won.filter(function(w){return !had[w.quilt_id];});
           $('total').textContent='Already checked out: '+money(co.total_due)+' paid \u2014 '+paid;
           if(late.length){$('note').textContent='Won after checkout and not paid for: '+late.map(function(w){return '#'+m[0][w.quilt_id].quilt_number;}).join(', ')+'. Please tell the Auction Chair.';Q.show('note',true);}
+          if(A.mgr){
+            var gone=(m[2].data||[]).filter(function(d){return d.delivered_at;}).length;
+            $('cconf-q').textContent='Cancel the checkout for '+b.name+'? The record of '+money(co.total_due)+' paid is removed, so the checkout can be done again. Return or adjust any money yourself.'+
+              (gone?' Warning: '+gone+(gone===1?' quilt is':' quilts are')+' already marked as delivered, and will have to be marked again.':'');
+            Q.show('cancel-row',true);
+          }
           Q.show('next',true);
         }else if(won.length){$('lines').textContent='';addLine();Q.show('pay',true);}
         else Q.show('next',true);
@@ -163,7 +171,7 @@ QGPCAuction.start({role:'checkout'},function(A){
     });
   }
   $('confirm-btn').onclick=function(){
-    $('conf-q').textContent='Confirm '+money(due)+' received from '+bidder.name+'? A checkout cannot be changed afterward.';Q.show('confirm',true);
+    $('conf-q').textContent='Confirm '+money(due)+' received from '+bidder.name+'? Only the Auction Chair can cancel it afterward.';Q.show('confirm',true);
   };
   $('conf-no').onclick=function(){Q.show('confirm',false);};
   $('conf-yes').onclick=function(){
@@ -174,6 +182,17 @@ QGPCAuction.start({role:'checkout'},function(A){
       if(r.error){var m=r.error.message;return bad(/already checked out|does not match|not won/.test(m)?m+' Look the bidder up again.':'The checkout was not saved. Please try again.');}
       b.disabled=false;reset();$('num').value='';Q.say('Checkout complete for '+who.name+' (bidder '+who.bidder_number+').');Q.show('next',true);
     }).catch(function(){bad('The checkout may not have saved. Look the bidder up again before taking payment twice.');});
+  };
+  $('cancel-btn').onclick=function(){Q.show('cancel-row',false);Q.show('cconfirm',true);};
+  $('cconf-no').onclick=function(){Q.show('cconfirm',false);Q.show('cancel-row',true);};
+  $('cconf-yes').onclick=function(){
+    var b=this,who=bidder;b.disabled=true;Q.show('cerr',false);
+    function bad(){b.disabled=false;$('cerr').textContent='The checkout may not have been cancelled. Look the bidder up again.';Q.show('cerr',true);}
+    A.sb.rpc('auction_cancel_checkout',{p_bidder:who.id}).then(function(r){
+      if(r.error)return bad();
+      b.disabled=false;
+      return lookup(who.bidder_number).then(function(){Q.say('Checkout cancelled for '+who.name+'.');});
+    }).catch(bad);
   };
   $('again').onclick=function(){reset();$('num').value='';$('num').focus();window.scrollTo({top:0,behavior:'smooth'});};
   var asked=Q.param('bidder');if(asked){$('num').value=asked;lookup(+asked);}
