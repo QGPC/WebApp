@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Add a Bidder</title>
+<link rel="icon" href="assets/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="152x152" href="assets/icons/apple-touch-icon-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="assets/icons/apple-touch-icon-167.png">
+<link rel="apple-touch-icon" sizes="120x120" href="assets/icons/apple-touch-icon-120.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2F2B72">
+<meta name="apple-mobile-web-app-title" content="Quilters Guild">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=20261125a">
+<link rel="stylesheet" href="assets/css/auction.css?v=20261208c">
+</head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-head"><div class="wrap">
+<div class="head-top">
+<a class="brand" href="home.html"><img src="assets/icons/icon-104.png" alt=""><span><b>Quilter&rsquo;s Guild</b><span>of Parker County</span></span></a>
+<nav class="head-actions" aria-label="Home and account">
+<a class="homelink" href="home.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"></path></svg>Home</a>
+<span class="whoami"><span class="avatar sm" id="avatar" aria-hidden="true"></span><span class="who"><b id="who-name">&nbsp;</b><small id="who-role"></small></span></span>
+<button type="button" class="pill out" id="out">Sign out</button>
+</nav></div></div></header>
+<main id="main">
+<section class="banner hst" aria-labelledby="pg-title"><div class="banner-in" style="padding:32px 24px 40px;align-items:center;justify-content:space-between;gap:20px">
+<div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0"><span class="eyebrow" id="eyebrow">Auction</span>
+<h1 id="pg-title" style="margin:0">Add a Bidder</h1><select class="field" id="year" aria-label="Auction year" style="width:auto;min-width:130px;margin:0;font-weight:700" disabled></select><p class="stat-line">Fields marked * are required.</p></div>
+</div></section>
+<div class="mwrap" style="max-width:1200px;gap:22px" id="content">
+<a class="backlink" data-year href="auction-bidders.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to Bidders</a>
+<p id="status" class="msg hidden" role="status" aria-live="polite" style="margin:0"></p>
+<p class="msg ok hidden" id="locknote" style="margin:0"></p>
+<form class="cqc hidden" id="form" novalidate aria-labelledby="form-h"><h2 id="form-h">Bidder details</h2>
+<div class="fgrid">
+<div><label for="name">Name *</label><input class="field" id="name" maxlength="160" autocomplete="off"></div>
+<div><label for="address">Address</label><input class="field" id="address" maxlength="300" autocomplete="off"></div>
+<div><label for="phone">Phone</label><input class="field" id="phone" type="tel" maxlength="30" autocomplete="off"></div>
+<div><label for="email">Email</label><input class="field" id="email" type="email" maxlength="200" autocomplete="off"></div>
+<div><label for="card">Bidder card number</label><input class="field" id="card" type="number" min="1" step="1" inputmode="numeric" placeholder="Scan or type"></div>
+</div>
+<div class="btns"><button type="button" class="nbtn" id="scan">Scan card</button><button type="button" class="nbtn" id="clear">Clear card number</button></div>
+<p class="sub">A bidder saved without a card is still given a number.</p>
+<p class="msg err hidden" id="ferr" role="alert" style="margin:0"></p>
+<div class="btns"><button type="submit" class="nbtn solid" id="save">Save bidder</button><a class="nbtn" data-year href="auction-bidders.html">Cancel</a></div></form>
+<section class="access" aria-labelledby="access-title"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto;margin-top:2px"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+<div><h2 id="access-title">Who can use this page</h2><p>Bidder Entry volunteers, the Auction Chair, Administrators and the Superuser.</p></div></section>
+</div>
+</main>
+<footer class="site-foot"><div class="wrap">
+<div><b>Quilter&rsquo;s Guild of Parker County</b>
+<span>[Mailing address] &middot; [City], TX [ZIP]</span><br>
+<a href="privacy.html">Privacy Notice</a></div>
+<span style="align-self:flex-end">&copy; 2026 Quilter&rsquo;s Guild of Parker County</span>
+</div></footer>
+<script src="assets/js/supabase-js-2.119.0.js"></script>
+<script src="assets/js/config.js?v=20261118f"></script>
+<script src="assets/js/auth.js?v=20261118f"></script>
+<script src="assets/js/tilebar.js?v=20261208c"></script>
+<script src="assets/js/shell.js?v=20261118f"></script>
+<script src="assets/js/jsQR-1.4.0.js?v=20261208c"></script>
+<script src="assets/js/auction.js?v=20261208c"></script>
+<script>
+QGPCAuction.start({role:'bidder'},function(A){
+  var Q=QGPCAuction,$=function(i){return document.getElementById(i)},id=Q.param('id'),old=null;
+  if(!A.canWrite){location.replace('auction-bidders.html'+A.q);return;}
+  function err(t){$('ferr').textContent=t;Q.show('ferr',!!t);}
+  // null = no such card; otherwise the name holding it (or '' if free)
+  function holder(n){
+    return A.sb.from('auction_bidders').select('id,name').eq('year',A.year).eq('bidder_number',n).limit(1).then(function(r){
+      if(r.error)throw r.error;var b=r.data[0];return b&&(!old||b.id!==old.id)?b.name:'';
+    });
+  }
+  $('scan').onclick=function(){
+    Q.scan('Scan bidder card',function(text,tell){
+      return A.sb.from('auction_cards').select('card_number').eq('year',A.year).eq('qr_token',text).limit(1).then(function(r){
+        if(r.error||!r.data.length){tell('That is not a bidder card for this auction.');return false;}
+        var n=r.data[0].card_number;
+        return holder(n).then(function(who){
+          if(who){tell('Card #'+n+' is already registered to '+who+'.');return false;}
+          $('card').value=n;err('');return true;
+        });
+      }).catch(function(){tell('The card could not be checked. Try again.');return false;});
+    });
+  };
+  $('clear').onclick=function(){$('card').value='';};
+  function begin(){
+    Q.show('form',true);
+    if(!old)return;
+    $('pg-title').textContent='Edit Bidder';
+    $('name').value=old.name;$('address').value=old.address||'';$('phone').value=old.phone||'';$('email').value=old.email||'';
+    $('card').value=old.has_card?old.bidder_number:'';
+  }
+  $('form').onsubmit=function(ev){
+    ev.preventDefault();err('');
+    var v={name:$('name').value.trim(),address:$('address').value.trim()||null,phone:$('phone').value.trim()||null,email:$('email').value.trim()||null};
+    if(!v.name)return err('Name is required.');
+    var n=$('card').value.trim();
+    if(n&&!/^[1-9]\d{0,5}$/.test(n))return err('The card number must be a whole number.');
+    if(n){v.bidder_number=+n;v.has_card=true;}else v.has_card=false;
+    var b=$('save');b.disabled=true;b.textContent='Saving\u2026';
+    function undo(t){b.disabled=false;b.textContent='Save bidder';err(t);}
+    (n?holder(+n):Promise.resolve('')).then(function(who){
+      if(who)return undo('Number '+n+' already belongs to '+who+'.');
+      if(!old)v.year=A.year;
+      var q=old?A.sb.from('auction_bidders').update(v).eq('id',old.id):A.sb.from('auction_bidders').insert(v);
+      return q.select('bidder_number').then(function(r){
+        if(r.error||!r.data.length){var m=r.error?r.error.message:'';
+          return undo(/not recogni|locked/i.test(m)?m:/duplicate/i.test(m)?'That number was just taken. Please try again.':'The bidder was not saved. Please refresh and try again.');}
+        location.href='auction-bidders.html?saved='+r.data[0].bidder_number;
+      });
+    }).catch(function(){undo('The bidder was not saved. Please refresh and try again.');});
+  };
+  if(!id)return begin();
+  A.sb.from('auction_bidders').select('*').eq('id',id).eq('year',A.year).limit(1).then(function(r){
+    if(r.error||!r.data.length){Q.say('That bidder was not found.',true);return;}
+    old=r.data[0];begin();
+  });
+});
+</script>
+</body></html>

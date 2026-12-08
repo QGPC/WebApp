@@ -1,0 +1,32 @@
+.alist{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.arow{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border:1px solid var(--edge);border-radius:12px;padding:12px 14px}
+.arow .info{flex:1 1 240px;min-width:0;overflow-wrap:anywhere}.arow .info b{display:block;font-size:var(--fs-lg)}.arow .info span{color:var(--muted);font-size:var(--fs-sm)}
+.arow img.thumb{width:64px;height:64px;object-fit:cover;border-radius:8px}
+.arow .btns,.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tag{display:inline-block;border-radius:999px;padding:3px 10px;font-weight:700;font-size:var(--fs-sm);background:var(--mist)}
+.cqc h2{margin:0;font:400 var(--fs-xl) 'Young Serif',Georgia,serif}
+.sub{margin:0;color:var(--muted);font-size:var(--fs-md)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:0 16px}
+.fgrid label,.cqc label{display:block;font-weight:600}
+.cqc .field{margin:4px 0 14px}
+.photo-now{max-width:240px;border-radius:12px;display:block;margin-bottom:10px}
+.abox{position:fixed;inset:0;background:rgba(31,36,51,.7);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px}
+.abox>div{background:#fff;border-radius:18px;padding:20px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;max-height:100%;overflow:auto}
+.abox video{width:100%;border-radius:12px;background:#000}
+.abox canvas{max-width:100%}
+#printarea{display:none}
+.acard.soon{opacity:.65;cursor:default}.acard.soon em{display:block;font-style:normal;font-weight:700;font-size:var(--fs-sm);color:var(--persimmon-dark)}
+@media print{
+  body.printing>*:not(#printarea){display:none!important}
+  body.printing{margin:0;background:#fff}
+  body.printing #printarea{display:block}
+  .sheet{height:10in;display:flex;flex-direction:column;break-after:page;overflow:hidden}
+  .sheet:last-child{break-after:auto}
+  .half{flex:1;display:flex;align-items:center;justify-content:space-between;padding:0 .4in;min-height:0}
+  .half+.half{border-top:1px dashed #888}
+  .half .num{font:900 200pt/1 Arial,sans-serif;color:#111;transform:rotate(-90deg)}
+  .half .num.long{font-size:140pt}
+  .half img{width:1.8in;height:1.8in;transform:rotate(-90deg)}
+  .qtag{text-align:center;font-family:Arial,sans-serif;color:#000;padding-top:.5in}
+  .qtag b{display:block;font-size:48pt}.qtag span{display:block;font-size:18pt;margin-top:8px}.qtag img{width:3in;height:3in}
+}

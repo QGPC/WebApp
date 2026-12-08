@@ -38,11 +38,11 @@
 <section aria-labelledby="tools-h" style="display:flex;flex-direction:column;gap:14px"><h2 id="tools-h" style="margin:0;font:400 var(--fs-xl) 'Young Serif',Georgia,serif">Auction tools</h2>
 <div class="ptools">
 <a class="acard" id="vol-card" href="auction-volunteers.html"><img width="44" height="44" src="assets/tiles/auction-volunteers.svg" alt=""><span class="tx"><b>Auction Volunteers</b><span>Choose who does each task this year</span></span></a>
-<div class="acard soon"><img width="44" height="44" src="assets/tiles/auction-bidder-cards.svg" alt=""><span class="tx"><b>Bidder Cards</b><span>Print and manage numbered QR cards</span><em>Coming soon</em></span></div>
+<a class="acard" id="cards-card" href="auction-cards.html"><img width="44" height="44" src="assets/tiles/auction-bidder-cards.svg" alt=""><span class="tx"><b>Bidder Cards</b><span>Print and manage numbered QR cards</span></span></a>
 <div class="acard soon"><img width="44" height="44" src="assets/tiles/auction-prepare.svg" alt=""><span class="tx"><b>Prepare for Auction</b><span>Check readiness, then lock or unlock data</span><em>Coming soon</em></span></div>
 <div class="acard soon"><img width="44" height="44" src="assets/tiles/auction-reports.svg" alt=""><span class="tx"><b>Reports</b><span>Bidders, unsold quilts, unpaid bidders and payment totals</span><em>Coming soon</em></span></div>
 <div class="acard soon"><img width="44" height="44" src="assets/tiles/auction-clear.svg" alt=""><span class="tx"><b>Clear Practice Data</b><span>Remove this year&rsquo;s trial entries</span><em>Coming soon</em></span></div>
-<div class="acard soon"><img width="44" height="44" src="assets/tiles/auction-tasks.svg" alt=""><span class="tx"><b>Volunteer Tasks</b><span>Open any volunteer&rsquo;s page to help out</span><em>Coming soon</em></span></div>
+<a class="acard" id="tasks-card" href="auction.html"><img width="44" height="44" src="assets/tiles/auction-tasks.svg" alt=""><span class="tx"><b>Volunteer Tasks</b><span>Open any volunteer&rsquo;s page to help out</span></span></a>
 <button type="button" class="acard hidden" id="new-card"><img width="44" height="44" src="assets/tiles/auction-new-year.svg" alt=""><span class="tx"><b>New Auction Year</b><span id="new-btn"></span></span></button>
 </div><div class="confirm hidden" id="new-conf"><p id="new-q"></p><div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="nbtn solid" id="new-yes">Yes, start it</button><button type="button" class="nbtn" id="new-no">Cancel</button></div></div></section>
 
@@ -59,7 +59,7 @@
 <script src="assets/js/supabase-js-2.119.0.js"></script>
 <script src="assets/js/config.js?v=20261118f"></script>
 <script src="assets/js/auth.js?v=20261118f"></script>
-<script src="assets/js/tilebar.js?v=20261208b"></script>
+<script src="assets/js/tilebar.js?v=20261208c"></script>
 <script src="assets/js/shell.js?v=20261118f"></script>
 <script>
 QGPCShell.start({need:function(c){return c.isAdmin||c.has('auction_chair');}},function(){
@@ -69,7 +69,7 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('auction_chair');}},fu
   function say(t,bad){var n=$('status');n.textContent=t;n.className='msg '+(bad?'err':'ok');n.style.margin='0';}
   function pick(y){
     $('eyebrow').textContent=y===latest?'Auction':'Auction (view only)';$('year').value=y;show('past-note',y!==latest);show('new-card',y===latest);show('new-conf',false);
-    $('vol-card').href='auction-volunteers.html'+(y===latest?'':'?year='+y);
+    var q=y===latest?'':'?year='+y;$('vol-card').href='auction-volunteers.html'+q;$('cards-card').href='auction-cards.html'+q;$('tasks-card').href='auction.html'+q;
   }
   function load(){
     return sb.from('auction_events').select('year').order('year',{ascending:false}).then(function(r){
