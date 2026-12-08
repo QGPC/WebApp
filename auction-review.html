@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Donated Quilts to Review</title>
+<link rel="icon" href="assets/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="152x152" href="assets/icons/apple-touch-icon-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="assets/icons/apple-touch-icon-167.png">
+<link rel="apple-touch-icon" sizes="120x120" href="assets/icons/apple-touch-icon-120.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2F2B72">
+<meta name="apple-mobile-web-app-title" content="Quilters Guild">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=20261125a">
+<link rel="stylesheet" href="assets/css/auction.css?v=20261208c">
+<style>.hidden,.cqc.hidden,.btns.hidden{display:none!important}.prose{white-space:pre-line;margin:0;line-height:1.55}.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));gap:16px}.gal figure{margin:0;min-width:0;overflow-wrap:anywhere}.gal img,.gal .none{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:var(--sand);display:flex;align-items:center;justify-content:center;color:var(--muted)}.gal figcaption span{display:block;color:var(--muted);font-size:var(--fs-sm)}.cqc p{margin:0}</style>
+</head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-head"><div class="wrap">
+<div class="head-top">
+<a class="brand" href="home.html"><img src="assets/icons/icon-104.png" alt=""><span><b>Quilter&rsquo;s Guild</b><span>of Parker County</span></span></a>
+<nav class="head-actions" aria-label="Home and account">
+<a class="homelink" href="home.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"></path></svg>Home</a>
+<span class="whoami"><span class="avatar sm" id="avatar" aria-hidden="true"></span><span class="who"><b id="who-name">&nbsp;</b><small id="who-role"></small></span></span>
+<button type="button" class="pill out" id="out">Sign out</button>
+</nav></div></div></header>
+<main id="main">
+<section class="banner hst" aria-labelledby="pg-title"><div class="banner-in" style="padding:32px 24px 40px;align-items:center;justify-content:space-between;gap:20px">
+<div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0"><span class="eyebrow" id="eyebrow">Auction</span>
+<h1 id="pg-title" style="margin:0">Donated Quilts to Review</h1><select class="field" id="year" aria-label="Auction year" style="width:auto;min-width:130px;margin:0;font-weight:700" disabled></select><p class="stat-line" id="subline">Accepting a quilt adds it to this year&rsquo;s quilt list and gives it a number.</p></div>
+</div></section>
+<div class="mwrap" style="max-width:1200px;gap:22px" id="content">
+<a class="backlink" data-year href="auction-quilts.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to Quilts</a>
+<p id="status" class="msg hidden" role="status" aria-live="polite" style="margin:0"></p>
+<p class="msg ok hidden" id="locknote" style="margin:0"></p>
+<section class="cqc" aria-labelledby="list-h"><h2 id="list-h">Waiting for review</h2><p class="sub" id="count" role="status">Loading&hellip;</p><ul class="alist" id="list"></ul></section>
+<section class="access" aria-labelledby="access-title"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto;margin-top:2px"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+<div><h2 id="access-title">Who can use this page</h2><p>Quilt Entry volunteers, the Auction Chair, Administrators and the Superuser.</p></div></section>
+</div>
+</main>
+<footer class="site-foot"><div class="wrap">
+<div><b>Quilter&rsquo;s Guild of Parker County</b>
+<span>[Mailing address] &middot; [City], TX [ZIP]</span><br>
+<a href="privacy.html">Privacy Notice</a></div>
+<span style="align-self:flex-end">&copy; 2026 Quilter&rsquo;s Guild of Parker County</span>
+</div></footer>
+<script src="assets/js/supabase-js-2.119.0.js"></script>
+<script src="assets/js/config.js?v=20261118f"></script>
+<script src="assets/js/auth.js?v=20261118f"></script>
+<script src="assets/js/tilebar.js?v=20261208g"></script>
+<script src="assets/js/shell.js?v=20261118f"></script>
+<script src="assets/js/auction.js?v=20261208c"></script>
+<script>
+QGPCAuction.start({role:'quilt'},function(A){
+  var Q=QGPCAuction,el=Q.el,$=function(i){return document.getElementById(i)},box=A.sb.storage.from('auction-photos');
+  if(A.past){$('count').textContent='Donations are reviewed for the current auction only.';return;}
+  function load(){
+    return A.sb.rpc('auction_donation_list').then(function(r){
+      if(r.error){$('count').textContent='';Q.say('The list could not be loaded. Please refresh.',true);return;}
+      var list=r.data||[],u=$('list');u.textContent='';
+      $('count').textContent=list.length?list.length+(list.length===1?' quilt':' quilts'):'No quilts are waiting.';
+      list.forEach(function(q,i){
+        var li=el('li','arow');
+        if(q.photo_path){var im=el('img','photo-now');im.alt='Photo of '+q.name;im.style.margin='0';li.appendChild(im);
+          box.createSignedUrl(q.photo_path,3600).then(function(s){if(s.data)im.src=s.data.signedUrl;});}
+        var inf=el('div','info');inf.appendChild(el('b',null,q.name));
+        [ 'Donated by '+q.donor+', '+new Date(q.created_at).toLocaleDateString('en-US',{timeZone:'America/Chicago',month:'long',day:'numeric'}),
+          'Piecer: '+q.piecer_name+' \u00b7 Quilter: '+q.quilter_name+' \u00b7 '+Number(q.width_in)+' \u00d7 '+Number(q.height_in)+' in',
+          q.sales_pitch?'\u201c'+q.sales_pitch+'\u201d':'' ].forEach(function(t){if(t){var s=el('span',null,t);s.style.display='block';inf.appendChild(s);}});
+        li.appendChild(inf);
+        var foot=el('div');foot.style.flex='1 1 100%';
+        var lab=el('label',null,'Note to the member (needed to send it back)');lab.htmlFor='note'+i;
+        var note=el('input','field');note.id='note'+i;note.maxLength=500;
+        var row=el('div','btns'),yes,no;
+        function send(ok){
+          if(!ok&&!note.value.trim()){Q.say('Type a note to tell the member what to change.',true);note.focus();return;}
+          yes.disabled=no.disabled=true;
+          A.sb.rpc('auction_review',{p_id:q.id,p_accept:ok,p_note:note.value.trim()||null,p_seen:q.updated_at}).then(function(x){
+            if(x.error){var m=x.error.message||'';Q.say(/changed|no longer|locked|note/.test(m)?m:'That did not save. Please refresh and try again.',true);}
+            else Q.say(ok?q.name+' is now quilt #'+x.data+'.':q.name+' was sent back to '+q.donor+'.');
+            load();
+          });
+        }
+        yes=Q.btn('Accept','solid',function(){send(true);});no=Q.btn('Send back','',function(){send(false);});
+        yes.disabled=A.locked;row.appendChild(yes);row.appendChild(no);
+        foot.appendChild(lab);foot.appendChild(note);foot.appendChild(row);li.appendChild(foot);u.appendChild(li);
+      });
+    });
+  }
+  load();
+});
+</script>
+</body></html>
