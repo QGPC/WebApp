@@ -60,7 +60,10 @@ QGPCAuction.start({role:'quilt'},function(A){
   function load(){
     return A.sb.rpc('auction_donation_list').then(function(r){
       if(r.error){$('count').textContent='';Q.say('The list could not be loaded. Please refresh.',true);return;}
-      var list=r.data||[],u=$('list');u.textContent='';
+      var list=r.data||[],u=$('list'),typed={},had=document.activeElement&&document.activeElement.getAttribute('data-q');
+      // keep what has been typed for the other quilts
+      Array.prototype.forEach.call(u.querySelectorAll('input[data-q]'),function(i){typed[i.getAttribute('data-q')]=i.value;});
+      u.textContent='';
       $('count').textContent=list.length?list.length+(list.length===1?' quilt':' quilts'):'No quilts are waiting.';
       list.forEach(function(q,i){
         var li=el('li','arow');
@@ -73,7 +76,7 @@ QGPCAuction.start({role:'quilt'},function(A){
         li.appendChild(inf);
         var foot=el('div');foot.style.flex='1 1 100%';
         var lab=el('label',null,'Note to the member (needed to send it back)');lab.htmlFor='note'+i;
-        var note=el('input','field');note.id='note'+i;note.maxLength=500;
+        var note=el('input','field');note.id='note'+i;note.maxLength=500;note.setAttribute('data-q',q.id);note.value=typed[q.id]||'';
         var row=el('div','btns'),yes,no;
         function send(ok){
           if(!ok&&!note.value.trim()){Q.say('Type a note to tell the member what to change.',true);note.focus();return;}
@@ -87,6 +90,7 @@ QGPCAuction.start({role:'quilt'},function(A){
         yes=Q.btn('Accept','solid',function(){send(true);});no=Q.btn('Send back','',function(){send(false);});
         yes.disabled=A.locked;row.appendChild(yes);row.appendChild(no);
         foot.appendChild(lab);foot.appendChild(note);foot.appendChild(row);li.appendChild(foot);u.appendChild(li);
+        if(had===q.id)note.focus({preventScroll:true});
       });
     });
   }

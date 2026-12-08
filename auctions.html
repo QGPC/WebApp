@@ -15,7 +15,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/site.css?v=20261125a">
 <link rel="stylesheet" href="assets/css/auction.css?v=20261208c">
-<style>.hidden,.cqc.hidden,.btns.hidden{display:none!important}.prose{white-space:pre-line;margin:0;line-height:1.55}.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));gap:16px}.gal figure{margin:0;min-width:0;overflow-wrap:anywhere}.gal img,.gal .none{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:var(--sand);display:flex;align-items:center;justify-content:center;color:var(--muted)}.gal figcaption span{display:block;color:var(--muted);font-size:var(--fs-sm)}.cqc p{margin:0}</style>
+<style>.hidden,.cqc.hidden,.btns.hidden,.sub.hidden{display:none!important}.prose{white-space:pre-line;margin:0;line-height:1.55}.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));gap:16px}.gal figure{margin:0;min-width:0;overflow-wrap:anywhere}.gal .none{height:56px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--sand);color:var(--muted)}.gal img,.gal .nophoto{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:var(--sand);display:flex;align-items:center;justify-content:center;color:var(--muted)}.gal figcaption span{display:block;color:var(--muted);font-size:var(--fs-sm)}.cqc p{margin:0}</style>
 </head><body>
 <a class="skip" href="#main">Skip to main content</a>
 <header class="site-head"><div class="wrap">
@@ -36,9 +36,9 @@
 <p class="msg ok hidden" id="hiddennote" style="margin:0">This page is hidden from members. <a href="auction-page-settings.html">Auction Page Admin</a></p>
 <section class="cqc hidden" id="closed"><h2>Nothing to show yet</h2><p>The Auction Chair has not opened this page.</p></section>
 <section class="cqc hidden" id="when" aria-labelledby="when-h"><h2 id="when-h">When and where</h2><p id="whenline" style="font-weight:700"></p><p class="prose" id="place"></p></section>
-<section class="cqc hidden" id="how" aria-labelledby="how-h"><h2 id="how-h">How to donate a quilt</h2><p class="prose" id="howtext"></p><p id="due" style="font-weight:700"></p><div class="btns"><a class="nbtn solid" href="auctions-donate.html">Donate a quilt</a></div></section>
+<section class="cqc hidden" id="how" aria-labelledby="how-h"><h2 id="how-h">How to donate a quilt</h2><p class="prose" id="howtext"></p><p id="due" style="font-weight:700"></p><p class="sub hidden" id="nomore"></p><div class="btns" id="donate"><a class="nbtn solid" href="auctions-donate.html">Donate a quilt</a></div></section>
 <section class="cqc hidden" id="works" aria-labelledby="works-h"><h2 id="works-h">How the auction works</h2><p class="prose" id="workstext"></p></section>
-<section class="cqc hidden" id="mine" aria-labelledby="mine-h"><h2 id="mine-h">My donated quilts</h2><ul class="alist" id="mylist"></ul></section>
+<section class="cqc hidden" id="mine" aria-labelledby="mine-h"><h2 id="mine-h">My donated quilts</h2><ul class="alist" id="mylist"></ul><p class="sub hidden" id="chairline"></p></section>
 <section class="cqc hidden" id="gallery" aria-labelledby="gal-h"><h2 id="gal-h">Donated quilts</h2><p class="sub" id="galnone"></p><div class="gal" id="gal"></div></section>
 <section class="access" aria-labelledby="access-title"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto;margin-top:2px"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
 <div><h2 id="access-title">Who can use this page</h2><p>Current members, once the Auction Chair has opened the page.</p></div></section>
@@ -72,6 +72,11 @@ QGPCShell.start({need:function(c){return c.full;}},function(){
       $('whenline').textContent=[day(d.event_date),d.event_time].filter(Boolean).join(' \u00b7 ')||'Date to be announced';
       $('place').textContent=d.place||'';Q.show('when',true);
       $('howtext').textContent=d.how_donate||'';$('due').textContent=d.due_date?'Quilts are due by '+day(d.due_date)+'.':'';Q.show('how',true);
+      var no=d.closed?'Donations for this auction have closed.':(d.mine||[]).length>=10?'You have reached the limit of 10 donated quilts for this auction.':'';
+      $('nomore').textContent=no;Q.show('nomore',!!no);Q.show('donate',!no);
+      var done=(d.mine||[]).some(function(q){return q.status==='accepted';});
+      $('chairline').textContent='To change or withdraw an accepted quilt, contact the Auction Chair'+((d.chair||[]).length?': '+d.chair.join(', '):'')+'.';
+      Q.show('chairline',done);
       $('workstext').textContent=d.how_works||'';Q.show('works',!!d.how_works);
       drawMine(d.mine||[]);drawGallery(d.quilts||[]);
     });
