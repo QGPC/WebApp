@@ -36,10 +36,10 @@
 <main id="main">
 <section class="banner hst" aria-labelledby="pg-title"><div class="banner-in" style="padding:32px 24px 40px;align-items:center;justify-content:space-between;gap:20px">
 <div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0"><span class="eyebrow" id="eyebrow">Auction</span>
-<h1 id="pg-title" style="margin:0">Auction Volunteers</h1><p class="stat-line">Pick from current members. Each year starts empty and past years are kept. These are not board roles.</p></div>
+<h1 id="pg-title" style="margin:0">Auction Volunteers</h1><select class="field" id="year" aria-label="Auction year" style="width:auto;min-width:130px;margin:0;font-weight:700" disabled></select><p class="stat-line">Pick from current members. Each year starts empty and past years are kept. These are not board roles.</p></div>
 </div></section>
 <div class="mwrap" style="max-width:1200px;gap:22px" id="content">
-<a class="backlink" href="auction-chair.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to Auction Chair</a>
+<a class="backlink" id="back" href="auction-chair.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to Auction Chair</a>
 <p id="status" class="msg hidden" role="status" aria-live="polite" style="margin:0"></p>
 <p id="loading" role="status" style="margin:0">Loading&hellip;</p>
 <div class="vgrid" id="grid"></div>
@@ -106,7 +106,10 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('auction_chair');}},fu
     if(res[0].error||!res[0].data||!res[0].data.length||res[1].error)return fail();
     var asked=+(location.search.match(/[?&]year=(\d{4})/)||[])[1];
     year=res[0].data.some(function(x){return x.year===asked;})?asked:res[0].data[0].year;past=year!==res[0].data[0].year;
-    members=res[1].data||[];$('eyebrow').textContent='Auction '+year+(past?' (view only)':'');
+    members=res[1].data||[];$('eyebrow').textContent=past?'Auction (view only)':'Auction';
+    var ys=$('year');res[0].data.forEach(function(x){var o=el('option',null,x.year);o.value=x.year;ys.appendChild(o);});ys.value=year;ys.disabled=false;
+    ys.onchange=function(){location.href='auction-volunteers.html?year='+ys.value;};
+    if(past)$('back').href='auction-chair.html?year='+year;
     return load().then(function(){$('loading').classList.add('hidden');});
   }).catch(fail);
 });

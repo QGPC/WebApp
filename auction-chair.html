@@ -30,11 +30,10 @@
 <main id="main">
 <section class="banner hst" aria-labelledby="pg-title"><div class="banner-in" style="padding:32px 24px 40px;align-items:center;justify-content:space-between;gap:20px">
 <div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0"><span class="eyebrow" id="eyebrow">Auction</span>
-<h1 id="pg-title" style="margin:0">Auction Chair</h1><p class="stat-line">Tools for the Auction Chair, Administrators and Superuser.</p></div>
+<h1 id="pg-title" style="margin:0">Auction Chair</h1><select class="field" id="year" aria-label="Auction year" style="width:auto;min-width:130px;margin:0;font-weight:700" disabled></select><p class="stat-line">Tools for the Auction Chair, Administrators and Superuser.</p></div>
 </div></section>
 <div class="mwrap" style="max-width:1200px;gap:22px" id="content">
 <p id="status" class="msg hidden" role="status" aria-live="polite" style="margin:0"></p>
-<div class="hidden" id="year-row"><label for="year" style="display:block;font-weight:600;margin-bottom:6px">Auction year</label><select class="field" id="year" style="width:auto;min-width:160px"></select></div>
 <p class="msg ok hidden" id="past-note" style="margin:0">This is an earlier auction. It can be viewed but not changed.</p>
 <section aria-labelledby="tools-h" style="display:flex;flex-direction:column;gap:14px"><h2 id="tools-h" style="margin:0;font:400 var(--fs-xl) 'Young Serif',Georgia,serif">Auction tools</h2>
 <div class="ptools">
@@ -66,29 +65,30 @@
 <script>
 QGPCShell.start({need:function(c){return c.isAdmin||c.has('auction_chair');}},function(){
   var $=function(i){return document.getElementById(i)};
-  var sb=QGPC.sb,latest=null;
+  var sb=QGPC.sb,latest=null,next=null;
   function show(i,on){$(i).classList.toggle('hidden',!on);}
   function say(t,bad){var n=$('status');n.textContent=t;n.className='msg '+(bad?'err':'ok');n.style.margin='0';}
   function pick(y){
-    $('eyebrow').textContent='Auction '+y;show('past-note',y!==latest);show('new-sec',y===latest);
+    $('eyebrow').textContent=y===latest?'Auction':'Auction (view only)';$('year').value=y;show('past-note',y!==latest);show('new-sec',y===latest);
     $('vol-card').href='auction-volunteers.html'+(y===latest?'':'?year='+y);
   }
   function load(){
     return sb.from('auction_events').select('year').order('year',{ascending:false}).then(function(r){
       if(r.error||!r.data||!r.data.length){say('The auction years could not be loaded. Please refresh.',true);return;}
-      var s=$('year');s.textContent='';latest=r.data[0].year;
+      var s=$('year');s.textContent='';latest=r.data[0].year;next=latest+(latest%2?2:1); /* auctions are held in odd years */
       r.data.forEach(function(x){var o=document.createElement('option');o.value=x.year;o.textContent=x.year;s.appendChild(o);});
-      show('year-row',r.data.length>1);
-      $('new-btn').textContent='Start the '+(latest+1)+' auction';
-      $('new-q').textContent='Start the '+(latest+1)+' auction? It begins with no volunteers, quilts or bidders. '+latest+' becomes view-only and its volunteers lose access. This cannot be undone from the site.';
-      show('new-conf',false);pick(latest);
+      s.disabled=false;
+      $('new-btn').textContent='Start the '+next+' auction';
+      $('new-q').textContent='Start the '+next+' auction? It begins with no volunteers, quilts or bidders. '+latest+' becomes view-only and its volunteers lose access. This cannot be undone from the site.';
+      show('new-conf',false);var asked=+(location.search.match(/[?&]year=(\d{4})/)||[])[1];
+      pick(r.data.some(function(x){return x.year===asked;})?asked:latest);history.replaceState(null,'',location.pathname);
     });
   }
   $('year').onchange=function(){pick(+this.value);};
   $('new-btn').onclick=function(){show('new-conf',true);};
   $('new-no').onclick=function(){show('new-conf',false);};
   $('new-yes').onclick=function(){
-    var y=latest+1,btn=this;btn.disabled=true;
+    var y=next,btn=this;btn.disabled=true;
     sb.from('auction_events').insert({year:y}).then(function(r){
       btn.disabled=false;
       if(r.error)say('The new year was not started. Please refresh and try again.',true);else say('The '+y+' auction has been started.');
