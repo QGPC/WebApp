@@ -15,13 +15,31 @@
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/site.css?v=20261125a">
 <style>
-.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:16px;align-items:start}
-.vgrid h2{margin:0;font:400 var(--fs-xl) 'Young Serif',Georgia,serif;color:var(--persimmon-dark)}
-.sub{margin:0;color:var(--muted);font-size:var(--fs-md)}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
-.chips li{display:flex;align-items:center;gap:4px;background:var(--mist);border-radius:999px;padding:0 4px 0 14px;font-weight:600;font-size:var(--fs-md)}
-.chips button{border:0;background:none;font-size:var(--fs-xl);cursor:pointer;min-width:44px;min-height:44px;color:var(--ink)}
-.add{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.add .field{flex:1 1 180px;margin:0;min-width:0}
+.rgroup{background:#fff;border:1px solid var(--edge);border-radius:18px;overflow:hidden}
+.rgroup>.gh{padding:20px 18px 14px;display:flex;flex-direction:column;gap:4px}
+.rgroup>.gh h2{margin:0;font-size:var(--fs-xl)}
+.rgroup ul{list-style:none;margin:0;padding:0}
+.rrow{display:grid;grid-template-columns:minmax(170px,1.1fr) minmax(200px,1.5fr) minmax(170px,1.4fr) auto;gap:10px 20px;align-items:center;padding:14px 18px;border-top:1px solid var(--sand-dk)}
+.rrow .rn{display:flex;flex-direction:column;gap:2px}.rrow .rn b{font-size:var(--fs-md)}.rrow .rn small{font-size:var(--fs-sm);color:var(--muted)}
+.holders{display:flex;flex-direction:column;gap:6px}
+.holder{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hav{flex:0 0 auto;width:32px;height:32px;border-radius:999px;background:var(--mist);color:var(--cobalt);display:flex;align-items:center;justify-content:center;font-size:var(--fs-sm);font-weight:700}
+.hav.vac{background:var(--sand);color:#8A8F9C}
+.hname{font-size:var(--fs-md)}.hname.vac{color:var(--muted);font-style:italic}
+.hmini{min-height:32px;padding:0 12px;border-radius:999px;border:1.5px solid var(--persimmon-dark);background:#fff;color:var(--persimmon-dark);font:600 var(--fs-sm) var(--sans);cursor:pointer}
+.areas{display:flex;flex-wrap:wrap;gap:6px}
+.area{font-size:var(--fs-sm);font-weight:600;padding:4px 10px;border-radius:999px;background:var(--mist);color:var(--cobalt)}
+.area.r{background:var(--peach);color:var(--persimmon-dark)}
+.ract{display:flex;justify-content:flex-end}
+.abtn{min-height:44px;padding:8px 16px;display:flex;align-items:center;border-radius:999px;border:2px solid var(--cobalt);background:#fff;color:var(--cobalt);font:600 var(--fs-sm) var(--sans);cursor:pointer}
+.lockd{min-height:44px;display:flex;align-items:center;gap:6px;font-size:var(--fs-sm);font-weight:600;color:var(--muted)}
+.rpanel{grid-column:1/-1;padding:16px;background:#F7F5F0;border:1px solid var(--edge);border-radius:12px}
+.rpanel p{margin:0 0 10px;font-weight:600}
+.rpanel .field{margin:6px 0 10px;max-width:520px}
+.rpanel select.field{min-height:0;padding:6px}
+.rpanel .saverow{margin-top:6px}
+.rpanel.warn{background:#FDECEA;border-color:#F3B8B2}
+@media (max-width:760px){.rrow{grid-template-columns:1fr}.ract{justify-content:flex-start}}
 </style>
 </head><body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -42,7 +60,7 @@
 <a class="backlink" id="back" href="auction-chair.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to Auction Chair</a>
 <p id="status" class="msg hidden" role="status" aria-live="polite" style="margin:0"></p>
 <p id="loading" role="status" style="margin:0">Loading&hellip;</p>
-<div class="vgrid" id="grid"></div>
+<div id="grid"></div>
 <section class="access" aria-labelledby="access-title"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto;margin-top:2px"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
 <div><h2 id="access-title">Who can use this page</h2><p>The Auction Chair, Administrators and the Superuser.</p></div></section>
 </div>
@@ -62,38 +80,89 @@
 QGPCShell.start({need:function(c){return c.isAdmin||c.has('auction_chair');}},function(){
   var $=function(i){return document.getElementById(i)};
   var sb=QGPC.sb,year=null,past=false,members=[],list=[];
-  var ROLES=[['quilt','Quilt Entry'],['bidder','Bidder Entry'],['doc1','Documentarian 1','Cannot also be Documentarian 2.'],
-    ['doc2','Documentarian 2','Cannot also be Documentarian 1.'],['checkout','Checkout'],['delivery','Delivery']];
+  var openAssign=null,openRemove=null;     // role  and  'role|member'
+  // key, label, note under the label, page the task opens
+  var ROLES=[['quilt','Quilt Entry','','Quilts'],['bidder','Bidder Entry','','Bidders'],
+    ['doc1','Documentarian 1','Cannot also be Documentarian 2','Bid Documentation'],
+    ['doc2','Documentarian 2','Cannot also be Documentarian 1','Bid Documentation'],
+    ['checkout','Checkout','','Checkout'],['delivery','Delivery','','Delivery']];
   function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+  function button(cls,text,fn){var b=el('button',cls,text);b.type='button';b.addEventListener('click',fn);return b;}
   function say(t,bad){var n=$('status');n.textContent=t;n.className='msg '+(bad?'err':'ok');n.style.margin='0';n.scrollIntoView({behavior:'smooth',block:'nearest'});}
   function holds(id,role){return list.some(function(v){return v.member_id===id&&v.role===role;});}
+  function initials(name){var p=String(name).trim().split(/\s+/);return (p[0].charAt(0)+(p.length>1?p[p.length-1].charAt(0):'')).toUpperCase();}
+
+  function removePanel(v,R){
+    var p=el('div','rpanel warn');p.setAttribute('role','alertdialog');
+    p.appendChild(el('p',null,'Remove '+v.name+' from '+R[1]+' for '+year+'? They lose access to that task right away. Their membership is not affected.'));
+    var row=el('div','saverow');
+    var yes=button('btn-del solid','Yes, remove',function(){
+      yes.disabled=true;
+      sb.from('auction_volunteers').delete().eq('year',year).eq('member_id',v.member_id).eq('role',R[0]).select('role').then(function(r){
+        openRemove=null;
+        if(r.error||!r.data||!r.data.length)say('That could not be removed. Please refresh and try again.',true);else say('Removed '+v.name+' from '+R[1]+'.');
+        load();
+      });
+    });
+    row.appendChild(yes);row.appendChild(button('btn-cancel','Keep',function(){openRemove=null;draw();}));p.appendChild(row);return p;
+  }
+  function assignPanel(R){
+    var key=R[0],other=key==='doc1'?'doc2':key==='doc2'?'doc1':null;
+    var p=el('div','rpanel');
+    var lab=el('label',null,'Choose a member for '+R[1]);lab.style.display='block';lab.style.fontWeight='600';lab.htmlFor='a-filter';p.appendChild(lab);
+    var pool=members.filter(function(m){return !holds(m.id,key)&&!(other&&holds(m.id,other));});
+    var f=el('input','field');f.id='a-filter';f.type='text';f.placeholder='Type part of a name to narrow the list';f.autocomplete='off';p.appendChild(f);
+    var sel=el('select','field');sel.size=7;sel.setAttribute('aria-label','Members');p.appendChild(sel);
+    p.appendChild(el('span','sub','Active members and members in the grace period are listed.'));
+    var row=el('div','saverow');
+    var go=button('btn-save','Assign',function(){
+      var m=pool.filter(function(x){return x.id===sel.value;})[0];if(!m)return;
+      var name=m.name.split(', ').reverse().join(' ');go.disabled=true;
+      sb.from('auction_volunteers').insert({year:year,member_id:m.id,role:key}).then(function(r){
+        if(r.error)say(/one_documentarian/.test(r.error.message)?'One person cannot be both Documentarian 1 and Documentarian 2.':'That did not save. Please refresh and try again.',true);
+        else{openAssign=null;say('Added '+name+' to '+R[1]+'.');}
+        load();
+      });
+    });
+    go.disabled=true;
+    row.appendChild(go);row.appendChild(button('btn-cancel','Cancel',function(){openAssign=null;draw();}));p.appendChild(row);
+    function fill(){
+      var q=f.value.trim().toLowerCase();sel.textContent='';
+      pool.filter(function(m){return !q||(m.name+' '+m.name.split(', ').reverse().join(' ')).toLowerCase().indexOf(q)>-1;}).forEach(function(m){
+        var o=el('option',null,m.name);o.value=m.id;sel.appendChild(o);});
+      go.disabled=true;
+    }
+    f.addEventListener('input',fill);
+    sel.addEventListener('change',function(){go.disabled=!sel.value;});
+    fill();setTimeout(function(){f.focus();},0);
+    return p;
+  }
+  function roleRow(R){
+    var key=R[0],mine=list.filter(function(v){return v.role===key;}),li=el('li','rrow');
+    var rn=el('div','rn');rn.appendChild(el('b',null,R[1]));if(R[2])rn.appendChild(el('small',null,R[2]));li.appendChild(rn);
+    var hs=el('div','holders');
+    if(!mine.length){var v0=el('div','holder');v0.appendChild(el('span','hav vac','—'));v0.appendChild(el('span','hname vac','Vacant'));hs.appendChild(v0);}
+    mine.forEach(function(v){
+      var h=el('div','holder');h.appendChild(el('span','hav',initials(v.name)));h.appendChild(el('span','hname',v.name));
+      if(!past){var b=button('hmini','Remove',function(){openRemove=key+'|'+v.member_id;openAssign=null;draw();});
+        b.setAttribute('aria-label','Remove '+v.name+' from '+R[1]);h.appendChild(b);}
+      hs.appendChild(h);
+    });
+    li.appendChild(hs);
+    var ar=el('div','areas');ar.appendChild(el('span','area',R[3]));li.appendChild(ar);
+    var act=el('div','ract');
+    if(!past){var add=button('abtn',mine.length?'Add another':'Assign',function(){openAssign=key;openRemove=null;draw();});
+      add.setAttribute('aria-label',add.textContent+' — '+R[1]);act.appendChild(add);}
+    li.appendChild(act);
+    if(openAssign===key)li.appendChild(assignPanel(R));
+    mine.forEach(function(v){if(openRemove===key+'|'+v.member_id)li.appendChild(removePanel(v,R));});
+    return li;
+  }
   function draw(){
     var g=$('grid');g.textContent='';
-    ROLES.forEach(function(R){
-      var key=R[0],label=R[1],other=key==='doc1'?'doc2':key==='doc2'?'doc1':null;
-      var s=el('section','cqc');s.appendChild(el('h2',null,label));
-      var mine=list.filter(function(v){return v.role===key;});
-      if(!mine.length)s.appendChild(el('p','sub','No one yet'));
-      else{var u=el('ul','chips');mine.forEach(function(v){
-        var li=el('li',null,v.name),x=el('button',null,'×');x.type='button';x.setAttribute('aria-label','Remove '+v.name+' from '+label);
-        x.onclick=function(){x.disabled=true;sb.from('auction_volunteers').delete().eq('year',year).eq('member_id',v.member_id).eq('role',key).select('role').then(function(r){
-          if(r.error||!r.data||!r.data.length)say('That could not be removed. Please refresh and try again.',true);else say('Removed '+v.name+' from '+label+'.');
-          load();});};
-        if(past)li.style.padding='8px 14px';else li.appendChild(x);u.appendChild(li);});s.appendChild(u);}
-      if(past){g.appendChild(s);return;}
-      if(R[2])s.appendChild(el('p','sub',R[2]));
-      var row=el('div','add'),sel=el('select','field'),add=el('button','nbtn solid','Add');add.type='button';add.disabled=true;
-      sel.setAttribute('aria-label','Add a member to '+label);
-      var first=el('option',null,'Choose a member…');first.value='';sel.appendChild(first);
-      members.forEach(function(m){if(holds(m.id,key)||(other&&holds(m.id,other)))return;var o=el('option',null,m.name);o.value=m.id;sel.appendChild(o);});
-      sel.onchange=function(){add.disabled=!sel.value;};
-      add.onclick=function(){var id=sel.value,name=sel.options[sel.selectedIndex].text.split(', ').reverse().join(' ');add.disabled=true;
-        sb.from('auction_volunteers').insert({year:year,member_id:id,role:key}).then(function(r){
-          if(r.error)say(/one_documentarian/.test(r.error.message)?'One person cannot be both Documentarian 1 and Documentarian 2.':'That did not save. Please refresh and try again.',true);
-          else say('Added '+name+' to '+label+'.');
-          load();});};
-      row.appendChild(sel);row.appendChild(add);s.appendChild(row);g.appendChild(s);
-    });
+    var sec=el('section','rgroup'),gh=el('div','gh');
+    gh.appendChild(el('h2',null,'Auction tasks'));gh.appendChild(el('span','sub','A task can have more than one volunteer, and one person can hold several tasks.'));sec.appendChild(gh);
+    var ul=el('ul');ROLES.forEach(function(R){ul.appendChild(roleRow(R));});sec.appendChild(ul);g.appendChild(sec);
   }
   function load(){
     return sb.rpc('auction_volunteer_list',{p_year:year}).then(function(r){
