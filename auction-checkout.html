@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checkout</title>
+<link rel="icon" href="assets/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="152x152" href="assets/icons/apple-touch-icon-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="assets/icons/apple-touch-icon-167.png">
+<link rel="apple-touch-icon" sizes="120x120" href="assets/icons/apple-touch-icon-120.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2F2B72">
+<meta name="apple-mobile-web-app-title" content="Quilters Guild">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=20261125a">
+<link rel="stylesheet" href="assets/css/auction.css?v=20261208c">
+</head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-head"><div class="wrap">
+<div class="head-top">
+<a class="brand" href="home.html"><img src="assets/icons/icon-104.png" alt=""><span><b>Quilter&rsquo;s Guild</b><span>of Parker County</span></span></a>
+<nav class="head-actions" aria-label="Home and account">
+<a class="homelink" href="home.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"></path></svg>Home</a>
+<span class="whoami"><span class="avatar sm" id="avatar" aria-hidden="true"></span><span class="who"><b id="who-name">&nbsp;</b><small id="who-role"></small></span></span>
+<button type="button" class="pill out" id="out">Sign out</button>
+</nav></div></div></header>
+<main id="main">
+<section class="banner hst" aria-labelledby="pg-title"><div class="banner-in" style="padding:32px 24px 40px;align-items:center;justify-content:space-between;gap:20px">
+<div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0"><span class="eyebrow" id="eyebrow">Auction</span>
+<h1 id="pg-title" style="margin:0">Checkout</h1><select class="field" id="year" aria-label="Auction year" style="width:auto;min-width:130px;margin:0;font-weight:700" disabled></select><p class="stat-line">Find the bidder, record payment, then confirm.</p></div>
+</div></section>
+<div class="mwrap" style="max-width:1200px;gap:22px" id="content">
+<a class="backlink" data-year href="auction.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to Auction Tasks</a>
+<p id="status" class="msg hidden" role="status" aria-live="polite" style="margin:0"></p>
+<form class="cqc" id="findform" novalidate aria-labelledby="find-h"><h2 id="find-h">Find bidder</h2>
+<div class="find"><div><label for="num">Bidder number</label><input class="field" id="num" type="number" min="1" step="1" inputmode="numeric"></div>
+<button type="submit" class="nbtn solid" id="look">Look up bidder</button><button type="button" class="nbtn" id="scan">Scan QR code</button></div>
+<p class="msg err hidden" id="ferr" role="alert" style="margin:0"></p></form>
+<section class="cqc hidden" id="won" aria-labelledby="won-h"><h2 id="won-h" tabindex="-1"></h2>
+<ul class="alist" id="list"></ul><p class="sum" id="total"></p><p class="msg err hidden" id="note" style="margin:0"></p></section>
+<section class="cqc hidden" id="pay" aria-labelledby="pay-h"><h2 id="pay-h">Payment</h2><div id="lines" style="display:flex;flex-direction:column;gap:12px"></div>
+<div class="btns"><button type="button" class="nbtn" id="addline">+ Add payment line</button></div>
+<p class="sum" id="entered" role="status"></p><p class="msg err hidden" id="mismatch" style="margin:0"></p><p class="msg err hidden" id="perr" role="alert" style="margin:0"></p>
+<div class="btns"><button type="button" class="nbtn solid" id="confirm-btn" disabled>Confirm checkout</button></div>
+<div class="confirm hidden" id="confirm"><p id="conf-q"></p><div class="btns"><button type="button" class="nbtn solid" id="conf-yes">Yes, confirm</button><button type="button" class="nbtn" id="conf-no">Cancel</button></div></div></section>
+<div class="btns hidden" id="next"><button type="button" class="nbtn solid" id="again">Next bidder</button></div>
+<style>.hidden,.cqc.hidden,.btns.hidden{display:none!important}
+.sum{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:700;font-size:var(--fs-xl);margin:0}
+.pline{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.pline>div{flex:1 1 140px;min-width:0}.pline .field{margin:4px 0 0}
+.find{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.find>div{flex:1 1 200px}.find .field{margin:4px 0 0}
+.cqc h2[tabindex]{outline-offset:4px}</style>
+<section class="access" aria-labelledby="access-title"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto;margin-top:2px"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+<div><h2 id="access-title">Who can use this page</h2><p>Checkout volunteers, the Auction Chair, Administrators and the Superuser.</p></div></section>
+</div>
+</main>
+<footer class="site-foot"><div class="wrap">
+<div><b>Quilter&rsquo;s Guild of Parker County</b>
+<span>[Mailing address] &middot; [City], TX [ZIP]</span><br>
+<a href="privacy.html">Privacy Notice</a></div>
+<span style="align-self:flex-end">&copy; 2026 Quilter&rsquo;s Guild of Parker County</span>
+</div></footer>
+<script src="assets/js/supabase-js-2.119.0.js"></script>
+<script src="assets/js/config.js?v=20261118f"></script>
+<script src="assets/js/auth.js?v=20261118f"></script>
+<script src="assets/js/tilebar.js?v=20261208f"></script>
+<script src="assets/js/shell.js?v=20261118f"></script>
+<script src="assets/js/qrcode-1.5.1.min.js?v=20261208c"></script>
+<script src="assets/js/jsQR-1.4.0.js?v=20261208c"></script>
+<script src="assets/js/auction.js?v=20261208c"></script>
+<script>
+QGPCAuction.start({role:'checkout'},function(A){
+  var bidder=null,due=0,n=0;
+
+  var Q=QGPCAuction,el=Q.el,$=function(i){return document.getElementById(i)};
+  function money(n){return '$'+Number(n).toFixed(2);}
+  function ferr(t){$('ferr').textContent=t;Q.show('ferr',!!t);}
+  function lookup(n){
+    ferr('');reset();$('look').disabled=true;
+    return A.sb.from('auction_bidders').select('id,name,bidder_number').eq('year',A.year).eq('bidder_number',n).limit(1).then(function(r){
+      $('look').disabled=false;
+      if(r.error)throw 0;
+      if(!r.data.length){ferr('Bidder '+n+' was not found.');return;}
+      return open(r.data[0]);
+    }).catch(function(){$('look').disabled=false;ferr('That bidder could not be loaded. Please try again.');});
+  }
+  $('findform').onsubmit=function(ev){
+    ev.preventDefault();var n=$('num').value.trim();
+    if(!/^[1-9]\d{0,5}$/.test(n))return ferr('Type a bidder number.');
+    lookup(+n);
+  };
+  $('scan').onclick=function(){
+    Q.scan('Scan bidder QR code',function(text,tell){
+      var t=String(text).trim();
+      if(/^[1-9]\d{0,5}$/.test(t)){$('num').value=t;lookup(+t);return true;}
+      return A.sb.from('auction_cards').select('card_number').eq('year',A.year).eq('qr_token',t).limit(1).then(function(r){
+        if(r.error||!r.data.length){tell('That is not a bidder card for this auction.');return false;}
+        $('num').value=r.data[0].card_number;lookup(r.data[0].card_number);return true;
+      });
+    });
+  };
+  function quilts(ids){
+    if(!ids.length)return Promise.resolve({});
+    return A.sb.from('auction_quilts').select('id,quilt_number,name').in('id',ids).then(function(r){
+      if(r.error)throw 0;var m={};r.data.forEach(function(q){m[q.id]=q;});return m;
+    });
+  }
+  function row(u,title,detail,tag){
+    var li=el('li','arow'),inf=el('div','info');inf.appendChild(el('b',null,title));if(detail)inf.appendChild(el('span',null,detail));
+    li.appendChild(inf);if(tag)li.appendChild(el('span','tag',tag));u.appendChild(li);return li;
+  }
+  if(A.past){Q.show('findform',false);Q.say('This is an earlier auction. It can be viewed in Reports but not changed.');return;}
+
+  function reset(){bidder=null;['won','pay','next','confirm','note','perr','mismatch'].forEach(function(i){Q.show(i,false);});Q.show('status',false);}
+  function cents(v){return Math.round(Number(v)*100);}
+  function lines(){
+    return Array.prototype.map.call($('lines').children,function(d){return {method:d.querySelector('select').value,amount:d.querySelector('.amt').value.trim(),reference:d.querySelector('.ref').value.trim()};});
+  }
+  function recalc(){
+    var l=lines(),sum=0,ok=l.length>0;
+    l.forEach(function(x){if(!/^\d{1,7}(\.\d{1,2})?$/.test(x.amount)||!(+x.amount>0))ok=false;else sum+=cents(x.amount);});
+    $('entered').textContent='Amount entered: '+money(sum/100);
+    var bad=sum>0&&sum!==cents(due);
+    $('mismatch').textContent='Amount entered ('+money(sum/100)+') does not match the total due ('+money(due)+').';Q.show('mismatch',bad);
+    $('confirm-btn').disabled=!(ok&&sum===cents(due));Q.show('confirm',false);
+  }
+  function addLine(){
+    var i=++n,d=el('div','pline');
+    function box(label,node){var w=el('div'),l=el('label',null,label);node.id='p'+i+'-'+label.charAt(0);l.htmlFor=node.id;w.appendChild(l);w.appendChild(node);d.appendChild(w);}
+    var s=el('select','field');[['cash','Cash'],['check','Check'],['credit card','Credit card']].forEach(function(m){var o=el('option',null,m[1]);o.value=m[0];s.appendChild(o);});
+    var a=el('input','field amt');a.type='number';a.min='0.01';a.step='0.01';a.inputMode='decimal';
+    var r=el('input','field ref');r.maxLength=100;
+    box('Method',s);box('Amount ($)',a);box('Check number or note',r);
+    d.appendChild(Q.btn('Remove','del',function(){d.remove();recalc();}));
+    a.oninput=recalc;$('lines').appendChild(d);recalc();
+  }
+  $('addline').onclick=addLine;
+  function open(b){
+    return Promise.all([A.sb.from('auction_bids').select('quilt_id,final_amount').eq('final_bidder_id',b.id).eq('is_final',true),
+      A.sb.from('auction_checkouts').select('id,total_due').eq('bidder_id',b.id).limit(1)]).then(function(r){
+      if(r[0].error||r[1].error)throw 0;
+      var won=r[0].data,co=r[1].data[0];
+      return Promise.all([quilts(won.map(function(x){return x.quilt_id;})),
+        co?A.sb.from('auction_payments').select('method,amount,reference').eq('checkout_id',co.id):null,
+        co?A.sb.from('auction_deliveries').select('quilt_id').eq('checkout_id',co.id):null]).then(function(m){
+        bidder=b;var u=$('list');u.textContent='';due=0;
+        $('won-h').textContent=b.name+' \u00b7 Bidder '+b.bidder_number;
+        won.sort(function(x,y){return m[0][x.quilt_id].quilt_number-m[0][y.quilt_id].quilt_number;}).forEach(function(w){
+          var q=m[0][w.quilt_id];due=(cents(due)+cents(w.final_amount))/100;row(u,'#'+q.quilt_number+' \u00b7 '+q.name,null,money(w.final_amount));});
+        $('total').textContent=won.length?'Total won: '+money(due):'This bidder has not won any quilts.';
+        Q.show('won',true);
+        if(co){
+          var paid=(m[1].data||[]).map(function(p){return money(p.amount)+' '+p.method+(p.reference?' ('+p.reference+')':'');}).join(', ');
+          var had={};(m[2].data||[]).forEach(function(d){had[d.quilt_id]=1;});
+          var late=won.filter(function(w){return !had[w.quilt_id];});
+          $('total').textContent='Already checked out: '+money(co.total_due)+' paid \u2014 '+paid;
+          if(late.length){$('note').textContent='Won after checkout and not paid for: '+late.map(function(w){return '#'+m[0][w.quilt_id].quilt_number;}).join(', ')+'. Please tell the Auction Chair.';Q.show('note',true);}
+          Q.show('next',true);
+        }else if(won.length){$('lines').textContent='';addLine();Q.show('pay',true);}
+        else Q.show('next',true);
+        $('won-h').focus({preventScroll:true});$('won').scrollIntoView({behavior:'smooth',block:'nearest'});
+      });
+    });
+  }
+  $('confirm-btn').onclick=function(){
+    $('conf-q').textContent='Confirm '+money(due)+' received from '+bidder.name+'? A checkout cannot be changed afterward.';Q.show('confirm',true);
+  };
+  $('conf-no').onclick=function(){Q.show('confirm',false);};
+  $('conf-yes').onclick=function(){
+    var b=this,who=bidder;b.disabled=true;Q.show('perr',false);
+    var pay=lines().map(function(x){return {method:x.method,amount:+x.amount,reference:x.reference||null};});
+    function bad(t){b.disabled=false;Q.show('confirm',false);$('perr').textContent=t;Q.show('perr',true);}
+    A.sb.rpc('auction_checkout',{p_bidder:who.id,p_payments:pay}).then(function(r){
+      if(r.error){var m=r.error.message;return bad(/already checked out|does not match|not won/.test(m)?m+' Look the bidder up again.':'The checkout was not saved. Please try again.');}
+      b.disabled=false;reset();$('num').value='';Q.say('Checkout complete for '+who.name+' (bidder '+who.bidder_number+').');Q.show('next',true);
+    }).catch(function(){bad('The checkout may not have saved. Look the bidder up again before taking payment twice.');});
+  };
+  $('again').onclick=function(){reset();$('num').value='';$('num').focus();window.scrollTo({top:0,behavior:'smooth'});};
+  var asked=Q.param('bidder');if(asked){$('num').value=asked;lookup(+asked);}
+});
+</script>
+</body></html>

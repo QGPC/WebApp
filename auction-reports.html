@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reports</title>
+<link rel="icon" href="assets/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="152x152" href="assets/icons/apple-touch-icon-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="assets/icons/apple-touch-icon-167.png">
+<link rel="apple-touch-icon" sizes="120x120" href="assets/icons/apple-touch-icon-120.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2F2B72">
+<meta name="apple-mobile-web-app-title" content="Quilters Guild">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=20261125a">
+<link rel="stylesheet" href="assets/css/auction.css?v=20261208c">
+</head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-head"><div class="wrap">
+<div class="head-top">
+<a class="brand" href="home.html"><img src="assets/icons/icon-104.png" alt=""><span><b>Quilter&rsquo;s Guild</b><span>of Parker County</span></span></a>
+<nav class="head-actions" aria-label="Home and account">
+<a class="homelink" href="home.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"></path></svg>Home</a>
+<span class="whoami"><span class="avatar sm" id="avatar" aria-hidden="true"></span><span class="who"><b id="who-name">&nbsp;</b><small id="who-role"></small></span></span>
+<button type="button" class="pill out" id="out">Sign out</button>
+</nav></div></div></header>
+<main id="main">
+<section class="banner hst" aria-labelledby="pg-title"><div class="banner-in" style="padding:32px 24px 40px;align-items:center;justify-content:space-between;gap:20px">
+<div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0"><span class="eyebrow" id="eyebrow">Auction</span>
+<h1 id="pg-title" style="margin:0">Reports</h1><select class="field" id="year" aria-label="Auction year" style="width:auto;min-width:130px;margin:0;font-weight:700" disabled></select><p class="stat-line">Choose a report, then print or save it as a PDF.</p></div>
+</div></section>
+<div class="mwrap" style="max-width:1200px;gap:22px" id="content">
+<a class="backlink" data-year href="auction-chair.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to Auction Chair</a>
+<p id="status" class="msg hidden" role="status" aria-live="polite" style="margin:0"></p>
+<div class="btns" id="pick">
+<button type="button" class="nbtn" data-r="summary">Bidder summary</button><button type="button" class="nbtn" data-r="unsold">Unsold quilts</button>
+<button type="button" class="nbtn" data-r="unpaid">Unpaid bidders</button><button type="button" class="nbtn" data-r="methods">Payment totals</button>
+<button type="button" class="nbtn" data-r="nocard">Bidders without a card</button></div>
+<section class="cqc hidden" id="out-sec" aria-label="Report"><div class="btns"><button type="button" class="nbtn solid" id="print">Print or save as PDF</button></div><div class="report" id="report"></div></section>
+<style>.hidden,.cqc.hidden{display:none!important}
+.report h2{margin:0 0 4px}.report h3{margin:18px 0 6px;font-size:var(--fs-lg)}.report table{width:100%;border-collapse:collapse;font-size:var(--fs-md)}
+.report th,.report td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--edge);vertical-align:top;overflow-wrap:anywhere}.report .n{text-align:right;white-space:nowrap}.report tr.t td{font-weight:700}
+.report .scroll{overflow-x:auto}@media print{.report{color:#000;font-family:Arial,sans-serif;font-size:11pt}.report h3,.report tr{break-inside:avoid}.report h3{break-after:avoid}}</style>
+<section class="access" aria-labelledby="access-title"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto;margin-top:2px"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+<div><h2 id="access-title">Who can use this page</h2><p>The Auction Chair, Administrators and the Superuser.</p></div></section>
+</div>
+</main>
+<footer class="site-foot"><div class="wrap">
+<div><b>Quilter&rsquo;s Guild of Parker County</b>
+<span>[Mailing address] &middot; [City], TX [ZIP]</span><br>
+<a href="privacy.html">Privacy Notice</a></div>
+<span style="align-self:flex-end">&copy; 2026 Quilter&rsquo;s Guild of Parker County</span>
+</div></footer>
+<script src="assets/js/supabase-js-2.119.0.js"></script>
+<script src="assets/js/config.js?v=20261118f"></script>
+<script src="assets/js/auth.js?v=20261118f"></script>
+<script src="assets/js/tilebar.js?v=20261208f"></script>
+<script src="assets/js/shell.js?v=20261118f"></script>
+<script src="assets/js/qrcode-1.5.1.min.js?v=20261208c"></script>
+<script src="assets/js/auction.js?v=20261208c"></script>
+<script>
+QGPCAuction.start({role:'manager'},function(A){
+  var Q=QGPCAuction,el=Q.el,$=function(i){return document.getElementById(i)};
+  function cents(v){return Math.round(Number(v)*100);}
+  function money(c){return '$'+(c/100).toFixed(2);}
+  var NAMES={cash:'Cash',check:'Check','credit card':'Credit card'};
+  function all(table,cols,byYear){
+    var q=A.sb.from(table).select(cols);if(byYear)q=q.eq('year',A.year);
+    return q.limit(2000).then(function(r){if(r.error)throw r.error;return r.data;});
+  }
+  function data(){
+    return Promise.all([all('auction_quilts','id,quilt_number,name,piecer_name,quilter_name',1),all('auction_bidders','id,name,bidder_number,has_card,phone,email',1),
+      all('auction_bids','quilt_id,final_amount,final_bidder_id,is_final',1),all('auction_checkouts','id,bidder_id,total_due',1),all('auction_payments','checkout_id,method,amount,reference')]).then(function(r){
+      var d={quilts:r[0].sort(function(a,b){return a.quilt_number-b.quilt_number;}),bidders:r[1].sort(function(a,b){return a.name.localeCompare(b.name);}),sold:{},won:{},co:{},pay:[],byCo:{}};
+      var qm={};d.quilts.forEach(function(q){qm[q.id]=q;});
+      r[2].forEach(function(b){if(!b.is_final)return;d.sold[b.quilt_id]=1;(d.won[b.final_bidder_id]=d.won[b.final_bidder_id]||[]).push({q:qm[b.quilt_id],c:cents(b.final_amount)});});
+      r[3].forEach(function(c){d.co[c.bidder_id]=c;d.byCo[c.id]=[];});
+      r[4].forEach(function(p){if(d.byCo[p.checkout_id]){d.byCo[p.checkout_id].push(p);d.pay.push(p);}});
+      return d;
+    });
+  }
+  function table(host,heads,rows){
+    var w=el('div','scroll'),t=el('table'),h=el('thead'),tr=el('tr');
+    heads.forEach(function(x){var th=el('th',x.charAt(0)==='>'?'n':null,x.replace('>',''));th.scope='col';tr.appendChild(th);});h.appendChild(tr);t.appendChild(h);
+    var b=el('tbody');rows.forEach(function(r){var row=el('tr',r.total?'t':null);r.forEach(function(c,i){row.appendChild(el('td',heads[i].charAt(0)==='>'?'n':null,c));});b.appendChild(row);});
+    t.appendChild(b);w.appendChild(t);host.appendChild(w);
+  }
+  function total(a){a.total=true;return a;}
+  function sum(l){return l.reduce(function(s,x){return s+x;},0);}
+  var REPORTS={
+    summary:['Bidder summary',function(d,h){
+      var list=d.bidders.filter(function(b){return d.won[b.id];}),grand=0;
+      if(!list.length)return 'No bids are final yet.';
+      list.forEach(function(b){
+        var won=d.won[b.id].sort(function(x,y){return x.q.quilt_number-y.q.quilt_number;}),s=sum(won.map(function(w){return w.c;})),co=d.co[b.id];grand+=s;
+        h.appendChild(el('h3',null,b.name+' \u00b7 Bidder '+b.bidder_number));
+        var rows=won.map(function(w){return [w.q.quilt_number,w.q.name,money(w.c)];});rows.push(total(['','Subtotal',money(s)]));
+        if(!co)rows.push(['','Not checked out yet','']);
+        else{d.byCo[co.id].forEach(function(p){rows.push(['','Paid \u2014 '+NAMES[p.method]+(p.reference?' ('+p.reference+')':''),money(cents(p.amount))]);});
+          var left=s-sum(d.byCo[co.id].map(function(p){return cents(p.amount);}));if(left)rows.push(total(['',left>0?'Still owed':'Overpaid',money(Math.abs(left))]));}
+        table(h,['Quilt','Name','>Bid'],rows);
+      });
+      h.appendChild(el('h3',null,'Grand total: '+money(grand)));
+    }],
+    unsold:['Unsold quilts',function(d,h){
+      var u=d.quilts.filter(function(q){return !d.sold[q.id];});
+      if(!u.length)return d.quilts.length?'Every quilt has been sold.':'No quilts are registered.';
+      h.appendChild(el('p',null,u.length+(u.length===1?' quilt':' quilts')+' without a final bid'));
+      table(h,['Quilt','Name','Pieced by','Quilted by'],u.map(function(q){return [q.quilt_number,q.name,q.piecer_name,q.quilter_name];}));
+    }],
+    unpaid:['Unpaid bidders',function(d,h){
+      var rows=[],owed=0;
+      d.bidders.forEach(function(b){
+        if(!d.won[b.id])return;
+        var due=sum(d.won[b.id].map(function(w){return w.c;})),co=d.co[b.id],paid=co?sum(d.byCo[co.id].map(function(p){return cents(p.amount);})):0;
+        if(due===paid)return;owed+=due-paid;rows.push([b.bidder_number,b.name,b.phone||'',money(due),money(paid),money(due-paid)]);
+      });
+      if(!rows.length)return 'No one owes anything.';
+      rows.push(total(['','Total','','','',money(owed)]));
+      table(h,['Bidder','Name','Phone','>Total due','>Paid','>Owed'],rows);
+    }],
+    methods:['Payment totals',function(d,h){
+      if(!d.pay.length)return 'No payments are recorded yet.';
+      var t={cash:0,check:0,'credit card':0};d.pay.forEach(function(p){t[p.method]+=cents(p.amount);});
+      var rows=Object.keys(t).map(function(k){return [NAMES[k],money(t[k])];});rows.push(total(['Grand total',money(t.cash+t.check+t['credit card'])]));
+      table(h,['Method','>Collected'],rows);
+    }],
+    nocard:['Bidders without a card',function(d,h){
+      var u=d.bidders.filter(function(b){return !b.has_card;});
+      if(!u.length)return d.bidders.length?'Every bidder has a card.':'No bidders are registered.';
+      table(h,['Bidder','Name','Phone','Email'],u.map(function(b){return [b.bidder_number==null?'':b.bidder_number,b.name,b.phone||'',b.email||''];}));
+    }]
+  };
+  var btns=document.querySelectorAll('[data-r]'),wanted=null;
+  Array.prototype.forEach.call(btns,function(b){
+    b.setAttribute('aria-pressed','false');
+    b.onclick=function(){
+      var key=b.getAttribute('data-r'),R=REPORTS[key];wanted=key;
+      Array.prototype.forEach.call(btns,function(x){var on=x===b;x.classList.toggle('solid',on);x.setAttribute('aria-pressed',on?'true':'false');});
+      data().then(function(d){
+        if(wanted!==key)return;
+        var h=$('report');h.textContent='';h.appendChild(el('h2',null,R[0]));
+        h.appendChild(el('p','sub','Auction '+A.year+' \u00b7 as of '+new Date().toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'})));
+        var none=R[1](d,h);if(none)h.appendChild(el('p',null,none));
+        Q.show('out-sec',true);Q.show('status',false);
+      }).catch(function(){Q.say('The report could not be loaded. Please try again.',true);});
+    };
+  });
+  $('print').onclick=function(){Q.printNodes([$('report').cloneNode(true)]);};
+});
+</script>
+</body></html>

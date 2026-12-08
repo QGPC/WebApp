@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Auction</title>
+<title>Auction Tasks</title>
 <link rel="icon" href="assets/icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16.png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
@@ -28,7 +28,7 @@
 <main id="main">
 <section class="banner hst" aria-labelledby="pg-title"><div class="banner-in" style="padding:32px 24px 40px;align-items:center;justify-content:space-between;gap:20px">
 <div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0"><span class="eyebrow" id="eyebrow">Auction</span>
-<h1 id="pg-title" style="margin:0">Auction</h1><select class="field" id="year" aria-label="Auction year" style="width:auto;min-width:130px;margin:0;font-weight:700" disabled></select><p class="stat-line">You see only the tasks assigned to you.</p></div>
+<h1 id="pg-title" style="margin:0">Auction Tasks</h1><select class="field" id="year" aria-label="Auction year" style="width:auto;min-width:130px;margin:0;font-weight:700" disabled></select><p class="stat-line">You see only the tasks assigned to you.</p></div>
 </div></section>
 <div class="mwrap" style="max-width:1200px;gap:22px" id="content">
 <a class="backlink hidden" id="chairback" data-year href="auction-chair.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to Auction Chair</a>
@@ -38,8 +38,8 @@
 <a class="acard hidden" data-year data-role="quilt" href="auction-quilts.html"><img width="44" height="44" src="assets/tiles/auction-quilts.svg" alt=""><span class="tx"><b>Quilts</b><span>Register quilts and print QR tags</span></span></a>
 <a class="acard hidden" data-year data-role="bidder" href="auction-bidders.html"><img width="44" height="44" src="assets/tiles/auction-bidders.svg" alt=""><span class="tx"><b>Bidders</b><span>Register bidders and link bidder cards</span></span></a>
 <a class="acard hidden" data-year data-role="doc1 doc2" href="auction-bids.html"><img width="44" height="44" src="assets/tiles/auction-bids.svg" alt=""><span class="tx"><b>Bid Documentation</b><span>Record the winning bid and bidder number</span></span></a>
-<div class="acard soon hidden" data-role="checkout"><img width="44" height="44" src="assets/tiles/auction-checkout.svg" alt=""><span class="tx"><b>Checkout</b><span>Total the quilts won and record payment</span><em>Coming soon</em></span></div>
-<div class="acard soon hidden" data-role="delivery"><img width="44" height="44" src="assets/tiles/auction-delivery.svg" alt=""><span class="tx"><b>Delivery</b><span>Check off quilts as bidders pick them up</span><em>Coming soon</em></span></div>
+<a class="acard hidden" data-year data-role="checkout" href="auction-checkout.html"><img width="44" height="44" src="assets/tiles/auction-checkout.svg" alt=""><span class="tx"><b>Checkout</b><span>Total the quilts won and record payment</span></span></a>
+<a class="acard hidden" data-year data-role="delivery" href="auction-delivery.html"><img width="44" height="44" src="assets/tiles/auction-delivery.svg" alt=""><span class="tx"><b>Delivery</b><span>Check off quilts as bidders pick them up</span></span></a>
 </div>
 <style>.ptools .hidden{display:none}</style>
 <section class="access" aria-labelledby="access-title"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto;margin-top:2px"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
@@ -55,7 +55,7 @@
 <script src="assets/js/supabase-js-2.119.0.js"></script>
 <script src="assets/js/config.js?v=20261118f"></script>
 <script src="assets/js/auth.js?v=20261118f"></script>
-<script src="assets/js/tilebar.js?v=20261208d"></script>
+<script src="assets/js/tilebar.js?v=20261208f"></script>
 <script src="assets/js/shell.js?v=20261118f"></script>
 <script src="assets/js/auction.js?v=20261208c"></script>
 <script>
