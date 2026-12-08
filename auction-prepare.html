@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prepare for Auction</title>
+<link rel="icon" href="assets/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="152x152" href="assets/icons/apple-touch-icon-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="assets/icons/apple-touch-icon-167.png">
+<link rel="apple-touch-icon" sizes="120x120" href="assets/icons/apple-touch-icon-120.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2F2B72">
+<meta name="apple-mobile-web-app-title" content="Quilters Guild">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=20261125a">
+<link rel="stylesheet" href="assets/css/auction.css?v=20261208c">
+</head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-head"><div class="wrap">
+<div class="head-top">
+<a class="brand" href="home.html"><img src="assets/icons/icon-104.png" alt=""><span><b>Quilter&rsquo;s Guild</b><span>of Parker County</span></span></a>
+<nav class="head-actions" aria-label="Home and account">
+<a class="homelink" href="home.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"></path></svg>Home</a>
+<span class="whoami"><span class="avatar sm" id="avatar" aria-hidden="true"></span><span class="who"><b id="who-name">&nbsp;</b><small id="who-role"></small></span></span>
+<button type="button" class="pill out" id="out">Sign out</button>
+</nav></div></div></header>
+<main id="main">
+<section class="banner hst" aria-labelledby="pg-title"><div class="banner-in" style="padding:32px 24px 40px;align-items:center;justify-content:space-between;gap:20px">
+<div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0"><span class="eyebrow" id="eyebrow">Auction</span>
+<h1 id="pg-title" style="margin:0">Prepare for Auction</h1><select class="field" id="year" aria-label="Auction year" style="width:auto;min-width:130px;margin:0;font-weight:700" disabled></select><p class="stat-line">Bid documentation opens only while data is locked.</p></div>
+</div></section>
+<div class="mwrap" style="max-width:1200px;gap:22px" id="content">
+<a class="backlink" data-year href="auction-chair.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to Auction Chair</a>
+<p id="status" class="msg hidden" role="status" aria-live="polite" style="margin:0"></p>
+<p class="msg ok hidden" id="locknote" style="margin:0"></p>
+<section class="cqc hidden" id="lock-sec" aria-labelledby="lock-h"><h2 id="lock-h"></h2><p class="sub" id="lock-sub"></p>
+<div class="btns"><button type="button" class="nbtn solid" id="toggle"></button></div>
+<div class="confirm hidden" id="confirm"><p id="conf-q"></p><div class="btns"><button type="button" class="nbtn solid" id="conf-yes"></button><button type="button" class="nbtn" id="conf-no">Cancel</button></div></div></section>
+<section class="cqc hidden" id="ready-sec" aria-labelledby="ready-h"><h2 id="ready-h">Readiness</h2><ul class="alist" id="ready"></ul></section>
+<section class="access" aria-labelledby="access-title"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto;margin-top:2px"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+<div><h2 id="access-title">Who can use this page</h2><p>The Auction Chair, Administrators and the Superuser.</p></div></section>
+</div>
+</main>
+<footer class="site-foot"><div class="wrap">
+<div><b>Quilter&rsquo;s Guild of Parker County</b>
+<span>[Mailing address] &middot; [City], TX [ZIP]</span><br>
+<a href="privacy.html">Privacy Notice</a></div>
+<span style="align-self:flex-end">&copy; 2026 Quilter&rsquo;s Guild of Parker County</span>
+</div></footer>
+<script src="assets/js/supabase-js-2.119.0.js"></script>
+<script src="assets/js/config.js?v=20261118f"></script>
+<script src="assets/js/auth.js?v=20261118f"></script>
+<script src="assets/js/tilebar.js?v=20261208d"></script>
+<script src="assets/js/shell.js?v=20261118f"></script>
+<script src="assets/js/auction.js?v=20261208c"></script>
+<script>
+QGPCAuction.start({role:'manager'},function(A){
+  var Q=QGPCAuction,el=Q.el,$=function(i){return document.getElementById(i)};
+  function paint(){
+    $('lock-h').textContent=A.locked?'Data is locked':'Data is unlocked';
+    $('lock-sub').textContent=A.past?'This auction is over and cannot be changed.':A.locked?'Quilts and bidders cannot be changed. Bid documentation is open.':'Quilts and bidders can still be changed. Bid documentation is closed.';
+    $('toggle').textContent=A.locked?'Unlock data':'Lock data';
+    Q.show('toggle',!A.past);Q.show('lock-sec',true);
+    if($('locknote'))Q.show('locknote',A.past);
+  }
+  $('toggle').onclick=function(){
+    $('conf-q').textContent=A.locked?'Unlock data? Quilts and bidders can be changed again, and bid documentation closes until you lock it again.'
+      :'Lock data? Quilts and bidders cannot be added, changed or deleted while locked, and bid documentation opens.';
+    $('conf-yes').textContent=A.locked?'Yes, unlock':'Yes, lock';Q.show('confirm',true);
+  };
+  $('conf-no').onclick=function(){Q.show('confirm',false);};
+  $('conf-yes').onclick=function(){
+    var b=this,on=!A.locked;b.disabled=true;
+    A.sb.from('auction_events').update({data_locked:on,locked_at:on?new Date().toISOString():null,locked_by:on?A.ctx.member.id:null}).eq('year',A.year).select('year').then(function(r){
+      b.disabled=false;Q.show('confirm',false);
+      if(r.error||!r.data.length){Q.say('That did not save. Please refresh and try again.',true);return;}
+      A.locked=on;paint();Q.say(on?'Data is now locked.':'Data is now unlocked.');
+    });
+  };
+  function line(ok,title,detail){
+    var li=el('li','arow'),inf=el('div','info');inf.appendChild(el('b',null,title));if(detail)inf.appendChild(el('span',null,detail));
+    li.appendChild(inf);li.appendChild(el('span','tag',ok?'Ready':'Check'));$('ready').appendChild(li);
+  }
+  paint();
+  Promise.all([A.sb.from('auction_quilts').select('id').eq('year',A.year).limit(2000),
+    A.sb.from('auction_bidders').select('name,bidder_number').eq('year',A.year).limit(2000),
+    A.sb.rpc('auction_volunteer_list',{p_year:A.year})]).then(function(r){
+    if(r[0].error||r[1].error||r[2].error){Q.say('The readiness list could not be loaded. Please refresh.',true);return;}
+    var q=r[0].data.length,b=r[1].data,none=b.filter(function(x){return !x.bidder_number;});
+    line(q>0,q+(q===1?' quilt registered':' quilts registered'));
+    line(b.length>0,b.length+(b.length===1?' bidder registered':' bidders registered'));
+    line(!none.length,none.length?none.length+' without a bidder number':'Every bidder has a number',none.map(function(x){return x.name;}).join(', '));
+    [['doc1','Documentarian 1'],['doc2','Documentarian 2']].forEach(function(d){
+      var who=(r[2].data||[]).filter(function(v){return v.role===d[0];}).map(function(v){return v.name;});
+      line(who.length>0,d[1]+(who.length?' assigned':' not assigned'),who.join(', '));
+    });
+    Q.show('ready-sec',true);
+  });
+});
+</script>
+</body></html>

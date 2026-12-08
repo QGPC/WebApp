@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bid Documentation</title>
+<link rel="icon" href="assets/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="152x152" href="assets/icons/apple-touch-icon-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="assets/icons/apple-touch-icon-167.png">
+<link rel="apple-touch-icon" sizes="120x120" href="assets/icons/apple-touch-icon-120.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2F2B72">
+<meta name="apple-mobile-web-app-title" content="Quilters Guild">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=20261125a">
+<link rel="stylesheet" href="assets/css/auction.css?v=20261208c">
+</head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-head"><div class="wrap">
+<div class="head-top">
+<a class="brand" href="home.html"><img src="assets/icons/icon-104.png" alt=""><span><b>Quilter&rsquo;s Guild</b><span>of Parker County</span></span></a>
+<nav class="head-actions" aria-label="Home and account">
+<a class="homelink" href="home.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"></path></svg>Home</a>
+<span class="whoami"><span class="avatar sm" id="avatar" aria-hidden="true"></span><span class="who"><b id="who-name">&nbsp;</b><small id="who-role"></small></span></span>
+<button type="button" class="pill out" id="out">Sign out</button>
+</nav></div></div></header>
+<main id="main">
+<section class="banner hst" aria-labelledby="pg-title"><div class="banner-in" style="padding:32px 24px 40px;align-items:center;justify-content:space-between;gap:20px">
+<div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0"><span class="eyebrow" id="eyebrow">Auction</span>
+<h1 id="pg-title" style="margin:0">Bid Documentation</h1><select class="field" id="year" aria-label="Auction year" style="width:auto;min-width:130px;margin:0;font-weight:700" disabled></select><p class="stat-line">Two different people enter each bid. A bid is final when both entries match.</p></div>
+</div></section>
+<div class="mwrap" style="max-width:1200px;gap:22px" id="content">
+<a class="backlink" data-year href="auction.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to Auction</a>
+<p id="status" class="msg hidden" role="status" aria-live="polite" style="margin:0"></p>
+<p class="msg ok hidden" id="closed" style="margin:0"></p>
+<div id="work" class="bidwork hidden">
+<section class="cqc" aria-labelledby="list-h"><h2 id="list-h">Choose a quilt</h2>
+<label for="find">Search by number or name</label><input class="field" id="find" type="search" autocomplete="off">
+<p class="sub" id="count" role="status"></p><ul class="alist qpick" id="list"></ul></section>
+<div id="entry" class="hidden"><h2 id="sel-h" tabindex="-1"></h2><p class="msg hidden" id="banner" role="status" style="margin:0"></p>
+<form class="cqc hidden" id="p1" novalidate aria-labelledby="p1-h"><h2 id="p1-h">Documentarian 1</h2>
+<div class="fgrid"><div><label for="amt1">Winning bid amount ($)</label><input class="field" id="amt1" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00"><p class="sub diff hidden" id="amt1-d">Does not match the other entry</p></div>
+<div><label for="bid1">Winning bidder number</label><input class="field" id="bid1" type="number" min="1" step="1" inputmode="numeric"><p class="sub diff hidden" id="bid1-d">Does not match the other entry</p></div></div>
+<p class="msg err hidden" id="err1" role="alert" style="margin:0"></p>
+<div class="btns"><button type="submit" class="nbtn solid" id="save1">Save entry</button><span class="sub" id="saved1"></span></div></form>
+<form class="cqc hidden" id="p2" novalidate aria-labelledby="p2-h"><h2 id="p2-h">Documentarian 2</h2>
+<div class="fgrid"><div><label for="amt2">Winning bid amount ($)</label><input class="field" id="amt2" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00"><p class="sub diff hidden" id="amt2-d">Does not match the other entry</p></div>
+<div><label for="bid2">Winning bidder number</label><input class="field" id="bid2" type="number" min="1" step="1" inputmode="numeric"><p class="sub diff hidden" id="bid2-d">Does not match the other entry</p></div></div>
+<p class="msg err hidden" id="err2" role="alert" style="margin:0"></p>
+<div class="btns"><button type="submit" class="nbtn solid" id="save2">Save entry</button><span class="sub" id="saved2"></span></div></form>
+<div class="btns"><button type="button" class="nbtn hidden" id="redo">Modify finalized bid</button></div>
+<div class="confirm hidden" id="confirm"><p>Clear this bid so both documentarians enter it again?</p><div class="btns"><button type="button" class="nbtn del" id="conf-yes">Yes, clear it</button><button type="button" class="nbtn" id="conf-no">Cancel</button></div></div>
+</div></div>
+<style>
+.bidwork{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:22px;align-items:start}.bidwork.hidden,#entry.hidden,#entry .hidden{display:none}
+#entry{display:flex;flex-direction:column;gap:14px}#sel-h{margin:0;font:400 var(--fs-xl) 'Young Serif',Georgia,serif}
+.qpick{max-height:60vh;overflow:auto}.qpick button{width:100%;font:inherit;text-align:left;background:#fff;cursor:pointer;color:var(--ink)}
+.qpick button[aria-pressed="true"]{border-color:var(--cobalt);box-shadow:inset 0 0 0 2px var(--cobalt)}
+.tag.final{background:#E4F2E1}.tag.mismatch{background:var(--peach);color:var(--persimmon-dark)}
+.diff{color:var(--persimmon-dark);font-weight:700;margin:-8px 0 10px}.field.bad{border:2px solid var(--persimmon-dark)}
+</style>
+<section class="access" aria-labelledby="access-title"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto;margin-top:2px"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+<div><h2 id="access-title">Who can use this page</h2><p>Documentarians for this auction, the Auction Chair, Administrators and the Superuser.</p></div></section>
+</div>
+</main>
+<footer class="site-foot"><div class="wrap">
+<div><b>Quilter&rsquo;s Guild of Parker County</b>
+<span>[Mailing address] &middot; [City], TX [ZIP]</span><br>
+<a href="privacy.html">Privacy Notice</a></div>
+<span style="align-self:flex-end">&copy; 2026 Quilter&rsquo;s Guild of Parker County</span>
+</div></footer>
+<script src="assets/js/supabase-js-2.119.0.js"></script>
+<script src="assets/js/config.js?v=20261118f"></script>
+<script src="assets/js/auth.js?v=20261118f"></script>
+<script src="assets/js/tilebar.js?v=20261208d"></script>
+<script src="assets/js/shell.js?v=20261118f"></script>
+<script src="assets/js/auction.js?v=20261208c"></script>
+<script>
+QGPCAuction.start({role:null},function(A){
+  var Q=QGPCAuction,el=Q.el,$=function(i){return document.getElementById(i)},rows=[],sel=null,dirty={},busy=false;
+  var mine={1:A.mgr||A.roles.indexOf('doc1')>-1,2:A.mgr||A.roles.indexOf('doc2')>-1};
+  if(!mine[1]&&!mine[2]){location.replace('home.html');return;}
+  function money(n){return '$'+Number(n).toFixed(2);}
+  var LABEL={final:'Final',mismatch:'Mismatch',open:'Open',none:'No entry'};
+  function describe(r){
+    return r.status==='final'?money(r.final_amount)+' \u00b7 Bidder '+r.final_bidder_number:r.status==='mismatch'?'Entries do not match':r.status==='open'?'Waiting for the second entry':'';
+  }
+  function current(){return rows.filter(function(r){return r.quilt_id===sel;})[0];}
+  function drawList(){
+    var t=$('find').value.trim().toLowerCase(),u=$('list'),had=document.activeElement&&document.activeElement.getAttribute('data-id');
+    u.textContent='';
+    var list=rows.filter(function(r){return !t||String(r.quilt_number)===t.replace('#','')||r.name.toLowerCase().indexOf(t)>-1;});
+    var done=rows.filter(function(r){return r.status==='final';}).length;
+    $('count').textContent=rows.length?done+' of '+rows.length+' final':'No quilts are registered.';
+    list.forEach(function(r){
+      var li=el('li'),b=el('button','arow');b.type='button';b.setAttribute('data-id',r.quilt_id);b.setAttribute('aria-pressed',r.quilt_id===sel?'true':'false');
+      var inf=el('span','info');inf.appendChild(el('b',null,'#'+r.quilt_number+' \u00b7 '+r.name));inf.appendChild(el('span',null,describe(r)));
+      b.appendChild(inf);b.appendChild(el('span','tag '+r.status,LABEL[r.status]));
+      b.onclick=function(){choose(r.quilt_id);};li.appendChild(b);u.appendChild(li);
+      if(had===r.quilt_id)b.focus({preventScroll:true});
+    });
+  }
+  function drawEntry(){
+    var r=current();Q.show('entry',!!r);if(!r)return;
+    $('sel-h').textContent='#'+r.quilt_number+' \u00b7 '+r.name;
+    var fin=r.status==='final',ban=$('banner');
+    ban.textContent=fin?'Bid recorded: '+money(r.final_amount)+' \u2014 Bidder '+r.final_bidder_number
+      :r.status==='mismatch'?'The two entries do not match. Please check yours and save it again.':r.status==='open'?'One entry is in. Waiting for the other.':'';
+    ban.className='msg '+(r.status==='mismatch'?'err':'ok')+(ban.textContent?'':' hidden');ban.style.margin='0';
+    [1,2].forEach(function(s){
+      Q.show('p'+s,mine[s]&&!fin);
+      var p=s===1?'a':'b',amt=r[p+'_amount'],num=r[p+'_bidder_number'];
+      if(!dirty[s]){$('amt'+s).value=amt==null?'':Number(amt).toFixed(2);$('bid'+s).value=num==null?'':num;}
+      $('saved'+s).textContent=amt==null?'':'Saved: '+money(amt)+', bidder '+num;
+      [['amt',r.amount_matches],['bid',r.bidder_matches]].forEach(function(f){
+        var bad=r.status==='mismatch'&&amt!=null&&f[1]===false;
+        $(f[0]+s).classList.toggle('bad',bad);Q.show(f[0]+s+'-d',bad);
+      });
+    });
+    Q.show('redo',fin);if(!fin)Q.show('confirm',false);
+  }
+  function err(s,t){$('err'+s).textContent=t;Q.show('err'+s,!!t);}
+  function choose(id){
+    sel=id;dirty={};[1,2].forEach(function(s){err(s,'');});Q.show('confirm',false);drawList();drawEntry();
+    $('sel-h').focus({preventScroll:true});$('entry').scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+  function paintOpen(){
+    var t=A.past?'This is an earlier auction. Bids are entered for the current auction only.':!A.locked?'Bidding is not open yet. It opens when the Auction Chair locks the data.':'';
+    $('closed').textContent=t;Q.show('closed',!!t);Q.show('work',!t);
+  }
+  // checks every few seconds, so each documentarian sees the other's progress (and the lock opening)
+  function load(){
+    if(A.past){paintOpen();return Promise.resolve();}
+    return A.sb.from('auction_events').select('data_locked').eq('year',A.year).limit(1).then(function(e){
+      if(e.error||!e.data.length)throw 0;
+      A.locked=!!e.data[0].data_locked;paintOpen();
+      if(!A.locked)return;
+      return A.sb.rpc('auction_bid_list').then(function(r){
+        if(r.error)throw 0;
+        var next=JSON.stringify(r.data);if(next===JSON.stringify(rows)&&$('count').textContent)return;
+        rows=r.data;drawList();drawEntry();
+      });
+    });
+  }
+  function tick(){if(document.hidden||busy)return;load().catch(function(){});}
+  [1,2].forEach(function(s){
+    ['amt','bid'].forEach(function(f){$(f+s).oninput=function(){dirty[s]=true;err(s,'');};});
+    $('p'+s).onsubmit=function(ev){
+      ev.preventDefault();err(s,'');
+      var a=$('amt'+s).value.trim(),n=$('bid'+s).value.trim();
+      if(!/^\d{1,7}(\.\d{1,2})?$/.test(a)||!(+a>0))return err(s,'Type the winning bid amount.');
+      if(!/^[1-9]\d{0,5}$/.test(n))return err(s,'Type the winning bidder number.');
+      var b=$('save'+s),q=sel;b.disabled=true;busy=true;
+      A.sb.rpc('auction_enter_bid',{p_quilt:q,p_side:s,p_amount:+a,p_bidder_number:+n}).then(function(r){
+        b.disabled=false;busy=false;
+        if(r.error){var m=r.error.message;return err(s,/not found|Two different|already final|not open/.test(m)?m:'That did not save. Please try again.');}
+        if(q===sel)dirty[s]=false;
+        return load();
+      }).catch(function(){b.disabled=false;busy=false;err(s,'That did not save. Check the connection and try again.');});
+    };
+  });
+  $('redo').onclick=function(){Q.show('confirm',true);};
+  $('conf-no').onclick=function(){Q.show('confirm',false);};
+  $('conf-yes').onclick=function(){
+    var b=this;b.disabled=true;
+    A.sb.rpc('auction_reset_bid',{p_quilt:sel}).then(function(r){
+      b.disabled=false;Q.show('confirm',false);
+      if(r.error){Q.say(/checked out/.test(r.error.message)?r.error.message:'That bid could not be cleared. Please try again.',true);return;}
+      dirty={};return load();
+    });
+  };
+  $('find').oninput=drawList;
+  load().catch(function(){Q.say('The bids could not be loaded. Please refresh.',true);});
+  setInterval(tick,3000);
+  document.addEventListener('visibilitychange',tick);
+});
+</script>
+</body></html>
