@@ -15,7 +15,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/site.css?v=20261125a">
 <style>
-.ptools button.acard{width:100%;font:inherit;text-align:left;cursor:pointer}.ptools button.acard:hover,.ptools button.acard:focus-visible{border-color:var(--cobalt);box-shadow:0 8px 24px rgba(31,36,51,.10)}.ptools button.acard.hidden{display:none}.acard.soon{opacity:.65;cursor:default}.acard.soon:hover{transform:none;box-shadow:none;border-color:var(--edge)}.acard.soon em{display:block;font-style:normal;font-weight:700;font-size:var(--fs-sm);color:var(--persimmon-dark)}
+.ptools button.acard{width:100%;font:inherit;text-align:left;cursor:pointer}.ptools button.acard:hover,.ptools button.acard:focus-visible{border-color:var(--cobalt);box-shadow:0 8px 24px rgba(31,36,51,.10)}.ptools button.acard.hidden{display:none}.acard.soon{opacity:.65;cursor:default}.acard.soon:hover{transform:none;box-shadow:none;border-color:var(--edge)}.acard.soon em{display:block;font-style:normal;font-weight:700;font-size:var(--fs-sm);color:var(--persimmon-dark)}.acard.hidden{display:none}
 </style>
 </head><body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -37,6 +37,7 @@
 <p class="msg ok hidden" id="past-note" style="margin:0">This is an earlier auction. It can be viewed but not changed.</p>
 <section aria-labelledby="tools-h" style="display:flex;flex-direction:column;gap:14px"><h2 id="tools-h" style="margin:0;font:400 var(--fs-xl) 'Young Serif',Georgia,serif">Auction tools</h2>
 <div class="ptools">
+<a class="acard" id="don-card" href="auction-review.html?from=chair"><img width="44" height="44" src="assets/tiles/auction-donations.svg" alt=""><span class="tx"><b>Donated Quilts<span class="cbadge hidden" id="don-badge" aria-hidden="true"></span></b><span>Accept or send back the quilts members offer</span><span class="nw hidden" id="don-line"></span></span></a>
 <a class="acard" id="vol-card" href="auction-volunteers.html"><img width="44" height="44" src="assets/tiles/auction-volunteers.svg" alt=""><span class="tx"><b>Auction Volunteers</b><span>Choose who does each task this year</span></span></a>
 <a class="acard" id="cards-card" href="auction-cards.html"><img width="44" height="44" src="assets/tiles/auction-bidder-cards.svg" alt=""><span class="tx"><b>Bidder Cards</b><span>Print and manage numbered QR cards</span></span></a>
 <a class="acard" id="prep-card" href="auction-prepare.html"><img width="44" height="44" src="assets/tiles/auction-prepare.svg" alt=""><span class="tx"><b>Prepare for Auction</b><span>Check readiness, then lock or unlock data</span></span></a>
@@ -60,7 +61,7 @@
 <script src="assets/js/supabase-js-2.119.0.js"></script>
 <script src="assets/js/config.js?v=20261118f"></script>
 <script src="assets/js/auth.js?v=20261118f"></script>
-<script src="assets/js/tilebar.js?v=20261208g"></script>
+<script src="assets/js/tilebar.js?v=20261208h"></script>
 <script src="assets/js/shell.js?v=20261118f"></script>
 <script>
 QGPCShell.start({need:function(c){return c.isAdmin||c.has('auction_chair');}},function(){
@@ -69,7 +70,7 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('auction_chair');}},fu
   function show(i,on){$(i).classList.toggle('hidden',!on);}
   function say(t,bad){var n=$('status');n.textContent=t;n.className='msg '+(bad?'err':'ok');n.style.margin='0';}
   function pick(y){
-    $('eyebrow').textContent=y===latest?'Auction':'Auction (view only)';$('year').value=y;show('past-note',y!==latest);show('new-card',y===latest);show('new-conf',false);
+    $('eyebrow').textContent=y===latest?'Auction':'Auction (view only)';$('year').value=y;show('past-note',y!==latest);show('new-card',y===latest);show('new-conf',false);show('don-card',y===latest);
     var q=y===latest?'':'?year='+y;$('vol-card').href='auction-volunteers.html'+q;$('cards-card').href='auction-cards.html'+q;$('tasks-card').href='auction.html'+q;$('prep-card').href='auction-prepare.html'+q;$('rep-card').href='auction-reports.html'+q;$('clear-card').href='auction-clear.html'+q;$('page-card').href='auction-page-settings.html'+q;
   }
   function load(){
@@ -96,6 +97,11 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('auction_chair');}},fu
     });
   };
   load();
+  sb.rpc('auction_donation_list').then(function(r){
+    var n=(!r.error&&r.data)?r.data.length:0;if(!n)return;
+    $('don-badge').textContent=n;show('don-badge',true);
+    $('don-line').textContent=n===1?'1 quilt waiting for review':n+' quilts waiting for review';show('don-line',true);
+  });
 });
 </script>
 </body></html>

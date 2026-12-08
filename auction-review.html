@@ -49,12 +49,13 @@
 <script src="assets/js/supabase-js-2.119.0.js"></script>
 <script src="assets/js/config.js?v=20261118f"></script>
 <script src="assets/js/auth.js?v=20261118f"></script>
-<script src="assets/js/tilebar.js?v=20261208g"></script>
+<script src="assets/js/tilebar.js?v=20261208h"></script>
 <script src="assets/js/shell.js?v=20261118f"></script>
 <script src="assets/js/auction.js?v=20261208c"></script>
 <script>
 QGPCAuction.start({role:'quilt'},function(A){
   var Q=QGPCAuction,el=Q.el,$=function(i){return document.getElementById(i)},box=A.sb.storage.from('auction-photos');
+  if(/[?&]from=chair/.test(location.search)){var bl=document.querySelector('a.backlink');bl.href='auction-chair.html';bl.lastChild.textContent='Back to Auction Chair';}
   if(A.past){$('count').textContent='Donations are reviewed for the current auction only.';return;}
   function load(){
     return A.sb.rpc('auction_donation_list').then(function(r){
