@@ -121,6 +121,7 @@ ul.evl h3{margin:0;font-size:var(--fs-lg)}ul.evl .sub{font-size:var(--fs-md);col
 <label class="ypick tdpick">Show<select class="field" id="actodo-period"><option value="month">Current month</option><option value="next3">Next 3 months</option><option value="next12">Next 12 months</option></select></label>
 <div class="tdview hidden" id="actodo-view" role="group" aria-label="Which auction to-do items to show"><button type="button" class="nbtn" data-v="mine">Only mine</button><button type="button" class="nbtn" data-v="all">All items</button></div>
 <ul class="tdlist" id="actodo-list"></ul><p class="muted hidden" id="actodo-none"></p>
+<div class="ptacts hidden" id="actodo-sheet"><a class="nbtn" href="auction-day-volunteers.html">Auction Day Volunteers sheet</a></div>
 <div class="ptacts hidden" id="actodo-manage"><a class="nbtn" href="auction-todos.html">Manage the list</a></div>
 <div class="hidden" id="actodo-own"><p class="msg ok hidden" id="actodo-note" role="status"></p>
 <div class="ptacts"><button type="button" class="nbtn solid" id="actodo-add">Add my own item</button><a class="nbtn" href="my-todos.html">My To-Do List</a></div>
@@ -149,7 +150,8 @@ ul.evl h3{margin:0;font-size:var(--fs-lg)}ul.evl .sub{font-size:var(--fs-md);col
 <script src="assets/js/special-notices.js?v=20261118f"></script>
 <script src="assets/js/board-todos.js?v=20261208b"></script>
 <script src="assets/js/todo-card.js?v=20261203b"></script>
-<script src="assets/js/auction-todos.js?v=20261208o"></script>
+<script src="assets/js/auction-day.js?v=20261208q"></script>
+<script src="assets/js/auction-todos.js?v=20261208p"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)};
@@ -383,16 +385,17 @@ ul.evl h3{margin:0;font-size:var(--fs-lg)}ul.evl .sub{font-size:var(--fs-md);col
             var ul=$('my-list');ul.textContent='';
             var mn=$('my-none').firstElementChild;if(mn)mn.textContent=(myFail||rtFail)?'We couldn\u2019t load all of this. Please try again.':'You are not signed up for any workshops or retreats yet.';
             $('my-none').classList.toggle('hidden',rows.length>0);
-            var shops=rows.filter(function(r){return !r.retreat;}),trips=rows.length-shops.length;
+            var shops=rows.filter(function(r){return r.reg;}),trips=rows.filter(function(r){return r.retreat;}).length,helps=rows.filter(function(r){return r.help;}).length;
             var due=shops.filter(function(r){return r.reg.status==='waitlist'&&!r.reg.paid;});
             var w=$('my-warn');w.classList.toggle('hidden',!due.length);
             if(due.length){w.textContent='';var sp=document.createElement('span');var st=document.createElement('strong');st.textContent=due.length===1?'One of your workshops is on the waitlist because it is not paid yet.':due.length+' of your workshops are on the waitlist because they are not paid yet.';sp.appendChild(st);sp.appendChild(document.createTextNode(' A spot is only held once you have paid. If the workshop fills up before you pay, you could lose your place. '));var a=document.createElement('a');a.href='programs.html?m='+due[0].mo.month_on.slice(0,7);a.textContent='Pay to hold your spot';sp.appendChild(a);sp.appendChild(document.createTextNode('.'));w.appendChild(sp);}
             var tripText=trips+(trips===1?' retreat':' retreats');
             $('my-sum').textContent=due.length?due.length+(due.length===1?' on the waitlist — payment due':' on the waitlist — payments due'):
-              (myFail||rtFail)?'Could not load everything':!rows.length?'Nothing coming up yet':!trips?'All paid':!shops.length?tripText+' registered':'Workshops all paid · '+tripText;
+              (myFail||rtFail)?'Could not load everything':!rows.length?'Nothing coming up yet':[shops.length?(trips||helps?'Workshops all paid':'All paid'):'',trips?tripText+(shops.length?'':' registered'):'',helps?helps+(helps===1?' auction job':' auction jobs'):''].filter(Boolean).join(' · ');
             if(due.length)$('my-sum').style.color='#9A3412';
             rows.forEach(function(r){
               if(r.retreat){ul.appendChild(myRetreat(r.retreat));return;}
+              if(r.help){ul.appendChild(myHelp(r.help));return;}
               var g=r.reg,mo=r.mo,isDue=g.status==='waitlist'&&!g.paid,li=document.createElement('li');if(isDue)li.className='due';
               var d=mo.ws_date?new Date(mo.ws_date+'T12:00:00'):null;
               var t=document.createElement('span');t.className='mytile';var a1=document.createElement('span');a1.textContent=d?MON[d.getMonth()].toUpperCase():'';var b1=document.createElement('b');b1.textContent=d?String(d.getDate()):'';t.appendChild(a1);t.appendChild(b1);
@@ -409,6 +412,18 @@ ul.evl h3{margin:0;font-size:var(--fs-lg)}ul.evl .sub{font-size:var(--fs-md);col
             // say so when one of the two lists is missing, so a short list is not mistaken for the whole one
             if(rows.length&&(myFail||rtFail)){var x=document.createElement('li');x.textContent='Your '+(myFail?'workshops':'retreats')+' could not be loaded. Please try again.';ul.appendChild(x);}
           };
+          var myHelp=function(h){
+            var li=document.createElement('li'),d=h.event_date?new Date(h.event_date+'T12:00:00'):null;
+            var t=document.createElement('span');t.className='mytile';var a1=document.createElement('span');a1.textContent=d?MON[d.getMonth()].toUpperCase():'';var b1=document.createElement('b');b1.textContent=d?String(d.getDate()):'';t.appendChild(a1);t.appendChild(b1);
+            var body=document.createElement('span');body.className='mybody';var l=document.createElement('a');l.href='auction-day-signup.html';l.textContent='Auction day: '+h.title;body.appendChild(l);
+            var meta=document.createElement('span');meta.className='m';meta.textContent=QGPCAuctionDay.range(h.starts,h.ends);body.appendChild(meta);
+            var stat=document.createElement('span');stat.className='mystat';var chip=document.createElement('span');chip.className='mychip';chip.textContent='Signed up';stat.appendChild(chip);
+            li.appendChild(t);li.appendChild(body);li.appendChild(stat);return li;
+          };
+          // A missing auction list must not hide the others.
+          var myJobs=new Promise(function(done){
+            QGPC.sb.rpc('auction_day_mine').then(function(r){done(((r&&!r.error&&r.data)||[]).map(function(h){return {help:h,on:h.event_date||'9999'};}));},function(){done([]);});
+          });
           var myRetreat=function(rt){
             var li=document.createElement('li'),d=new Date(rt.starts_on+'T12:00:00');
             var t=document.createElement('span');t.className='mytile';var a1=document.createElement('span');a1.textContent=MON[d.getMonth()].toUpperCase();var b1=document.createElement('b');b1.textContent=String(d.getDate());t.appendChild(a1);t.appendChild(b1);
@@ -443,8 +458,8 @@ ul.evl h3{margin:0;font-size:var(--fs-lg)}ul.evl .sub{font-size:var(--fs-md);col
               },bad);
             },bad);
           });
-          Promise.all([myShops,myTrips]).then(function(both){
-            var rows=both[0].concat(both[1]);
+          Promise.all([myShops,myTrips,myJobs]).then(function(both){
+            var rows=both[0].concat(both[1],both[2]);
             rows.sort(function(a,b){return a.on<b.on?-1:a.on>b.on?1:0;});
             myDraw(rows);
           });

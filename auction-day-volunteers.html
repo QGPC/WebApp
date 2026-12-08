@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Auction Day Volunteers</title>
+<link rel="icon" href="assets/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="152x152" href="assets/icons/apple-touch-icon-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="assets/icons/apple-touch-icon-167.png">
+<link rel="apple-touch-icon" sizes="120x120" href="assets/icons/apple-touch-icon-120.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2F2B72">
+<meta name="apple-mobile-web-app-title" content="Quilters Guild">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=20261125a">
+<style>
+#sheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.job{background:#fff;border:1px solid var(--edge);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.job h2{margin:0;font-size:var(--fs-lg)}
+.job .when{margin:0;font-weight:600;font-size:var(--fs-sm)}
+.job ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.job li{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--sand-dk);overflow-wrap:anywhere}
+.job li>span{flex:1 1 auto;min-width:0}.job li .nbtn{flex:0 0 auto;white-space:nowrap}
+.job li .field{margin:0;flex:1 1 auto;min-width:0}
+.job li.open{color:var(--muted);font-style:italic}
+.job>.nbtn,.job>.btn-save{align-self:flex-start}
+.times{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;background:#F7F5F0;border:1px solid var(--edge);border-radius:10px;padding:12px}
+.times label{display:flex;flex-direction:column;gap:4px;font-size:var(--fs-sm);font-weight:600}
+.times .field{margin:0;width:130px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ptitle{display:none}
+@media (max-width:760px){#sheet{grid-template-columns:1fr}}
+@media print{
+  .site-head,.site-foot,.banner,.backlink,.bar,#status,#openbox,.job .nbtn,.times,#tilebar{display:none!important}
+  .ptitle{display:block;margin:0 0 8px;font-size:18px}
+  #sheet{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .job{break-inside:avoid;border:1px solid #000;border-radius:0;padding:6px 8px;gap:2px}
+  .job h2{font-size:13px}.job ul{gap:0}
+  .job li{min-height:22px;border-bottom:1px solid #888;font-size:13px;color:#000;font-style:normal}
+  .job li.open span,.job li.open .field{visibility:hidden}
+}
+</style>
+</head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-head"><div class="wrap">
+<div class="head-top">
+<a class="brand" href="home.html"><img src="assets/icons/icon-104.png" alt=""><span><b>Quilter&rsquo;s Guild</b><span>of Parker County</span></span></a>
+<nav class="head-actions" aria-label="Home and account">
+<a class="homelink" href="home.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"></path></svg>Home</a>
+<span class="whoami"><span class="avatar sm" id="avatar" aria-hidden="true"></span><span class="who"><b id="who-name">&nbsp;</b><small id="who-role"></small></span></span>
+<button type="button" class="pill out" id="out">Sign out</button>
+</nav></div></div></header>
+<main id="main">
+<section class="banner hst" aria-labelledby="pg-title"><div class="banner-in" style="padding:32px 24px 40px;align-items:center;justify-content:space-between;gap:20px">
+<div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0"><span class="eyebrow" id="eyebrow">Auction</span>
+<h1 id="pg-title" style="margin:0">Auction Day Volunteers</h1><select class="field" id="year" aria-label="Auction year" style="width:auto;min-width:130px;margin:0;font-weight:700" disabled></select><p class="stat-line" id="intro">Members sign up from the Auctions page. You can also add or remove names here.</p></div>
+</div></section>
+<div class="mwrap" style="max-width:1000px" id="content">
+<a class="backlink" id="back" href="home.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to Home</a>
+<p id="status" class="msg hidden" role="status" aria-live="polite" style="margin:0"></p>
+<p id="loading" role="status" style="margin:0">Loading&hellip;</p>
+<section class="cqc hidden" id="openbox"><h2>Member sign-ups</h2><p id="openline" style="margin:0;font-weight:600"></p><div><button type="button" class="nbtn solid" id="openbtn"></button></div></section>
+<h2 class="ptitle" id="ptitle"></h2>
+<div class="bar hidden" id="bar"><button type="button" class="nbtn" id="print">Print</button></div>
+<div id="sheet"></div>
+<datalist id="members"></datalist>
+</div>
+</main>
+<footer class="site-foot"><div class="wrap">
+<div><b>Quilter&rsquo;s Guild of Parker County</b>
+<span>[Mailing address] &middot; [City], TX [ZIP]</span><br>
+<a href="privacy.html">Privacy Notice</a></div>
+<span style="align-self:flex-end">&copy; 2026 Quilter&rsquo;s Guild of Parker County</span>
+</div></footer>
+<script src="assets/js/supabase-js-2.119.0.js"></script>
+<script src="assets/js/config.js?v=20261118f"></script>
+<script src="assets/js/auth.js?v=20261118f"></script>
+<script src="assets/js/tilebar.js?v=20261208m"></script>
+<script src="assets/js/shell.js?v=20261118f"></script>
+<script src="assets/js/auction-day.js?v=20261208q"></script>
+<script>
+QGPCShell.start({need:function(c){return c.full;}},function(c){
+  var $=function(i){return document.getElementById(i)};
+  var sb=QGPC.sb,D=QGPCAuctionDay,el=D.el,data=null,ro=false,editing=null;
+  var asked=+(location.search.match(/[?&]year=(\d{4})/)||[])[1];
+  function say(t,bad){var n=$('status');n.textContent=t;n.className='msg '+(bad?'err':'ok');n.style.margin='0';n.scrollIntoView({behavior:'smooth',block:'nearest'});}
+  function why(r){return (r.error.code==='P0001'&&r.error.message)||'That did not save. Please refresh and try again.';}
+  function button(cls,text,fn){var b=el('button',cls,text);b.type='button';b.onclick=fn;return b;}
+  function call(fn,args,ok){
+    return sb.rpc(fn,args).then(function(r){
+      if(r.error){say(why(r),true);return load();}
+      ok(r.data);return load();
+    });
+  }
+  function card(j){
+    var box=el('section','job');box.appendChild(el('h2',null,j.title));
+    box.appendChild(el('p','when',D.range(j.starts,j.ends)+' · '+j.people.length+' of '+j.spots+' filled'));
+    var ul=el('ul');
+    j.people.forEach(function(p){
+      var li=el('li');li.appendChild(el('span',null,p.name));
+      if(!ro){var x=button('nbtn del','Remove',function(){
+        if(x.textContent==='Remove'){x.textContent='Yes, remove';return;}
+        x.disabled=true;call('auction_day_remove',{p_id:p.id},function(){say('Removed '+p.name+'.');});
+      });x.setAttribute('aria-label','Remove '+p.name+' from '+j.title);li.appendChild(x);}
+      ul.appendChild(li);
+    });
+    for(var i=j.people.length;i<j.spots;i++){var o=el('li','open');o.appendChild(el('span',null,'Open'));ul.appendChild(o);}
+    box.appendChild(ul);
+    if(ro)return box;
+    var add=el('form'),row=el('ul'),li=el('li'),inp=el('input','field');
+    inp.type='text';inp.maxLength=80;inp.setAttribute('list','members');inp.autocomplete='off';inp.placeholder='Add a name';inp.setAttribute('aria-label','Add a name to '+j.title);
+    var go=el('button','nbtn','Add');go.type='submit';li.appendChild(inp);li.appendChild(go);row.appendChild(li);add.appendChild(row);
+    add.onsubmit=function(e){
+      e.preventDefault();var n=inp.value.trim();if(!n){inp.focus();return;}
+      go.disabled=true;call('auction_day_add',{p_job:j.job,p_name:n},function(note){say(note?'Added. '+note:'Added '+n+'.',!!note);});
+    };
+    var wrap=el('div','bar');wrap.appendChild(add);add.style.flex='1 1 100%';box.appendChild(wrap);
+    if(editing!==j.job){box.appendChild(button('nbtn','Change times or spots',function(){editing=j.job;draw();}));return box;}
+    var f=el('form','times');
+    function field(label,type,val){var l=el('label',null,label),x=el('input','field');x.type=type;x.value=val==null?'':val;l.appendChild(x);f.appendChild(l);return x;}
+    var a=field('Starts','time',j.starts),b=field('Ends','time',j.ends),n=field('Spots','number',j.spots);n.min=0;n.max=40;
+    var s=el('button','btn-save','Save');s.type='submit';f.appendChild(s);f.appendChild(button('btn-cancel','Cancel',function(){editing=null;draw();}));
+    f.onsubmit=function(e){
+      e.preventDefault();s.disabled=true;
+      sb.rpc('auction_day_job_save',{p_job:j.job,p_starts:a.value||null,p_ends:b.value||null,p_spots:n.value===''?null:+n.value}).then(function(r){
+        if(r.error){s.disabled=false;say(why(r),true);return;}
+        editing=null;say('Saved.');load();
+      });
+    };
+    box.appendChild(f);return box;
+  }
+  function draw(){
+    var g=$('sheet');g.textContent='';data.jobs.forEach(function(j){g.appendChild(card(j));});
+  }
+  function load(){
+    return sb.rpc('auction_day_view',asked?{p_year:asked}:{}).then(function(r){
+      $('loading').classList.add('hidden');
+      if(r.error||!r.data||!r.data.manage){say('This sheet could not be opened. It is for the Volunteer Coordinator and the Auction Chair.',true);return;}
+      var first=!data;data=r.data;ro=!data.current;
+      $('eyebrow').textContent=ro?'Auction (view only)':'Auction';
+      var when=D.date(data.event_date);$('ptitle').textContent=data.year+' QGPC Auction: Volunteers'+(when?' — '+when:'');
+      $('openbox').classList.toggle('hidden',ro);
+      $('openline').textContent=!data.open?'Sign-ups are closed to members.':data.page_shown?'Sign-ups are open on the Auctions page.':'Sign-ups are on, but members cannot see them until the Auction Chair shows the Auctions page.';
+      $('openbtn').textContent=data.open?'Close sign-ups':'Open sign-ups';
+      if(first){
+        var ys=$('year');data.years.forEach(function(y){var o=el('option',null,y);o.value=y;ys.appendChild(o);});ys.value=data.year;ys.disabled=data.years.length<2;
+        ys.onchange=function(){location.href='auction-day-volunteers.html?year='+ys.value;};
+        data.names.forEach(function(n){var o=document.createElement('option');o.value=n;$('members').appendChild(o);});
+        if(c.isAdmin||c.has('auction_chair')){$('back').href='auction-chair.html'+(ro?'?year='+data.year:'');$('back').lastChild.textContent='Back to Auction Chair';}
+        $('bar').classList.remove('hidden');
+      }
+      draw();
+    });
+  }
+  $('openbtn').onclick=function(){var open=!data.open;call('auction_day_set_open',{p_open:open},function(){say(open?'Sign-ups are on.':'Sign-ups are closed.');});};
+  $('print').onclick=function(){window.print();};
+  load();
+});
+</script>
+</body></html>

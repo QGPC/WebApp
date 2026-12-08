@@ -114,6 +114,7 @@
             var on=b.getAttribute('data-v')===v;b.classList.toggle('solid',on);b.setAttribute('aria-pressed',on?'true':'false');
           });
           $('actodo-manage').classList.toggle('hidden',!chair);
+          $('actodo-sheet').classList.toggle('hidden',d.mine.indexOf('coordinator')<0);
           $('actodo-none').textContent=(v==='all'?'There are no items ':'Nothing is assigned to you ')+p.within+'.';
           $('actodo-none').classList.toggle('hidden',count>0);
           $('actodo-card').classList.remove('hidden');

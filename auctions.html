@@ -36,6 +36,7 @@
 <p class="msg ok hidden" id="hiddennote" style="margin:0">This page is hidden from members. <a href="auction-page-settings.html">Auction Page Admin</a></p>
 <section class="cqc hidden" id="closed"><h2>Nothing to show yet</h2><p>The Auction Chair has not opened this page.</p></section>
 <section class="cqc hidden" id="when" aria-labelledby="when-h"><h2 id="when-h">When and where</h2><p id="whenline" style="font-weight:700"></p><p class="prose" id="place"></p></section>
+<section class="cqc hidden" id="helpday" aria-labelledby="help-h"><h2 id="help-h">Help on auction day</h2><p id="helpline">Sign up for a job on the day of the auction.</p><div class="btns"><a class="nbtn solid" href="auction-day-signup.html">Volunteer for auction day</a></div></section>
 <section class="cqc hidden" id="how" aria-labelledby="how-h"><h2 id="how-h">How to donate a quilt</h2><p class="prose" id="howtext"></p><p id="due" style="font-weight:700"></p><p class="sub hidden" id="nomore"></p><div class="btns" id="donate"><a class="nbtn solid" href="auctions-donate.html">Donate a quilt</a></div></section>
 <section class="cqc hidden" id="nonmember" aria-labelledby="nm-h"><h2 id="nm-h">Not a Guild member?</h2><p>The Auction Chair and Quilt Entry volunteers can accept quilt donations from non-members. <span id="nm-how">Contact the Guild to arrange it.</span></p></section>
 <section class="cqc hidden" id="works" aria-labelledby="works-h"><h2 id="works-h">How the auction works</h2><p class="prose" id="workstext"></p></section>
@@ -127,6 +128,13 @@ function member(){QGPCShell.start({},function(ctx){
       u.appendChild(li);
     });
   }
+  QGPC.sb.rpc('auction_day_view').then(function(r){
+    var d=r.data;if(r.error||!d||!d.visible||d.over)return;
+    var mine=d.jobs.filter(function(j){return j.people.some(function(p){return p.mine;});});
+    if(!d.open&&!mine.length)return;
+    if(mine.length)$('helpline').textContent='You are signed up for: '+mine.map(function(j){return j.title;}).join('; ')+'.';
+    Q.show('helpday',true);
+  });
   if(Q.param('sent'))Q.say('Your quilt was sent for review.');
   load();
 });}
