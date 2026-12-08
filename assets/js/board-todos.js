@@ -33,8 +33,8 @@
       return {months:months,label:from+' to '+to,within:'in the next '+n+' months'};
     },
     now:function(){var d=today();return {year:+d.slice(0,4),month:+d.slice(5,7)};},
-    // Any Executive Board or committee chair role (everything except the two site administration roles).
-    isBoard:function(roles){return roles.some(function(k){return k!=='superuser'&&k!=='administrator';});},
+    // Any Executive Board or committee chair role (not the site administration roles or the BOM Coordinator).
+    isBoard:function(roles){return roles.some(function(k){return k!=='superuser'&&k!=='administrator'&&k!=='bom_chair';});},
     // parity: 'even', 'odd' or null (any year)
     fits:function(parity,year){return !parity||(year%2===0)===(parity==='even');},
     applies:function(t,year){return year>=t.first_year&&(t.last_year==null||year<=t.last_year)&&T.fits(t.year_parity,year);},
@@ -46,13 +46,13 @@
         sb.from('board_todos').select('*').order('month').order('created_at'),
         sb.from('board_todo_done').select('*'),
         sb.rpc('about_leaders'),
-        sb.from('roles').select('role_key,label,sort_order').order('sort_order'),
+        sb.from('roles').select('role_key,label,sort_order,is_board').order('sort_order'),
         sb.from('board_todo_checks').select('*'),
         sb.from('personal_todos').select('*').order('month').order('created_at'),   // the database returns only your own
         sb.from('personal_todo_done').select('*')
       ]).then(function(r){
         if(r[0].error||r[1].error||r[3].error||r[4].error)throw (r[0].error||r[1].error||r[3].error||r[4].error);
-        T.ROLES=(r[3].data||[]).filter(function(x){return x.sort_order>=10;});
+        T.ROLES=(r[3].data||[]).filter(function(x){return x.sort_order>=10&&x.is_board;});
         var done={},checks={},holders={};
         (r[4].data||[]).forEach(function(c){var k=c.todo_id+'|'+c.year;(checks[k]=checks[k]||{})[c.role_key]=c;});
         (r[1].data||[]).forEach(function(d){done[d.todo_id+'|'+d.year]=d;});

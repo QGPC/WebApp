@@ -14,7 +14,7 @@
     // What this person may do, from the roles the page is showing them as.
     can:function(c){
       var has=c.has,adm=c.isAdmin;
-      var board=c.full&&(adm||c.roles.some(function(k){return k!=='superuser'&&k!=='administrator';}));
+      var board=c.full&&(adm||c.roles.some(function(k){return k!=='superuser'&&k!=='administrator'&&k!=='bom_chair';}));
       return {board:board,
         agenda:board&&(adm||has('president')),
         secretary:board&&(adm||has('secretary')||has('vice_president')),

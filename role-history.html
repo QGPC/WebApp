@@ -80,7 +80,7 @@ ul.hl .full{flex:1 0 100%}
 <script src="assets/js/supabase-js-2.119.0.js"></script>
 <script src="assets/js/config.js?v=20261118f"></script>
 <script src="assets/js/auth.js?v=20261118f"></script>
-<script src="assets/js/board.js?v=20261203a"></script>
+<script src="assets/js/board.js?v=20261208b"></script>
 <script src="assets/js/shell.js?v=20261118f"></script>
 <script src="assets/js/role-history.js?v=20261204c"></script>
 <script src="assets/js/return-link.js?v=20261205b"></script>
@@ -149,7 +149,7 @@ QGPCShell.start({need:function(c){return QGPCBoard.can(c).board;}},function(c){
     if(!map[person])person='';s.value=person;
     var ul=$('personlist'),mb=$('movebox');ul.textContent='';mb.textContent='';$('personsub').textContent='';
     var p=map[person];if(!p)return;
-    var yrs={};p.list.forEach(function(x){if(!H.isAdminRole(x.role_key))yrs[x.year]=1;});var n=Object.keys(yrs).length;
+    var yrs={};p.list.forEach(function(x){if(!H.isAdminRole(x.role_key)&&x.role_key!=='bom_chair')yrs[x.year]=1;});var n=Object.keys(yrs).length;
     $('personsub').textContent='Board service in '+n+(n===1?' calendar year.':' different calendar years.');
     p.list.slice().sort(function(a,b){return b.year-a.year||rank(a)-rank(b);}).forEach(function(x){ul.appendChild(line(x,String(x.year),x.role_label));});
     if(admin)mb.appendChild(movePanel(p));
