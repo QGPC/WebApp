@@ -57,6 +57,18 @@ QGPCAuction.start({role:'quilt'},function(A){
   var Q=QGPCAuction,el=Q.el,$=function(i){return document.getElementById(i)},box=A.sb.storage.from('auction-photos');
   if(/[?&]from=chair/.test(location.search)){var bl=document.querySelector('a.backlink');bl.href='auction-chair.html';bl.lastChild.textContent='Back to Auction Chair';}
   if(A.past){$('count').textContent='Donations are reviewed for the current auction only.';return;}
+  // a thank-you goes to the donor as a private message; say so when it cannot
+  function thank(q,num){
+    var done=q.name+' is now quilt #'+num+'. ',call=q.donor_phone?' Phone: '+q.donor_phone+'.':'';
+    var tell=function(how){
+      if(how==='sent')Q.say(done+'A thank-you message was sent to '+q.donor+'.');
+      else if(how==='self')Q.say(done+'It is your own quilt, so no thank-you message was sent.');
+      else if(how==='unavailable')Q.say(done+q.donor+' is not available by private message, so no thank-you was sent.'+call,true);
+      else Q.say(done+'The thank-you message to '+q.donor+' could not be sent.'+call,true);
+      load();
+    };
+    A.sb.rpc('auction_thank',{p_id:q.id}).then(function(r){tell(r.error?'failed':r.data);},function(){tell('failed');});
+  }
   function load(){
     return A.sb.rpc('auction_donation_list').then(function(r){
       if(r.error){$('count').textContent='';Q.say('The list could not be loaded. Please refresh.',true);return;}
@@ -84,7 +96,8 @@ QGPCAuction.start({role:'quilt'},function(A){
           yes.disabled=no.disabled=true;
           A.sb.rpc('auction_review',{p_id:q.id,p_accept:ok,p_note:note.value.trim()||null,p_seen:q.updated_at}).then(function(x){
             if(x.error){var m=x.error.message||'';Q.say(/changed|no longer|locked|Bidding is open|note/.test(m)?m:'That did not save. Please refresh and try again.',true);}
-            else Q.say(ok?q.name+' is now quilt #'+x.data+'.':q.name+' was sent back to '+q.donor+'.');
+            else if(ok){thank(q,x.data);return;}
+            else Q.say(q.name+' was sent back to '+q.donor+'.');
             load();
           });
         }
