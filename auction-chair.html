@@ -39,6 +39,7 @@
 <div class="ptools">
 <a class="acard" id="don-card" href="auction-review.html?from=chair"><img width="44" height="44" src="assets/tiles/auction-donations.svg" alt=""><span class="tx"><b>Donated Quilts<span class="cbadge hidden" id="don-badge" aria-hidden="true"></span></b><span>Accept or send back the quilts members offer</span><span class="nw hidden" id="don-line"></span></span></a>
 <a class="acard" id="vol-card" href="auction-volunteers.html"><img width="44" height="44" src="assets/tiles/auction-volunteers.svg" alt=""><span class="tx"><b>Auction Volunteers</b><span>Choose who does each task this year</span></span></a>
+<a class="acard" id="com-card" href="auction-committee.html"><img width="44" height="44" src="assets/tiles/auction-volunteers.svg" alt=""><span class="tx"><b>Auction Committee</b><span>Name the committee members for the auction.</span></span></a>
 <a class="acard" id="cards-card" href="auction-cards.html"><img width="44" height="44" src="assets/tiles/auction-bidder-cards.svg" alt=""><span class="tx"><b>Bidder Cards</b><span>Print and manage numbered QR cards</span></span></a>
 <a class="acard" id="prep-card" href="auction-prepare.html"><img width="44" height="44" src="assets/tiles/auction-prepare.svg" alt=""><span class="tx"><b>Prepare for Auction</b><span>Check readiness, then open or close bidding</span></span></a>
 <a class="acard" id="rep-card" href="auction-reports.html"><img width="44" height="44" src="assets/tiles/auction-reports.svg" alt=""><span class="tx"><b>Reports</b><span>Bidders, unsold quilts, unpaid bidders and payment totals</span></span></a>
@@ -71,7 +72,7 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('auction_chair');}},fu
   function say(t,bad){var n=$('status');n.textContent=t;n.className='msg '+(bad?'err':'ok');n.style.margin='0';}
   function pick(y){
     $('eyebrow').textContent=y===latest?'Auction':'Auction (view only)';$('year').value=y;show('past-note',y!==latest);show('new-card',y===latest);show('new-conf',false);show('don-card',y===latest);
-    var q=y===latest?'':'?year='+y;$('vol-card').href='auction-volunteers.html'+q;$('cards-card').href='auction-cards.html'+q;$('tasks-card').href='auction.html'+q;$('prep-card').href='auction-prepare.html'+q;$('rep-card').href='auction-reports.html'+q;$('clear-card').href='auction-clear.html'+q;$('page-card').href='auction-page-settings.html'+q;
+    var q=y===latest?'':'?year='+y;$('vol-card').href='auction-volunteers.html'+q;$('com-card').href='auction-committee.html'+q;$('cards-card').href='auction-cards.html'+q;$('tasks-card').href='auction.html'+q;$('prep-card').href='auction-prepare.html'+q;$('rep-card').href='auction-reports.html'+q;$('clear-card').href='auction-clear.html'+q;$('page-card').href='auction-page-settings.html'+q;
   }
   function load(){
     return sb.from('auction_events').select('year').order('year',{ascending:false}).then(function(r){

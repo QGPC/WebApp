@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Auction Committee</title>
+<link rel="icon" href="assets/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="152x152" href="assets/icons/apple-touch-icon-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="assets/icons/apple-touch-icon-167.png">
+<link rel="apple-touch-icon" sizes="120x120" href="assets/icons/apple-touch-icon-120.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2F2B72">
+<meta name="apple-mobile-web-app-title" content="Quilters Guild">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=20261125a">
+<style>
+.rgroup{background:#fff;border:1px solid var(--edge);border-radius:18px;overflow:hidden}
+.rgroup>.gh{padding:20px 18px 14px;display:flex;flex-direction:column;gap:4px}
+.rgroup>.gh h2{margin:0;font-size:var(--fs-xl)}
+.rgroup ul{list-style:none;margin:0;padding:0}
+.rrow{display:grid;grid-template-columns:minmax(170px,1.1fr) minmax(200px,1.5fr) minmax(170px,1.4fr) auto;gap:10px 20px;align-items:center;padding:14px 18px;border-top:1px solid var(--sand-dk)}
+.rrow .rn{display:flex;flex-direction:column;gap:2px}.rrow .rn b{font-size:var(--fs-md)}.rrow .rn small{font-size:var(--fs-sm);color:var(--muted)}
+.holders{display:flex;flex-direction:column;gap:6px}
+.holder{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hav{flex:0 0 auto;width:32px;height:32px;border-radius:999px;background:var(--mist);color:var(--cobalt);display:flex;align-items:center;justify-content:center;font-size:var(--fs-sm);font-weight:700}
+.hav.vac{background:var(--sand);color:#8A8F9C}
+.hname{font-size:var(--fs-md)}.hname.vac{color:var(--muted);font-style:italic}
+.hmini{min-height:44px;padding:0 12px;border-radius:999px;border:1.5px solid var(--persimmon-dark);background:#fff;color:var(--persimmon-dark);font:600 var(--fs-sm) var(--sans);cursor:pointer}
+.areas{display:flex;flex-wrap:wrap;gap:6px}
+.area{font-size:var(--fs-sm);font-weight:600;padding:4px 10px;border-radius:999px;background:var(--mist);color:var(--cobalt)}
+.area.r{background:var(--peach);color:var(--persimmon-dark)}
+.ract{display:flex;justify-content:flex-end}
+.abtn{min-height:44px;padding:8px 16px;display:flex;align-items:center;border-radius:999px;border:2px solid var(--cobalt);background:#fff;color:var(--cobalt);font:600 var(--fs-sm) var(--sans);cursor:pointer}
+.lockd{min-height:44px;display:flex;align-items:center;gap:6px;font-size:var(--fs-sm);font-weight:600;color:var(--muted)}
+.rpanel{grid-column:1/-1;padding:16px;background:#F7F5F0;border:1px solid var(--edge);border-radius:12px}
+.rpanel p{margin:0 0 10px;font-weight:600}
+.rpanel .field{margin:6px 0 10px;max-width:520px}
+.rpanel select.field{min-height:0;padding:6px}
+.rpanel .saverow{margin-top:6px}
+.rpanel.warn{background:#FDECEA;border-color:#F3B8B2}
+@media (max-width:760px){.rrow{grid-template-columns:1fr}.ract{justify-content:flex-start}}
+</style>
+</head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-head"><div class="wrap">
+<div class="head-top">
+<a class="brand" href="home.html"><img src="assets/icons/icon-104.png" alt=""><span><b>Quilter&rsquo;s Guild</b><span>of Parker County</span></span></a>
+<nav class="head-actions" aria-label="Home and account">
+<a class="homelink" href="home.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"></path></svg>Home</a>
+<span class="whoami"><span class="avatar sm" id="avatar" aria-hidden="true"></span><span class="who"><b id="who-name">&nbsp;</b><small id="who-role"></small></span></span>
+<button type="button" class="pill out" id="out">Sign out</button>
+</nav></div></div></header>
+<main id="main">
+<section class="banner hst" aria-labelledby="pg-title"><div class="banner-in" style="padding:32px 24px 40px;align-items:center;justify-content:space-between;gap:20px">
+<div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0"><span class="eyebrow" id="eyebrow">Auction</span>
+<h1 id="pg-title" style="margin:0">Auction Committee</h1><select class="field" id="year" aria-label="Auction year" style="width:auto;min-width:130px;margin:0;font-weight:700" disabled></select><p class="stat-line">Pick from current members. Each year starts empty and past years are kept. These are not board roles and give no extra access.</p></div>
+</div></section>
+<div class="mwrap" style="max-width:1200px;gap:22px" id="content">
+<a class="backlink" id="back" href="auction-chair.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to Auction Chair</a>
+<p id="status" class="msg hidden" role="status" aria-live="polite" style="margin:0"></p>
+<p id="loading" role="status" style="margin:0">Loading&hellip;</p>
+<div id="grid"></div>
+<section class="access" aria-labelledby="access-title"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto;margin-top:2px"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+<div><h2 id="access-title">Who can use this page</h2><p>The Auction Chair, Administrators and the Superuser.</p></div></section>
+</div>
+</main>
+<footer class="site-foot"><div class="wrap">
+<div><b>Quilter&rsquo;s Guild of Parker County</b>
+<span>[Mailing address] &middot; [City], TX [ZIP]</span><br>
+<a href="privacy.html">Privacy Notice</a></div>
+<span style="align-self:flex-end">&copy; 2026 Quilter&rsquo;s Guild of Parker County</span>
+</div></footer>
+<script src="assets/js/supabase-js-2.119.0.js"></script>
+<script src="assets/js/config.js?v=20261118f"></script>
+<script src="assets/js/auth.js?v=20261118f"></script>
+<script src="assets/js/tilebar.js?v=20261208m"></script>
+<script src="assets/js/shell.js?v=20261118f"></script>
+<script>
+QGPCShell.start({need:function(c){return c.isAdmin||c.has('auction_chair');}},function(){
+  var $=function(i){return document.getElementById(i)};
+  var sb=QGPC.sb,year=null,past=false,members=[],list=[];
+  var openAssign=null,openRemove=null;     // position key
+  var ROLES=[['publicity','Publicity'],['coordinator','Volunteer Coordinator'],['atlarge1','At Large 1'],['atlarge2','At Large 2'],['atlarge3','At Large 3']];
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+  function button(cls,text,fn){var b=el('button',cls,text);b.type='button';b.addEventListener('click',fn);return b;}
+  function say(t,bad){var n=$('status');n.textContent=t;n.className='msg '+(bad?'err':'ok');n.style.margin='0';n.scrollIntoView({behavior:'smooth',block:'nearest'});}
+  function initials(name){var p=String(name).trim().split(/\s+/);return (p[0].charAt(0)+(p.length>1?p[p.length-1].charAt(0):'')).toUpperCase();}
+
+  function removePanel(v,R){
+    var p=el('div','rpanel warn');p.setAttribute('role','alertdialog');
+    p.appendChild(el('p',null,'Remove '+v.name+' as '+R[1]+' for '+year+'? Their membership is not affected.'));
+    var row=el('div','saverow');
+    var yes=button('btn-del solid','Yes, remove',function(){
+      yes.disabled=true;
+      sb.from('auction_committee').delete().eq('year',year).eq('position',R[0]).select('position').then(function(r){
+        openRemove=null;
+        if(r.error||!r.data||!r.data.length)say('That could not be removed. Please refresh and try again.',true);else say('Removed '+v.name+' from '+R[1]+'.');
+        load();
+      });
+    });
+    var keep=button('btn-cancel','Keep',function(){openRemove=null;draw();});row.appendChild(yes);row.appendChild(keep);p.appendChild(row);
+    setTimeout(function(){keep.focus();},0);return p;
+  }
+  function assignPanel(R){
+    var key=R[0],held=list.filter(function(v){return v.pos===key;})[0];
+    var p=el('div','rpanel');
+    var lab=el('label',null,'Choose a member for '+R[1]);lab.style.display='block';lab.style.fontWeight='600';lab.htmlFor='a-filter';p.appendChild(lab);
+    var pool=members.filter(function(m){return !held||m.id!==held.member_id;});
+    var f=el('input','field');f.id='a-filter';f.type='text';f.placeholder='Type part of a name to narrow the list';f.autocomplete='off';p.appendChild(f);
+    var sel=el('select','field');sel.size=7;sel.setAttribute('aria-label','Members');p.appendChild(sel);
+    p.appendChild(el('span','sub','Active members and members in the grace period are listed.'));
+    var row=el('div','saverow');
+    var go=button('btn-save','Assign',function(){
+      var m=pool.filter(function(x){return x.id===sel.value;})[0];if(!m)return;
+      var name=m.name.split(', ').reverse().join(' ');go.disabled=true;
+      sb.from('auction_committee').upsert({year:year,position:key,member_id:m.id}).then(function(r){
+        if(r.error)say('That did not save. Please refresh and try again.',true);
+        else{openAssign=null;say(name+' is now '+R[1]+'.');}
+        load();
+      });
+    });
+    go.disabled=true;
+    row.appendChild(go);row.appendChild(button('btn-cancel','Cancel',function(){openAssign=null;draw();}));p.appendChild(row);
+    function fill(){
+      var q=f.value.trim().toLowerCase();sel.textContent='';
+      pool.filter(function(m){return !q||(m.name+' '+m.name.split(', ').reverse().join(' ')).toLowerCase().indexOf(q)>-1;}).forEach(function(m){
+        var o=el('option',null,m.name);o.value=m.id;sel.appendChild(o);});
+      go.disabled=true;
+    }
+    f.addEventListener('input',fill);
+    sel.addEventListener('change',function(){go.disabled=!sel.value;});
+    fill();setTimeout(function(){f.focus();},0);
+    return p;
+  }
+  function roleRow(R){
+    var key=R[0],v=list.filter(function(x){return x.pos===key;})[0],li=el('li','rrow');li.style.gridTemplateColumns=window.matchMedia('(max-width:760px)').matches?'1fr':'minmax(170px,1fr) minmax(200px,2fr) auto';
+    var rn=el('div','rn');rn.appendChild(el('b',null,R[1]));li.appendChild(rn);
+    var hs=el('div','holders'),h=el('div','holder');
+    if(!v){h.appendChild(el('span','hav vac','\u2014'));h.appendChild(el('span','hname vac','Vacant'));}
+    else{
+      h.appendChild(el('span','hav',initials(v.name)));h.appendChild(el('span','hname',v.name));
+      if(!past){var b=button('hmini','Remove',function(){openRemove=key;openAssign=null;draw();});b.setAttribute('aria-label','Remove '+v.name+' from '+R[1]);h.appendChild(b);}
+    }
+    hs.appendChild(h);li.appendChild(hs);
+    var act=el('div','ract');
+    if(!past){var add=button('abtn',v?'Change':'Assign',function(){openAssign=key;openRemove=null;draw();});add.setAttribute('aria-label',add.textContent+' \u2014 '+R[1]);act.appendChild(add);}
+    li.appendChild(act);
+    if(openAssign===key)li.appendChild(assignPanel(R));
+    if(v&&openRemove===key)li.appendChild(removePanel(v,R));
+    return li;
+  }
+  function draw(){
+    var g=$('grid');g.textContent='';
+    var sec=el('section','rgroup'),gh=el('div','gh');
+    gh.appendChild(el('h2',null,'Committee members'));gh.appendChild(el('span','sub','One member in each position. One person can hold more than one.'));sec.appendChild(gh);
+    var ul=el('ul');ROLES.forEach(function(R){ul.appendChild(roleRow(R));});sec.appendChild(ul);g.appendChild(sec);
+  }
+  function load(){
+    return sb.rpc('auction_committee_list',{p_year:year}).then(function(r){
+      if(r.error){say('The committee could not be loaded. Please refresh.',true);return;}
+      list=r.data||[];draw();
+    });
+  }
+  function fail(){$('loading').classList.add('hidden');say('This page could not be loaded. Please refresh.',true);}
+  Promise.all([sb.from('auction_events').select('year').order('year',{ascending:false}),sb.rpc('auction_member_choices')]).then(function(res){
+    if(res[0].error||!res[0].data||!res[0].data.length||res[1].error)return fail();
+    var asked=+(location.search.match(/[?&]year=(\d{4})/)||[])[1];
+    year=res[0].data.some(function(x){return x.year===asked;})?asked:res[0].data[0].year;past=year!==res[0].data[0].year;
+    members=res[1].data||[];$('eyebrow').textContent=past?'Auction (view only)':'Auction';
+    var ys=$('year');res[0].data.forEach(function(x){var o=el('option',null,x.year);o.value=x.year;ys.appendChild(o);});ys.value=year;ys.disabled=false;
+    ys.onchange=function(){location.href='auction-committee.html?year='+ys.value;};
+    if(past)$('back').href='auction-chair.html?year='+year;
+    return load().then(function(){$('loading').classList.add('hidden');});
+  }).catch(fail);
+});
+</script>
+</body></html>
