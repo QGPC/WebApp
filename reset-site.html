@@ -146,7 +146,7 @@ RESET.today=function(d){d=d||new Date();function p(n){return (n<10?'0':'')+n;}re
 QGPCShell.start({need:function(c){return c.isSuper;}},function(ctx){
   var $=function(i){return document.getElementById(i)};
   var C=QGPCComfort,sb=QGPC.sb,el=C.el;
-  var keep={settings:true,dues:true,admins:true,content:true},counts={},mode='testing',backupAt=0,busy=false;
+  var keep={settings:true,dues:true,admins:true,content:true,basics:true},counts={},mode='testing',backupAt=0,busy=false;
   function say(t,bad){var n=$('status');n.textContent=t;n.className='msg '+(bad?'err':'ok');n.style.margin='0';n.scrollIntoView({behavior:'smooth',block:'nearest'});}
   function hide(id,h){$(id).classList.toggle('hidden',!!h);}
   function fmt(s){try{return new Date(s).toLocaleString([], {year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});}catch(e){return s;}}
@@ -157,12 +157,13 @@ QGPCShell.start({need:function(c){return c.isSuper;}},function(ctx){
     ['dues','Dues amounts and the renewal button setting',''],
     ['admins','The Administrator accounts','Kept together with their member records and sign-in accounts.'],
     ['content','The pages and files the chairs prepared','Programs, workshops, newsletters, patterns, charities, Bees, Guild History, In the News, retreats, calendar events, Block of the Month, Board To-Do items, Board agendas, minutes and financial reports, and typed or imported past board years. Unticking this starts completely empty.']
+  ,['basics','Welcome message, mission statement and setup lists','Page introductions, program and workshop settings, calendars, quilt sizes, organizations and interest choices. Unticked, they go back to how a new site starts. Calendars that were added are deleted, along with their events.']
   ];
   function drawKeeps(){
     var b=$('keeps');b.innerHTML='';
     KEEPS.forEach(function(k){
       var l=el('label','kp'),i=el('input');i.type='checkbox';i.checked=keep[k[0]];
-      i.onchange=function(){keep[k[0]]=i.checked;if(k[0]==='admins')loadCounts();checkReady();};
+      i.onchange=function(){keep[k[0]]=i.checked;if(k[0]==='admins')loadCounts();else drawCounts();checkReady();};
       l.appendChild(i);var s=el('span');s.appendChild(document.createTextNode(k[1]));if(k[2])s.appendChild(el('small',null,k[2]));l.appendChild(s);b.appendChild(l);
     });
   }
@@ -178,6 +179,7 @@ QGPCShell.start({need:function(c){return c.isSuper;}},function(ctx){
       var n=el('td','num');n.textContent=RESET.sum(counts,r[1]);tr.appendChild(a);tr.appendChild(n);tb.appendChild(tr);
     });
     if(!keep.content){var tr=el('tr'),a=el('td','','Prepared pages and files (programs, workshops, newsletters and so on)'),n=el('td','num');n.textContent=RESET.contentCount(counts);tr.appendChild(a);tr.appendChild(n);tb.appendChild(tr);}
+    if(!keep.basics){var tr3=el('tr'),a3=el('td','','Welcome message, mission statement and setup lists'),n3=el('td','num');n3.textContent='Reset';tr3.appendChild(a3);tr3.appendChild(n3);tb.appendChild(tr3);}
     if(!keep.settings){var tr2=el('tr'),a2=el('td','','Banner look, contact details and Facebook link'),n2=el('td','num');n2.textContent=(+counts.guild_contact||0)+(+counts.site_appearance||0);tr2.appendChild(a2);tr2.appendChild(n2);tb.appendChild(tr2);}
   }
   function loadCounts(){
@@ -231,7 +233,8 @@ QGPCShell.start({need:function(c){return c.isSuper;}},function(ctx){
   function checkReady(){var r=ready();$('doreset').disabled=!r.ok;$('need').textContent=r.ok?'':'Still needed: '+r.miss.join(', ')+'.';}
   ['ok','phrase','pw'].forEach(function(i){$(i).addEventListener('input',checkReady);$(i).addEventListener('change',checkReady);});
   checkReady();
-  function emptyBucket(b){
+  // keepFolder: optional; files whose first folder it accepts are left alone
+  function emptyBucket(b,keepFolder){
     function listAll(prefix){
       return sb.storage.from(b).list(prefix,{limit:1000}).then(function(r){
         if(r.error)throw r.error;
@@ -241,6 +244,7 @@ QGPCShell.start({need:function(c){return c.isSuper;}},function(ctx){
       });
     }
     return listAll('').then(function(files){
+      if(keepFolder)files=files.filter(function(p){return !keepFolder(p.split('/')[0]);});
       var chunks=[];for(var i=0;i<files.length;i+=100)chunks.push(files.slice(i,i+100));
       return chunks.reduce(function(p,c){return p.then(function(){return sb.storage.from(b).remove(c).then(function(x){if(x.error)throw x.error;});});},Promise.resolve()).then(function(){return files.length;});
     });
@@ -258,7 +262,16 @@ QGPCShell.start({need:function(c){return c.isSuper;}},function(ctx){
         RESET.ROWS.forEach(function(row){var n=RESET.sum(c,row[1]);if(n)list.appendChild(el('li',null,row[0]+': '+n+' removed'));});
         var files=0,bad=0;
         var bs=(d.buckets||[]).concat('auction-photos');
-        bs.reduce(function(p,b){return p.then(function(){return emptyBucket(b).then(function(n){files+=n;},function(){bad++;});});},Promise.resolve()).then(function(){
+        // profile photos: delete those of people who are no longer members; if the list of members
+        // cannot be read, delete none
+        function oldPhotos(){
+          return sb.from('members').select('id').limit(5000).then(function(m){
+            if(m.error||!m.data||!m.data.length)throw 0;
+            var stay={};m.data.forEach(function(x){stay[x.id]=1;});
+            return emptyBucket('member-photos',function(folder){return stay[folder]===1;});
+          }).then(function(n){files+=n;},function(){bad++;});
+        }
+        bs.reduce(function(p,b){return p.then(function(){return emptyBucket(b).then(function(n){files+=n;},function(){bad++;});});},Promise.resolve()).then(oldPhotos).then(function(){
           $('donetxt').textContent='Everything listed was removed'+(files?', along with '+files+' uploaded file'+(files===1?'':'s'):'')+'. '+(bad?bad+' file folder'+(bad===1?'':'s')+' could not be emptied; check them in Supabase Storage. ':'')+'The reset was written to the site log.';
           busy=false;backupAt=0;$('doreset').textContent='Reset the site';$('ok').checked=false;$('phrase').value='';$('pw').value='';
           hide('done',false);checkReady();$('done').scrollIntoView({behavior:'smooth',block:'start'});loadCounts();
