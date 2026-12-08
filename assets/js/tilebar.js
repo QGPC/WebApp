@@ -122,7 +122,7 @@
         addAccount(m,full);
         var jobs=!full?[]:JOBS.filter(function(j){
           if(j.only)return has('superuser');
-          if(j.auc)return aucRoles.length>0;   // auction volunteers this year
+          if(j.auc)return isAdm||has('auction_chair')||aucRoles.length>0;   // this year's volunteers, and those who manage the auction
           if(j.board)return isAdm||roles.some(function(k){return k!=='superuser'&&k!=='administrator'&&k!=='bom_chair';});
           if(isAdm&&(j.adm||(j.r.indexOf('superuser')>-1&&has('superuser'))))return true;
           return j.r.some(has);
