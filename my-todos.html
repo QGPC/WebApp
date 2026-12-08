@@ -41,8 +41,8 @@ ul.mine .sub{font-size:var(--fs-sm);color:var(--muted);white-space:pre-wrap}
 </nav></div></div></header>
 <main id="main">
 <section class="banner hst" aria-labelledby="pg-title"><div class="banner-in" style="padding:32px 24px 40px;align-items:center;justify-content:space-between;gap:20px">
-<div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0"><span class="eyebrow">Board &amp; committee chairs</span>
-<h1 id="pg-title" style="margin:0">My To-Do List</h1><p class="stat-line">Board tasks assigned to you, and your own items, month by month.</p></div>
+<div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0"><span class="eyebrow" id="eyebrow">Board &amp; committee chairs</span>
+<h1 id="pg-title" style="margin:0">My To-Do List</h1><p class="stat-line" id="intro">Board tasks assigned to you, and your own items, month by month.</p></div>
 </div></section>
 <div class="mwrap" style="max-width:900px" id="content">
 <a class="backlink" href="home.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to Home</a>
@@ -52,7 +52,7 @@ ul.mine .sub{font-size:var(--fs-sm);color:var(--muted);white-space:pre-wrap}
 
 <section class="sn-sec" aria-labelledby="st-title">
 <h2 id="st-title">Status</h2>
-<p>A board task shows as &ldquo;Your part done&rdquo; once your roles are checked, even while other roles are still waiting.</p>
+<p id="st-help">A board task shows as &ldquo;Your part done&rdquo; once your roles are checked, even while other roles are still waiting.</p>
 <label class="ypick" style="align-self:flex-start">Year<select class="field" id="st-year" style="margin:0"></select></label>
 <p id="st-sum" role="status" style="margin:0;font-weight:600">Loading&hellip;</p>
 <div id="st-months" style="display:flex;flex-direction:column;gap:10px"></div>
@@ -82,7 +82,7 @@ ul.mine .sub{font-size:var(--fs-sm);color:var(--muted);white-space:pre-wrap}
 <script src="assets/js/return-link.js?v=20261205b"></script>
 <script src="assets/js/board-todos.js?v=20261208b"></script>
 <script>
-QGPCShell.start({need:function(c){return c.full&&(c.isAdmin||QGPCTodos.isBoard(c.roles));}},function(c){
+QGPCShell.start({need:function(c){return c.full;}},function(c){
   var $=function(i){return document.getElementById(i)};
   var T=QGPCTodos,el=T.el,sb=QGPC.sb,now=T.now();
   var manage=c.isAdmin||c.has('president')||c.has('vice_president');
@@ -215,7 +215,13 @@ QGPCShell.start({need:function(c){return c.full&&(c.isAdmin||QGPCTodos.isBoard(c
     row.appendChild(d);row.appendChild(k);cf.appendChild(row);return cf;
   }
   $('new-btn').onclick=function(){openForm(null);};
-  load();
+  if(c.isAdmin||T.isBoard(c.roles))load();
+  // Auction Committee members keep their own items here too; anyone else goes home.
+  else sb.rpc('auction_todo_data',{}).then(function(r){
+    if(r.error||!r.data||!r.data.mine.length){location.replace('home.html');return;}
+    $('eyebrow').textContent='Auction committee';$('intro').textContent='Your own items, month by month. Auction tasks are on your Home page.';
+    $('st-help').classList.add('hidden');load();
+  });
 });
 </script>
 </body></html>
