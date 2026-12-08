@@ -64,6 +64,7 @@
 <div class="savebar"><span class="pl" id="state"></span><button type="button" class="btn-save" id="toggle"></button></div></div></section>
 <form class="cqc hidden" id="f-when" data-f="event_date,event_time,due_date,place" novalidate aria-labelledby="h-when"><div class="cqh"><div><h2 id="h-when">When and where</h2><p class="sub">The auction date and place, and the deadline for quilts.</p></div>
 <div class="savebar"><span class="msg ok hidden" id="ok-when" role="status">Saved</span><button class="btn-save" type="submit">Save</button></div></div>
+<p class="msg ok hidden" id="fromprog" style="margin:0"></p>
 <div class="row2">
 <div><label class="lbl" for="event_date">Auction date</label><input class="field" id="event_date" type="date"></div>
 <div><label class="lbl" for="event_time">Time</label><input class="field" id="event_time" maxlength="80" placeholder="Example: 10 a.m. to 2 p.m."></div>
@@ -119,6 +120,13 @@ QGPCAuction.start({role:'manager'},function(A){
   A.sb.from('auction_events').select('year,page_open,'+F.join(',')).eq('year',A.year).limit(1).then(function(r){
     if(r.error||!r.data.length){Q.say('This page could not be loaded. Please refresh.',true);return;}
     var d=r.data[0];open=!!d.page_open;F.forEach(function(k){$(k).value=d[k]||'';});paint();Q.show('show-sec',true);forms.forEach(function(f){f.classList.remove('hidden');});
+    // A published auction program on Programs & Workshops supplies the date, time and place (supabase/103).
+    A.sb.from('program_months').select('month_on').eq('is_auction',true).eq('status','published').gte('month_on',A.year+'-01-01').lte('month_on',A.year+'-12-01').limit(1).then(function(p){
+      if(p.error||!p.data||!p.data.length)return;
+      ['event_date','event_time','place'].forEach(function(k){$(k).disabled=true;});
+      var n=$('fromprog'),when=new Date(p.data[0].month_on+'T12:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'});
+      n.textContent='The date, time and place come from the '+when+' program on Programs & Workshops. Change them there.';n.classList.remove('hidden');
+    });
   });
 });
 </script>

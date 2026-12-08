@@ -107,6 +107,8 @@
 </div>
 
 <section class="pane" id="pane-prog" role="tabpanel" aria-labelledby="tab-prog">
+<div class="hidden" id="auc-box"><label style="display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600"><input type="checkbox" id="p-auction" style="width:22px;height:22px;margin:0"> This is the quilt auction</label>
+<p class="hint">Once this month is published, its date, time and place are used on the auction pages. Changes made here carry over.</p></div>
 <div class="hrow">
 <div class="left"><h2>Program</h2>
 <div class="tile2"><span>Total cost of the program</span><b id="pc-total">$0.00</b><small>Not shown to members.</small></div></div>
@@ -563,6 +565,8 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('program_chair');}},fu
     setv('ws-level',d.ws_level);setv('ws-kit',d.ws_kit_fee);setv('ws-kitto',d.ws_kit_to);setv('ws-kitdesc',d.ws_kit_desc);setv('ws-desc',d.ws_desc);$('ws-kitguild').checked=!!d.ws_kit_guild;setv('ws-pay',d.ws_pay_url);
     PH.wp=(d.ws_photos||[]).map(function(x){return {path:x.path,blob:null,url:null,alt:x.alt||''};});drawPh('wp');
     $('st-pub').checked=d.status==='published';$('st-draft').checked=d.status!=='published';
+    // auctions are held in odd years
+    $('p-auction').checked=!!d.is_auction;show('auc-box',!!d.is_auction||+String(mkey).slice(0,4)%2===1,'block');
     toggles();
     $('f-del').classList.toggle('hidden',!r);
     $('mat-hint').classList.toggle('hidden',!!r);$('mat-body').classList.remove('hidden');if(r)loadMats();else $('mat-list').appendChild(el('li','hint','No files yet.'));
@@ -599,6 +603,7 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('program_chair');}},fu
     if(site&&!/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(site)){ferr('That website address does not look right. It should look like https://example.org');F('p-site');return;}
     if(pub&&!$('p-title').value.trim()){ferr('Please type the program title before you publish this month.');F('p-title');return;}
     if(pub&&!$('p-date').value){ferr('Please choose the program date before you publish this month.');F('p-date');return;}
+    if(pub&&$('p-auction').checked&&!$('p-time').value.trim()){ferr('Please type the auction\u2019s time before you publish this month.');F('p-time');return;}
     if(has&&pub&&!$('ws-title').value.trim()){ferr('Please type the workshop title, or clear the workshop entries if there is no workshop, before you publish.');F('ws-title');return;}
     var payUrl=fixUrl($('ws-pay').value);
     if(payUrl&&!/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(payUrl)){ferr('That payment link does not look right. It should look like https://example.org');F('ws-pay');return;}
@@ -614,7 +619,7 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('program_chair');}},fu
     var fresh=[];
     Promise.all([uploadAll('pp',fresh),has?uploadAll('wp',fresh):Promise.resolve([])]).then(function(u){
       var v=function(id){return $(id).value.trim()||null;};
-      var rec={month_on:mkey,status:pub?'published':'draft',
+      var rec={month_on:mkey,status:pub?'published':'draft',is_auction:$('p-auction').checked,
         prog_date:v('p-date'),prog_time:v('p-time'),prog_place:v('p-place'),prog_speaker:v('p-speaker'),prog_site:site||null,
         prog_title:v('p-title'),prog_about:v('p-about'),prog_bio:v('p-bio'),
         prog_photos:u[0],
@@ -626,7 +631,7 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('program_chair');}},fu
       sb.from('program_months').upsert(rec,{onConflict:'month_on'}).select().then(function(r){
         if(r.error||!r.data||!r.data.length){
           done();if(fresh.length)sb.storage.from(BUCKET).remove(fresh);
-          ferr('That did not save. Please try again.');return;
+          ferr(r.error&&r.error.code==='23505'?'Another month this year is already ticked as the quilt auction. Untick it there first.':'That did not save. Please try again.');return;
         }
         // The month is saved: remember it, and mark the photos as saved so a second try does not upload them again.
         var oldRow=row;row=r.data[0];fresh=[];
