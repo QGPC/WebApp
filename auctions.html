@@ -36,8 +36,13 @@
 <p class="msg ok hidden" id="hiddennote" style="margin:0">This page is hidden from members. <a href="auction-page-settings.html">Auction Page Admin</a></p>
 <section class="cqc hidden" id="closed"><h2>Nothing to show yet</h2><p>The Auction Chair has not opened this page.</p></section>
 <section class="cqc hidden" id="when" aria-labelledby="when-h"><h2 id="when-h">When and where</h2><p id="whenline" style="font-weight:700"></p><p class="prose" id="place"></p></section>
-<section class="cqc hidden" id="helpday" aria-labelledby="help-h"><h2 id="help-h">Help on auction day</h2><p id="helpline">Sign up for a job on the day of the auction.</p><div class="btns"><a class="nbtn solid" id="helpgo" href="auction-day-signup.html">Volunteer for auction day</a><a class="nbtn hidden" id="helpmanage" href="auction-day-volunteers.html">Manage sign-ups</a></div></section>
-<section class="cqc hidden" id="how" aria-labelledby="how-h"><h2 id="how-h">How to donate a quilt</h2><p class="prose" id="howtext"></p><p id="due" style="font-weight:700"></p><p class="sub hidden" id="nomore"></p><div class="btns" id="donate"><a class="nbtn solid" href="auctions-donate.html">Donate a quilt</a></div></section>
+<section class="hubsec hidden" id="actions" aria-labelledby="act-h"><h2 id="act-h" style="margin:0;font:400 var(--fs-xl) 'Young Serif',Georgia,serif">Take part</h2>
+<div class="ptools">
+<a class="acard hidden" id="donate" href="auctions-donate.html"><img width="44" height="44" src="assets/tiles/auction-donations.svg" alt=""><span class="tx"><b>Donate a quilt</b><span>Send in a quilt for this year&rsquo;s auction</span></span></a>
+<a class="acard hidden" id="helpgo" href="auction-day-signup.html"><img width="44" height="44" src="assets/tiles/auction-volunteers.svg" alt=""><span class="tx"><b>Volunteer for auction day</b><span id="helpline">Sign up for a job on the day of the auction</span></span></a>
+<a class="acard hidden" id="helpmanage" href="auction-day-volunteers.html"><img width="44" height="44" src="assets/tiles/manage-events.svg" alt=""><span class="tx"><b>Manage sign-ups</b><span id="manageline">See and change who does which job on auction day</span></span></a>
+</div></section>
+<section class="cqc hidden" id="how" aria-labelledby="how-h"><h2 id="how-h">How to donate a quilt</h2><p class="prose" id="howtext"></p><p id="due" style="font-weight:700"></p><p class="sub hidden" id="nomore"></p></section>
 <section class="cqc hidden" id="nonmember" aria-labelledby="nm-h"><h2 id="nm-h">Not a Guild member?</h2><p>The Auction Chair and Quilt Entry volunteers can accept quilt donations from non-members. <span id="nm-how">Contact the Guild to arrange it.</span></p></section>
 <section class="cqc hidden" id="works" aria-labelledby="works-h"><h2 id="works-h">How the auction works</h2><p class="prose" id="workstext"></p></section>
 <section class="cqc hidden" id="mine" aria-labelledby="mine-h"><h2 id="mine-h">My donated quilts</h2><ul class="alist" id="mylist"></ul><p class="sub hidden" id="chairline"></p></section>
@@ -94,13 +99,15 @@ function member(){QGPCShell.start({},function(ctx){
       Q.show('hiddennote',!d.open);
       $('howtext').textContent=d.how_donate||'';$('due').textContent=d.due_date?'Quilts are due by '+day(d.due_date)+'.':'';Q.show('how',true);
       var no=d.closed?'Donations for this auction have closed.':(d.mine||[]).length>=10?'You have reached the limit of 10 donated quilts for this auction.':'';
-      $('nomore').textContent=no;Q.show('nomore',!!no);Q.show('donate',!no);
+      $('nomore').textContent=no;Q.show('nomore',!!no);Q.show('donate',!no);tidy();
       var done=(d.mine||[]).some(function(q){return q.status==='accepted';});
       $('chairline').textContent='To change or withdraw an accepted quilt, contact the Auction Chair'+((d.chair||[]).length?': '+d.chair.join(', '):'')+'.';
       Q.show('chairline',done);
       drawMine(d.mine||[]);
     });
   }
+  // The Take part heading shows only when one of its cards does.
+  function tidy(){Q.show('actions',['donate','helpgo','helpmanage'].some(function(i){return !$(i).classList.contains('hidden');}));}
   function drawMine(list){
     var u=$('mylist');u.textContent='';Q.show('mine',list.length>0);
     list.forEach(function(q){
@@ -135,9 +142,9 @@ function member(){QGPCShell.start({},function(ctx){
     if(!join&&!d.manage)return;
     // The Volunteer Coordinator and Auction Chair always get the way to the sheet.
     Q.show('helpmanage',d.manage);Q.show('helpgo',join);
-    if(!join)$('helpline').textContent=d.over?'The auction is over.':'Sign-ups are closed to members.';
+    if(!join)$('manageline').textContent=d.over?'The auction is over. See who did which job.':'Sign-ups are closed to members. See and change the list.';
     if(mine.length)$('helpline').textContent='You are signed up for: '+mine.map(function(j){return j.title;}).join('; ')+'.';
-    Q.show('helpday',true);
+    tidy();
   });
   if(Q.param('sent'))Q.say('Your quilt was sent for review.');
   load();
