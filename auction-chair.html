@@ -15,7 +15,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/site.css?v=20261125a">
 <style>
-.acard.soon{opacity:.65;cursor:default}.acard.soon:hover{transform:none;box-shadow:none;border-color:var(--edge)}.acard.soon em{display:block;font-style:normal;font-weight:700;font-size:var(--fs-sm);color:var(--persimmon-dark)}
+.ptools button.acard{width:100%;font:inherit;text-align:left;cursor:pointer}.ptools button.acard:hover,.ptools button.acard:focus-visible{border-color:var(--cobalt);box-shadow:0 8px 24px rgba(31,36,51,.10)}.ptools button.acard.hidden{display:none}.acard.soon{opacity:.65;cursor:default}.acard.soon:hover{transform:none;box-shadow:none;border-color:var(--edge)}.acard.soon em{display:block;font-style:normal;font-weight:700;font-size:var(--fs-sm);color:var(--persimmon-dark)}
 </style>
 </head><body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -37,16 +37,15 @@
 <p class="msg ok hidden" id="past-note" style="margin:0">This is an earlier auction. It can be viewed but not changed.</p>
 <section aria-labelledby="tools-h" style="display:flex;flex-direction:column;gap:14px"><h2 id="tools-h" style="margin:0;font:400 var(--fs-xl) 'Young Serif',Georgia,serif">Auction tools</h2>
 <div class="ptools">
-<a class="acard" id="vol-card" href="auction-volunteers.html"><img width="44" height="44" src="assets/tiles/auction.svg" alt=""><span class="tx"><b>Auction Volunteers</b><span>Choose who does each task this year</span></span></a>
-<div class="acard soon"><img width="44" height="44" src="assets/tiles/auction.svg" alt=""><span class="tx"><b>Bidder Cards</b><span>Print and manage numbered QR cards</span><em>Coming soon</em></span></div>
-<div class="acard soon"><img width="44" height="44" src="assets/tiles/auction.svg" alt=""><span class="tx"><b>Prepare for Auction</b><span>Check readiness, then lock or unlock data</span><em>Coming soon</em></span></div>
-<div class="acard soon"><img width="44" height="44" src="assets/tiles/auction.svg" alt=""><span class="tx"><b>Reports</b><span>Bidders, unsold quilts, unpaid bidders and payment totals</span><em>Coming soon</em></span></div>
-<div class="acard soon"><img width="44" height="44" src="assets/tiles/auction.svg" alt=""><span class="tx"><b>Clear Practice Data</b><span>Remove this year&rsquo;s trial entries</span><em>Coming soon</em></span></div>
-<div class="acard soon"><img width="44" height="44" src="assets/tiles/auction.svg" alt=""><span class="tx"><b>Volunteer Tasks</b><span>Open any volunteer&rsquo;s page to help out</span><em>Coming soon</em></span></div>
-</div></section>
-<section class="cqc hidden" id="new-sec" aria-labelledby="new-h"><h2 id="new-h" style="margin:0;font:400 var(--fs-xl) 'Young Serif',Georgia,serif">New auction year</h2>
-<div><button type="button" class="nbtn" id="new-btn"></button></div>
-<div class="confirm hidden" id="new-conf"><p id="new-q"></p><div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="nbtn solid" id="new-yes">Yes, start it</button><button type="button" class="nbtn" id="new-no">Cancel</button></div></div></section>
+<a class="acard" id="vol-card" href="auction-volunteers.html"><img width="44" height="44" src="assets/tiles/auction-volunteers.svg" alt=""><span class="tx"><b>Auction Volunteers</b><span>Choose who does each task this year</span></span></a>
+<div class="acard soon"><img width="44" height="44" src="assets/tiles/auction-bidder-cards.svg" alt=""><span class="tx"><b>Bidder Cards</b><span>Print and manage numbered QR cards</span><em>Coming soon</em></span></div>
+<div class="acard soon"><img width="44" height="44" src="assets/tiles/auction-prepare.svg" alt=""><span class="tx"><b>Prepare for Auction</b><span>Check readiness, then lock or unlock data</span><em>Coming soon</em></span></div>
+<div class="acard soon"><img width="44" height="44" src="assets/tiles/auction-reports.svg" alt=""><span class="tx"><b>Reports</b><span>Bidders, unsold quilts, unpaid bidders and payment totals</span><em>Coming soon</em></span></div>
+<div class="acard soon"><img width="44" height="44" src="assets/tiles/auction-clear.svg" alt=""><span class="tx"><b>Clear Practice Data</b><span>Remove this year&rsquo;s trial entries</span><em>Coming soon</em></span></div>
+<div class="acard soon"><img width="44" height="44" src="assets/tiles/auction-tasks.svg" alt=""><span class="tx"><b>Volunteer Tasks</b><span>Open any volunteer&rsquo;s page to help out</span><em>Coming soon</em></span></div>
+<button type="button" class="acard hidden" id="new-card"><img width="44" height="44" src="assets/tiles/auction-new-year.svg" alt=""><span class="tx"><b>New Auction Year</b><span id="new-btn"></span></span></button>
+</div><div class="confirm hidden" id="new-conf"><p id="new-q"></p><div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="nbtn solid" id="new-yes">Yes, start it</button><button type="button" class="nbtn" id="new-no">Cancel</button></div></div></section>
+
 <section class="access" aria-labelledby="access-title"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto;margin-top:2px"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
 <div><h2 id="access-title">Who can use this page</h2><p>The Auction Chair, Administrators and the Superuser.</p></div></section>
 </div>
@@ -69,7 +68,7 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('auction_chair');}},fu
   function show(i,on){$(i).classList.toggle('hidden',!on);}
   function say(t,bad){var n=$('status');n.textContent=t;n.className='msg '+(bad?'err':'ok');n.style.margin='0';}
   function pick(y){
-    $('eyebrow').textContent=y===latest?'Auction':'Auction (view only)';$('year').value=y;show('past-note',y!==latest);show('new-sec',y===latest);
+    $('eyebrow').textContent=y===latest?'Auction':'Auction (view only)';$('year').value=y;show('past-note',y!==latest);show('new-card',y===latest);show('new-conf',false);
     $('vol-card').href='auction-volunteers.html'+(y===latest?'':'?year='+y);
   }
   function load(){
@@ -85,7 +84,7 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('auction_chair');}},fu
     });
   }
   $('year').onchange=function(){pick(+this.value);};
-  $('new-btn').onclick=function(){show('new-conf',true);};
+  $('new-card').onclick=function(){show('new-conf',true);};
   $('new-no').onclick=function(){show('new-conf',false);};
   $('new-yes').onclick=function(){
     var y=next,btn=this;btn.disabled=true;
