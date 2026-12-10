@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Quilters Guild">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=20261118f">
+<link rel="stylesheet" href="assets/css/site.css?v=20261210a">
 <style>
 .ebox{background:#fff;border:1px solid var(--edge);border-radius:14px;padding:22px 22px 20px}
 .ebox h2{margin:0 0 14px;font-size:var(--fs-xl)}
@@ -108,8 +108,8 @@
 </div></footer>
 <script src="assets/js/supabase-js-2.119.0.js"></script>
 <script src="assets/js/config.js?v=20261118f"></script>
-<script src="assets/js/auth.js?v=20261118f"></script>
-<script src="assets/js/shell.js?v=20261118f"></script>
+<script src="assets/js/auth.js?v=20261210a"></script>
+<script src="assets/js/shell.js?v=20261210a"></script>
 <script>
 QGPCShell.start({need:function(c){return c.isAdmin||c.has('president')||c.has('vice_president')||c.has('program_chair');}},function(c){
   var $=function(i){return document.getElementById(i)};
@@ -117,7 +117,6 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('president')||c.has('v
   // only people who can open the President's Page get the link back (the Program Chair cannot)
   var bk=$('back');bk.classList.remove('hidden');
   if(/[?&]from=chair\b/.test(location.search)||!(c.isAdmin||c.has('president')||c.has('vice_president'))){bk.href='program-chair.html';bk.lastChild.nodeValue='Back to Program Chair';}
-  var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
   // Messages appear right under the buttons, where the person is looking.
   function show(t,cls){var n=$('f-status');n.textContent=t;n.className='msg '+cls;n.scrollIntoView({behavior:'smooth',block:'nearest'});}

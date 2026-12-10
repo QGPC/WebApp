@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Quilters Guild">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=20261125a">
+<link rel="stylesheet" href="assets/css/site.css?v=20261210a">
 <style>
 
 
@@ -37,8 +37,6 @@
 a.acard:hover,a.acard:focus-visible{border-color:var(--cobalt)}
 .acard img{flex:0 0 auto;width:44px;height:44px;border-radius:12px;display:block}
 .acard .tx{display:flex;flex-direction:column;gap:4px}.acard .tx b{font-size:var(--fs-lg);font-weight:600}.acard .tx span{font-size:var(--fs-sm);color:var(--muted);line-height:1.45}
-.acard.soon{background:var(--cream);color:var(--muted);cursor:default}.acard.soon img{opacity:.55}
-.acard .cs{font-size:var(--fs-sm);font-weight:700;color:var(--muted-dark);background:var(--sand);border-radius:999px;padding:2px 8px;align-self:flex-start;margin-top:2px;white-space:nowrap}
 </style>
 </head><body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -66,16 +64,15 @@ a.acard:hover,a.acard:focus-visible{border-color:var(--cobalt)}
 </div></footer>
 <script src="assets/js/supabase-js-2.119.0.js"></script>
 <script src="assets/js/config.js?v=20261118f"></script>
-<script src="assets/js/auth.js?v=20261118f"></script>
-<script src="assets/js/shell.js?v=20261118f"></script>
-<script src="assets/js/comfort.js?v=20261118f"></script>
+<script src="assets/js/auth.js?v=20261210a"></script>
+<script src="assets/js/shell.js?v=20261210a"></script>
+<script src="assets/js/comfort.js?v=20261210a"></script>
 <script src="assets/js/role-history.js?v=20261204c"></script>
 <script>
 QGPCShell.start({need:function(c){return c.isAdmin;}},function(ctx){
   var $=function(i){return document.getElementById(i)};
   var C=QGPCComfort,el=C.el;
   document.querySelector('.eyebrow').textContent=ctx.isSuper?'Superuser':'Administrator';
-  // href null = not built yet (shown as "Coming soon", not a link)
   var SECTIONS=[
     {title:'Administrator',cards:[
       ['Manage Notices','manage-notices','notices-manage.html','Post, edit and remove notices.'],
@@ -117,10 +114,9 @@ QGPCShell.start({need:function(c){return c.isAdmin;}},function(ctx){
     if(s.superOnly)h.appendChild(el('span','pl','Superuser only')).style.cssText='background:#FCEEE9;color:#9A3412';
     sec.appendChild(h);var g=el('div','agrid');
     s.cards.forEach(function(c){
-      var a=c[2]?el('a','acard'):el('div','acard soon');if(c[2])a.href=c[2];
+      var a=el('a','acard');a.href=c[2];
       var im=el('img');im.src='assets/tiles/'+c[1]+'.svg';im.alt='';im.width=44;im.height=44;a.appendChild(im);
       var tx=el('span','tx');tx.appendChild(el('b',null,c[0]));tx.appendChild(el('span',null,c[3]));a.appendChild(tx);
-      if(!c[2])a.appendChild(el('span','cs','Coming soon'));
       g.appendChild(a);
     });
     sec.appendChild(g);box.appendChild(sec);

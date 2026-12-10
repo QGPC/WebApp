@@ -34,8 +34,6 @@ a.tile:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(31,36,51,.10)
 .tip{z-index:60;position:absolute;left:50%;top:calc(100% + 10px);transform:translate(-50%,4px);width:max-content;max-width:220px;padding:10px 14px;border-radius:10px;background:#FFFDF8;color:var(--ink);border:1px solid #D9D3C5;font-size:var(--fs-md);font-weight:500;line-height:1.4;text-align:center;white-space:normal;box-shadow:0 10px 28px rgba(15,20,40,.35);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s ease,transform .15s ease,visibility .15s}
 .tip::before{content:"";position:absolute;left:50%;top:-6px;width:12px;height:12px;background:#FFFDF8;border-left:1px solid #D9D3C5;border-top:1px solid #D9D3C5;transform:translateX(-50%) rotate(45deg);border-radius:2px 0 0 0}
 .tile:hover .tip,.tile:focus-visible .tip{opacity:1;visibility:visible;transform:translate(-50%,0)}
-.tip em{display:block;font-style:normal;font-size:var(--fs-sm);font-weight:700;color:var(--persimmon-dark);margin-top:2px}
-.tile.soon{cursor:default}.tile.soon img,.tile.soon .lab{opacity:.7}
 
 /* Banner (matches the mockup) */
 .hst{background-color:#017DB0;background-image:linear-gradient(135deg,rgba(255,255,255,.10) 25%,transparent 25%),linear-gradient(225deg,rgba(255,255,255,.10) 25%,transparent 25%),linear-gradient(45deg,rgba(1,87,174,.55) 25%,transparent 25%),linear-gradient(315deg,rgba(255,255,255,.06) 25%,transparent 25%);background-size:64px 64px;background-position:0 0,0 32px,32px -32px,-32px 0}
@@ -88,8 +86,6 @@ label{font-weight:600}
 
 main{flex:1}
 .page{padding:32px 0}
-table.kv{border-collapse:collapse;width:100%}
-table.kv th,table.kv td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
 
 /* Footer */
 .site-foot{background:var(--cerulean);color:#fff;margin-top:auto}
@@ -116,7 +112,6 @@ button.pill.out{height:44px;padding:0 16px;border:1px solid var(--ink);backgroun
 .role-line{margin:0 0 6px;font-size:var(--fs-md);color:#E6E9F2}.role-line strong{color:#fff}
 .stat-line{margin:0;font-size:var(--fs-md);line-height:1.45;color:#E6E9F2;max-width:560px}
 .signin-btn[aria-disabled="true"]{cursor:default}
-.soon-card{margin:28px 0 16px}.soon-card h2{margin:0 0 6px;font-size:var(--fs-xl)}
 .rec summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 
 /* My Profile */
@@ -175,12 +170,6 @@ button.pill.out{height:44px;padding:0 16px;border:1px solid var(--ink);backgroun
 .sl{font-size:var(--fs-sm);font-weight:600;color:var(--muted)}.sv{font-family:var(--serif);font-size:2.375rem;line-height:1.1;color:var(--cobalt)}
 .mwrap{max-width:1200px;width:100%;margin:0 auto;padding:40px 24px 72px;display:flex;flex-direction:column;gap:24px}
 .mwrap.tools{max-width:1200px;gap:36px;padding-top:32px}
-.bigcard{position:relative;display:flex;align-items:center;gap:16px;min-height:100px;padding:12px 24px 12px 12px;background:#fff;border:1px solid var(--edge);border-radius:16px;text-decoration:none;color:var(--ink);transition:transform .15s ease,box-shadow .15s ease}
-a.bigcard:hover,a.bigcard:focus-visible{transform:translateY(-2px);box-shadow:0 14px 32px rgba(15,20,40,.15)}
-.bigcard img{flex:0 0 auto;border-radius:12px;display:block}
-.bc-t{flex:1 1 auto;display:flex;flex-direction:column;gap:4px}.bc-t b{font-size:var(--fs-lg)}.bc-t.big b{font-size:var(--fs-xl)}
-.bc-t span{font-size:var(--fs-md);color:var(--muted);line-height:1.4}.bc-t.big span{font-size:var(--fs-md)}
-.soonlink{cursor:default;opacity:.85}.soon-tag{font-style:normal;font-weight:700;font-size:var(--fs-sm);color:var(--persimmon-dark);white-space:nowrap}
 .pcard.tight{padding:18px 22px;border-radius:14px;gap:12px}.pcard.tight h2{font-size:var(--fs-xl)}
 .sub.dark{color:var(--muted-dark);margin:0}
 .duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px}
@@ -250,7 +239,6 @@ fieldset.types legend{font-weight:700;font-size:var(--fs-lg);padding:0;margin-bo
 
 /* Membership Database */
 .chip.gray{background:var(--sand-dk);color:var(--muted-dark)}
-.scrolly{max-height:640px;overflow:auto;padding:2px}
 .mform{display:flex;flex-direction:column;gap:16px}.mform h3{margin:8px 0 0}
 .grid3.even{grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))}
 a.acard{text-decoration:none;transition:transform .15s ease,box-shadow .15s ease}

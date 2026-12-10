@@ -17,21 +17,11 @@
     // Follows the "Acting as" choice from the member home page, like QGPCShell does.
     who:function(){
       var none={signedIn:false,full:false,manage:false,roles:[]};
-      return QGPC.session().then(function(s){
-        if(!s)return none;
-        return QGPC.sb.from('members_with_status').select('*').eq('auth_user_id',s.user.id).limit(1).then(function(r){
-          var m=r.data&&r.data[0];if(!m)return {signedIn:true,full:false,manage:false,roles:[]};
-          return QGPC.sb.from('member_roles').select('role_key').eq('member_id',m.id).then(function(rr){
-            var held=(rr.data||[]).map(function(x){return x.role_key;});
-            var pick=null;try{pick=sessionStorage.getItem('qgpc_acting');}catch(e){}
-            if(pick&&pick!=='member'&&held.indexOf(pick)<0)pick=null;
-            if(!held.length)pick=null;
-            var roles=pick?(pick==='member'?[]:[pick]):held;
-            var has=function(k){return roles.indexOf(k)>-1;};
-            var adm=has('superuser')||has('administrator');
-            return {signedIn:true,member:m,roles:roles,full:adm||m.status==='active'||m.status==='grace',manage:adm||has('comfort_quilts_chair')};
-          });
-        });
+      return QGPC.me().then(function(me){
+        if(!me.session)return none;
+        var m=me.member;if(!m)return {signedIn:true,full:false,manage:false,roles:[]};
+        var a=QGPC.acting(me.held);
+        return {signedIn:true,member:m,roles:a.roles,full:a.isAdmin||m.status==='active'||m.status==='grace',manage:a.isAdmin||a.has('comfort_quilts_chair')};
       });
     },
     // Signed links for files in the private bucket: returns {path: url}

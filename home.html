@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Quilters Guild">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=20261201a">
+<link rel="stylesheet" href="assets/css/site.css?v=20261210a">
 <style>
 .hcard{margin:28px 0 16px}.hcard-h{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px}.hcard-h h2{margin:0;font-size:var(--fs-xl)}
 #todo-card.min .hcard-h,#actodo-card.min .hcard-h{margin:0}
@@ -145,8 +145,9 @@ ul.evl h3{margin:0;font-size:var(--fs-lg)}ul.evl .sub{font-size:var(--fs-md);col
 </div></footer>
 <script src="assets/js/supabase-js-2.119.0.js"></script>
 <script src="assets/js/config.js?v=20261118f"></script>
-<script src="assets/js/auth.js?v=20261118f"></script>
+<script src="assets/js/auth.js?v=20261210a"></script>
 <script src="assets/js/newbadge.js?v=20261118f"></script>
+<script src="assets/js/tilebar.js?v=20261210a"></script>
 <script src="assets/js/special-notices.js?v=20261118f"></script>
 <script src="assets/js/board-todos.js?v=20261208b"></script>
 <script src="assets/js/todo-card.js?v=20261203b"></script>
@@ -155,76 +156,27 @@ ul.evl h3{margin:0;font-size:var(--fs-lg)}ul.evl .sub{font-size:var(--fs-md);col
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)};
-  var T=function(f){return 'assets/tiles/'+f+'.svg'};
-  var TIPS={"Board Meeting": "Agendas, minutes, financial reports and To-Do items for the Board.", "Programs & Workshops": "Get details about our programs and workshops planned for each month.", "Comfort Quilts": "Our outreach program. Learn about the organizations we support and get easy patterns.", "Stars and Stitches": "Our Stars and Stitches outreach program. See what is needed and the organizations we support.", "Bees": "Small groups that meet to sew together. Find one to join.", "Publicity Chair": "Edit the In the News page and post to What\u2019s New.", "Retreats": "See our retreats by year: dates, place, cost, and register.", "Our Community": "Sunshine & Shadows and other ways we care for each other.", "About our Guild": "Learn the purpose and history of our Guild.", "Newsletters": "Read the current newsletter and past issues.", "Block of the Month": "Sew along with the Guild. See the quilt and open each month\u2019s block pattern.", "BOM Coordinator": "Add the quilt photo, name and description, and a PDF for each month.", "Comfort Quilts Chair": "Update the Comfort Quilts page.", "Stars and Stitches Chair": "Update the Stars and Stitches page.", "Auction Tasks": "For this year's auction volunteers: quilts, bidders, bids, checkout and delivery.", "Auctions": "For all members: the auction date, how to donate a quilt, and the quilts donated.", "Auction Chair": "For whoever runs the auction: choose volunteers, open bidding and see reports.", "Beekeeper": "Update the list of bees.", "Workshop Registrations": "See who signed up for workshops and accept registrations.", "Program Chair": "Plan each month\u2019s program and workshop, update where and when we meet, and email all members.", "Quilt Show Chair": "Show or hide the Quilt Show card, and edit its message and photos.", "Sunshine & Shadows Review": "Approve or decline notes from members.", "Membership Chair": "Review new member requests and manage the membership database.", "Newsletter Chair": "Add, edit and delete newsletters.", "President\u2019s Page": "Post and edit Special Notices.", "Manage Notices": "Post, change and remove the notices on this page.", "Roles & Permissions": "Choose who holds each Guild role and what each role can edit."};
-  // href null = page not built yet. Fill these in as pages are built.
-  var PUBLIC=[{l:'Programs & Workshops',i:'programs-and-workshops',href:'programs.html'},{l:'Comfort Quilts',i:'comfort-quilts',href:'comfort-quilts.html'},{l:'Stars and Stitches',i:'stars-and-stitches',href:'stars-and-stitches.html'},{l:'Our Community',i:'our-community',href:'our-community.html'},{l:'About our Guild',i:'about-our-guild',href:'about-guild.html'}];
-  var MEMBER=[{l:'Programs & Workshops',i:'programs-and-workshops',href:'programs.html'},{l:'Newsletters',i:'newsletters',href:'newsletters.html'},{l:'Block of the Month',i:'block-of-the-month',href:'block-of-the-month.html'},{l:'Member Directory',i:'member-directory',href:'directory.html'},{l:'Comfort Quilts',i:'comfort-quilts',href:'comfort-quilts.html'},{l:'Stars and Stitches',i:'stars-and-stitches',href:'stars-and-stitches.html'},{l:'Our Community',i:'our-community',href:'our-community.html'},{l:'Bees',i:'bees',href:'bees.html'},{l:'Retreats',i:'retreats',href:'retreats.html'},{l:'Auctions',i:'auctions',href:'auctions.html'},{l:'About our Guild',i:'about-our-guild',href:'about-guild.html'}];
-  var JOBS=[
-    {l:'Board Meeting',i:'board',href:'board.html',r:[],board:1},
-    {l:'Membership Chair',i:'membership',href:'membership.html',r:['membership_chair','superuser']},
-    {l:'President’s Page',i:'presidents-page',href:'presidents-page.html',r:['president','vice_president'],adm:1},
-    {l:'Newsletter Chair',i:'newsletter-manager',href:'newsletter-manager.html',r:['newsletter_chair'],adm:1},
-    {l:'Sunshine & Shadows Review',i:'sunshine-and-shadows-review',href:'sunshine-review.html',r:['sunshine_shadows_chair'],adm:1},
-    {l:'Comfort Quilts Chair',i:'comfort-quilts-manager',href:'comfort-manager.html',r:['comfort_quilts_chair'],adm:1},
-    {l:'Stars and Stitches Chair',i:'stars-and-stitches-manager',href:'stars-manager.html',r:['stars_and_stitches_chair'],adm:1},
-    {l:'Beekeeper',i:'bees-manager',href:'bees-manage.html',r:['beekeeper'],adm:1},
-    {l:'BOM Coordinator',i:'block-of-the-month-manager',href:'block-of-the-month-manage.html',r:['bom_chair'],adm:1},
-    {l:'Workshop Registrations',i:'workshop-registrations',href:'workshop-registrations.html',r:['workshop_chair'],adm:1},
-    {l:'Program Chair',i:'program-planning',r:['program_chair'],adm:1,href:'program-chair.html'},
-    {l:'Publicity Chair',i:'about',href:'publicity-chair.html',r:['publicity_chair'],adm:1},
-    {l:'Retreat Chair',i:'retreats',href:'retreats-manage.html',r:['retreats_chair'],adm:1},
-    {l:'Auction Tasks',i:'auction',href:'auction.html',r:[],auc:1},
-    {l:'Auction Chair',i:'auction-chair',href:'auction-chair.html',r:['auction_chair'],adm:1},
-    {l:'Site Administration',i:'site-administration',href:'admin.html',r:[],adm:1}];
-  var PER_BAR=14;
-  function tile(t){
-    var li=document.createElement('li'),e=document.createElement(t.href?'a':'span');
-    e.className='tile'+(t.href?'':' soon'); if(t.href)e.href=t.href; else e.tabIndex=0;
-    var im=document.createElement('img');im.src=T(t.i);im.alt='';im.width=34;im.height=34;e.appendChild(im);
-    var lab=document.createElement('span');lab.className='lab';lab.textContent=t.l;e.appendChild(lab);
-    if(t.isNew&&!t.badge){var nb=document.createElement('span');nb.className='badge';nb.textContent='New';nb.setAttribute('aria-label','New: something has changed on this page');e.appendChild(nb);}
-    if(t.badge){var bd=document.createElement('span');bd.className='badge';bd.textContent=t.badge;bd.setAttribute('aria-label',t.badge+' '+(t.badgeLabel||(t.badge===1?'request waiting':'requests waiting')));e.appendChild(bd);}
-    var tip=TIPS[t.l]||'';
-    if(tip||!t.href){var tp=document.createElement('span');tp.className='tip';tp.setAttribute('role','tooltip');tp.appendChild(document.createTextNode(tip));
-      if(!t.href){var em=document.createElement('em');em.textContent='Coming soon';tp.appendChild(em);}
-      e.appendChild(tp);}
-    li.appendChild(e);return li;
-  }
-  function fill(id,list){var u=$(id);u.textContent='';list.forEach(function(t){u.appendChild(tile(t));});}
+  var tiles=QGPCTiles;
   function fail(t){$('hello').textContent='Member home';var n=$('note');n.textContent=t;n.classList.remove('hidden');}
   $('out').addEventListener('click',function(){QGPC.signOut().then(function(){location.href='index.html';});});
-  $('more-btn').addEventListener('click',function(){
-    var o=$('more-areas').classList.toggle('hidden')===false;
-    this.setAttribute('aria-expanded',o?'true':'false');
-    $('more-chev').setAttribute('d',o?'M6 15l6-6 6 6':'M6 9l6 6 6-6');
-    this.firstChild.nodeValue=o?'Less ':'More ';
-  });
+  tiles.wireMore();
   QGPC.session().then(function(s){
     if(!s){location.href='index.html';return;}
     return Promise.all([
-      QGPC.sb.from('members_with_status').select('*').eq('auth_user_id',s.user.id).limit(1),
+      QGPC.me(),
       QGPC.sb.from('roles').select('role_key,label'),
-      QGPC.sb.from('site_config').select('renewals_open').limit(1),
       QGPC.sb.rpc('my_renewal_status'),
       QGPC.sb.rpc('auction_my_roles'),
       QGPC.sb.rpc('auction_page_open')
     ]).then(function(res){
-      var r=res[0];
-      if(r.error||!r.data||!r.data.length){fail('You are signed in, but no membership record is linked to this account yet. Please contact the Membership Chair.');fill('tilebar',PUBLIC);return;}
-      var m=r.data[0], labels={};
+      var me=res[0],m=me.member;
+      if(!m){fail('You are signed in, but no membership record is linked to this account yet. Please contact the Membership Chair.');tiles.show(tiles.PUBLIC);return;}
+      var labels={};
       (res[1].data||[]).forEach(function(x){labels[x.role_key]=x.label;});
-      var rs=res[3]&&res[3].data;var showRenew=!!(rs&&rs.has_member&&rs.open&&!rs.already);
-      return QGPC.sb.from('member_roles').select('role_key').eq('member_id',m.id).then(function(rr){
-        var held=(rr.data||[]).map(function(x){return x.role_key;});
-        // "Acting as": the person can view the home page as one role, or as a plain member.
-        // This only changes what this page shows; the database rules always follow what the person really holds.
-        var pick=null;try{pick=sessionStorage.getItem('qgpc_acting');}catch(e){}
-        if(pick&&pick!=='member'&&held.indexOf(pick)<0)pick=null;
-        if(held.length===0)pick=null;
-        var roles=pick?(pick==='member'?[]:[pick]):held;
-        var has=function(k){return roles.indexOf(k)>-1;};
-        var isAdm=has('superuser')||has('administrator');
+      var rs=res[2]&&res[2].data;var showRenew=!!(rs&&rs.has_member&&rs.open&&!rs.already);
+        var held=me.held;
+        // "Acting as": the person can view the home page as one role, or as a plain member (see QGPC.acting).
+        var who=QGPC.acting(held),pick=who.pick,roles=who.roles,has=who.has,isAdm=who.isAdmin;
         QGPC.maintenanceGate(held);
         var st=m.status;
         var full=isAdm||st==='active'||st==='grace';   // Inactive members are treated like visitors
@@ -264,56 +216,25 @@ ul.evl h3{margin:0;font-size:var(--fs-lg)}ul.evl .sub{font-size:var(--fs-md);col
             });
           }
         }
-        // The Auctions tile shows once the Auction Chair opens the page (always for those who manage the auction).
-        if(!(res[5]&&res[5].data===true)&&!isAdm&&!has('auction_chair'))MEMBER=MEMBER.filter(function(t){return t.l!=='Auctions';});
-        var jobs=!full?[]:JOBS.filter(function(j){
-          if(j.only)return has('superuser');
-          if(j.auc)return isAdm||has('auction_chair')||!!(res[4]&&res[4].data&&res[4].data.length);   // this year's volunteers, and those who manage the auction
-          if(j.board)return isAdm||roles.some(function(k){return k!=='superuser'&&k!=='administrator'&&k!=='bom_chair';});
-          if(isAdm&&(j.adm||(j.r.indexOf('superuser')>-1&&has('superuser'))))return true;
-          return j.r.some(has);
-        });
-        var mt=jobs.filter(function(j){return j.l==='Membership Chair';})[0];
-        var pending=mt?QGPC.sb.from('membership_requests').select('id',{count:'exact',head:true}).in('status',['new','paid']).then(function(r){mt.badge=(!r.error&&r.count>0)?r.count:0;}):Promise.resolve();
-        var cq=jobs.filter(function(j){return j.l==='Comfort Quilts Chair';})[0];
-        var pend2=cq?QGPC.sb.rpc('comfort_chair_counts').then(function(r){var d=r&&r.data;if(Array.isArray(d))d=d[0];var n=(!r.error&&d)?(d.new_quilts||0)+(d.new_kits||0):0;cq.badge=n;cq.badgeLabel='new claims';}):Promise.resolve();
-        var pp=jobs.filter(function(j){return j.l==='Stars and Stitches Chair';})[0];
-        var pend8=pp?QGPC.sb.rpc('stars_chair_counts').then(function(r){var d=r&&r.data;if(Array.isArray(d))d=d[0];var n=(!r.error&&d)?(d.new_quilts||0)+(d.new_kits||0):0;pp.badge=n;pp.badgeLabel='new claims';}):Promise.resolve();
-        var sr=jobs.filter(function(j){return j.l==='Sunshine & Shadows Review';})[0];
-        var pend3=sr?QGPC.sb.rpc('sunshine_pending_count').then(function(r){sr.badge=(!r.error&&r.data>0)?r.data:0;sr.badgeLabel='notes waiting';}):Promise.resolve();
-        var rt=jobs.filter(function(j){return j.l==='Retreat Chair';})[0];
-        var pend10=rt?QGPC.sb.from('retreat_registrations').select('id',{count:'exact',head:true}).eq('seen_by_chair',false).then(function(r){var n=(!r.error&&r.count>0)?r.count:0;rt.badge=n;rt.badgeLabel=n===1?'new registration':'new registrations';}):Promise.resolve();
-        var ac=jobs.filter(function(j){return j.l==='Auction Chair';})[0];
-        // Quilt Entry volunteers review donations too; the count goes on their Auction Tasks tile (unless the Chair tile already has it).
-        var at=!ac&&res[4]&&res[4].data&&res[4].data.indexOf('quilt')>-1?jobs.filter(function(j){return j.l==='Auction Tasks';})[0]:null;
-        if(at)ac=at;
-        var pend11=ac?QGPC.sb.rpc('auction_donation_list').then(function(r){var n=(!r.error&&r.data)?r.data.length:0;ac.badge=n;ac.badgeLabel=n===1?'donated quilt to review':'donated quilts to review';}):Promise.resolve();
-        var sa=jobs.filter(function(j){return j.l==='Site Administration';})[0];
-        // Reports waiting show on Site Administration (with the backup reminder, if one is due)
-        var reports=0,pend5=(isAdm&&sa)?QGPC.sb.rpc('reported_messages_waiting').then(function(r){reports=(!r.error&&r.data>0)?r.data:0;}):Promise.resolve();
-        var pend7=(isAdm&&sa)?QGPC.sb.rpc('backup_status').then(function(r){
-          var d=r&&r.data;if(r.error||!d||!d.due)return;
-          sa.badge='!';sa.badgeLabel='a backup is due';
-          var n=d.days_until_due,c=$('backup-card');
-          $('backup-txt').textContent=d.never?'No backup of the site has been made yet. A Superuser or Administrator can make one on the Backups page.':'A backup was due '+(n<0?(-n)+' day'+(n===-1?'':'s')+' ago':'today')+'. The last one was made '+new Date(d.last_at).toLocaleDateString([], {timeZone:'America/Chicago',year:'numeric',month:'long',day:'numeric'})+'. It takes about a minute on the Backups page, and a backup made by anyone clears this reminder for everyone.';
-          c.classList.remove('hidden');
-        }):Promise.resolve();
-        // Board roles not yet confirmed for this year: a card and a mark on Site Administration
-        var roleYear=0,pend9=(isAdm&&sa)?QGPC.sb.rpc('role_year_status').then(function(r){
-          var d=r&&r.data;if(r.error||!d||d.confirmed)return;
-          roleYear=d.year;$('roles-h').textContent='Update board roles for '+d.year+', then confirm';$('roles-go').textContent='Review and confirm '+d.year;
-          $('roles-card').classList.remove('hidden');
-        }):Promise.resolve();
+        var aucRoles=(res[3]&&res[3].data)||[];
+        var jobs=tiles.jobs(who,full,aucRoles),member=tiles.member(who,!!(res[4]&&res[4].data===true));
+        // Badges and "New" pills, plus the two reminder cards Administrators get on this page.
+        var counted=tiles.badges({jobs:jobs,member:member,full:full,isAdmin:isAdm,aucRoles:aucRoles,
+          onBackupDue:function(d){
+            var n=d.days_until_due,c=$('backup-card');
+            $('backup-txt').textContent=d.never?'No backup of the site has been made yet. A Superuser or Administrator can make one on the Backups page.':'A backup was due '+(n<0?(-n)+' day'+(n===-1?'':'s')+' ago':'today')+'. The last one was made '+new Date(d.last_at).toLocaleDateString([], {timeZone:'America/Chicago',year:'numeric',month:'long',day:'numeric'})+'. It takes about a minute on the Backups page, and a backup made by anyone clears this reminder for everyone.';
+            c.classList.remove('hidden');
+          },
+          // Board roles not yet confirmed for this year
+          onRoleYear:function(d){
+            $('roles-h').textContent='Update board roles for '+d.year+', then confirm';$('roles-go').textContent='Review and confirm '+d.year;
+            $('roles-card').classList.remove('hidden');
+          }});
         var pend6=full?QGPC.sb.rpc('unread_message_count').then(function(r){var n=(!r.error&&r.data>0)?r.data:0;var b=$('msg-badge');b.textContent=n;b.classList.toggle('hidden',!n);b.setAttribute('aria-label',n+' unread '+(n===1?'message':'messages'));}):Promise.resolve();
         if(full)$('msg-pill').classList.remove('hidden');
-        var NEWKEYS={'Programs & Workshops':['programs'],'Block of the Month':['bom'],'Newsletters':['newsletters'],'Member Directory':['directory'],'Comfort Quilts':['comfort'],'Stars and Stitches':['stars'],'Our Community':['sunshine','news'],'Retreats':['retreats'],'Bees':['bees'],'About our Guild':['about']};
-        var pend4=full?QGPCNew.me().then(QGPCNew.keys).then(function(nk){MEMBER.forEach(function(t){t.isNew=(NEWKEYS[t.l]||[]).some(function(k){return nk[k];});});}):Promise.resolve();
-        return Promise.all([pending,pend2,pend3,pend4,pend5,pend6,pend7,pend8,pend9,pend10,pend11]).then(function(){
-        if(reports){sa.badgeLabel=(reports===1?'report waiting':'reports waiting')+(sa.badge?', and a backup is due':'');sa.badge=reports;}
-        if(roleYear){sa.badgeLabel=sa.badge?sa.badgeLabel+', and board roles need confirming':'board roles need confirming';sa.badge=sa.badge||'!';}
-        var all=jobs.concat(full?MEMBER:PUBLIC),bar=(isAdm&&full)?jobs.length:PER_BAR;   // Superuser/Administrators: every member tile sits under More
-        fill('tilebar',all.slice(0,bar));
-        if(all.length>bar){fill('more-areas',all.slice(bar));$('more-btn').classList.remove('hidden');}
+        return Promise.all([counted,pend6]).then(function(){
+        // Superuser/Administrators: every member tile sits under More
+        tiles.show(jobs.concat(full?member:tiles.PUBLIC),(isAdm&&full)?jobs.length:tiles.PER_BAR);
         var canPost=isAdm||has('president')||has('vice_president')||has('publicity_chair');
         QGPCSpecial.show({members:full});
         // Board To-Do List card, shared with the Board page.
@@ -511,7 +432,6 @@ ul.evl h3{margin:0;font-size:var(--fs-lg)}ul.evl .sub{font-size:var(--fs-md);col
         if(!full){$('btn-events').classList.add('hidden');$('btn-new').classList.add('hidden');}
         if(showRenew)$('btn-renew').classList.remove('hidden');   // Inactive members can renew too
         });
-      });
     });
   });
 })();

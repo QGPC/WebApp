@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Quilters Guild">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=20261118f">
+<link rel="stylesheet" href="assets/css/site.css?v=20261210a">
 <style>
 .pstep{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .pstep h2{margin:0;font:400 var(--fs-2xl) 'Young Serif',Georgia,serif;text-align:center;flex:1 1 200px}
@@ -195,8 +195,8 @@ ul.matl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;ga
 <script src="assets/js/return-link.js?v=20261205b"></script>
 <script src="assets/js/supabase-js-2.119.0.js"></script>
 <script src="assets/js/config.js?v=20261118f"></script>
-<script src="assets/js/auth.js?v=20261118f"></script>
-<script src="assets/js/tilebar.js?v=20261208m"></script>
+<script src="assets/js/auth.js?v=20261210a"></script>
+<script src="assets/js/tilebar.js?v=20261210a"></script>
 <script src="assets/js/format.js?v=20261118f"></script>
 <script src="assets/js/newbadge.js?v=20261118f" data-page="programs"></script>
 <script>
@@ -231,7 +231,6 @@ ul.matl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;ga
   function shortDate(d){var p=d.split('-');return MON[+p[1]-1].slice(0,3)+' '+(+p[2]);}
   function mk(y,m){return y+'-'+(m<10?'0':'')+m;}
   function split(k){return [+k.slice(0,4),+k.slice(5,7)];}
-  function step(k,n){var p=split(k),i=p[0]*12+(p[1]-1)+n;return mk(Math.floor(i/12),i%12+1);}
 
   // planners get buttons (follows "Acting as")
   var who={signedIn:false,member:null,planner:false,manager:false};

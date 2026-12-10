@@ -29,11 +29,40 @@
     }
   };
 
+  // The signed-in person: session, membership record and the roles really held. Read once per page and
+  // shared by shell.js, tilebar.js, comfort.js, stars.js and the member home page.
+  var meOnce = null;
+  window.QGPC.me = function(){
+    if (!meOnce) meOnce = window.QGPC.session().then(function(s){
+      if (!s) return { session: null, member: null, held: [] };
+      return sb.from('members_with_status').select('*').eq('auth_user_id', s.user.id).limit(1).then(function(r){
+        var m = (!r.error && r.data && r.data[0]) || null;
+        if (!m) return { session: s, member: null, held: [] };
+        return sb.from('member_roles').select('role_key').eq('member_id', m.id).then(function(rr){
+          return { session: s, member: m, held: (rr.data || []).map(function(x){ return x.role_key; }) };
+        });
+      });
+    });
+    return meOnce;
+  };
+
+  // "Acting as" (chosen on the member home page, kept for this browser tab only): pages behave as if the
+  // person holds only that role, or none for "Member". Database rules always follow the roles really held.
+  window.QGPC.acting = function(held){
+    var pick = null; try { pick = sessionStorage.getItem('qgpc_acting'); } catch (e) {}
+    if (pick && pick !== 'member' && held.indexOf(pick) < 0) pick = null;
+    if (!held.length) pick = null;
+    var roles = pick ? (pick === 'member' ? [] : [pick]) : held;
+    var has = function(k){ return roles.indexOf(k) > -1; };
+    return { pick: pick, roles: roles, has: has, isAdmin: has('superuser') || has('administrator') };
+  };
+
   // While a Superuser restores a backup, everyone else is sent to the "being restored" page.
   // Superusers are never blocked. Call with the roles the person really holds.
-  window.QGPC.maintenanceGate = function(held){
+  // "started" is an optional read of site_config.maintenance that the caller already has under way.
+  window.QGPC.maintenanceGate = function(held, started){
     if (held && held.indexOf('superuser') > -1) return Promise.resolve(false);
-    return sb.from('site_config').select('maintenance').limit(1).then(function(r){
+    return (started || sb.from('site_config').select('maintenance').limit(1)).then(function(r){
       var on = !!(r && r.data && r.data[0] && r.data[0].maintenance === true);
       if (on) location.replace('maintenance.html');
       return on;
