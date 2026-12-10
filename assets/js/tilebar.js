@@ -58,6 +58,10 @@ window.QGPCTiles=(function(){
     if(auctionOpen||who.isAdmin||who.has('auction_chair'))return MEMBER;
     return MEMBER.filter(function(t){return t.l!=='Auctions';});
   }
+  // Tiles for visitors and inactive members; Auctions is added while the Auction Chair has the page open.
+  function visitor(auctionOpen){
+    return auctionOpen?PUBLIC.concat([{l:'Auctions',i:'auctions',href:'auctions.html'}]):PUBLIC;
+  }
   // The job tiles for this person. who = what QGPC.acting() returns.
   function jobs(who,full,aucRoles){
     var has=who.has,isAdm=who.isAdmin;
@@ -99,7 +103,7 @@ window.QGPCTiles=(function(){
       if(roleYear){sa.badgeLabel=sa.badge?sa.badgeLabel+', and board roles need confirming':'board roles need confirming';sa.badge=sa.badge||'!';}
     });
   }
-  return {PUBLIC:PUBLIC,PER_BAR:PER_BAR,show:show,wireMore:wireMore,member:member,jobs:jobs,badges:badges};
+  return {PUBLIC:PUBLIC,PER_BAR:PER_BAR,show:show,wireMore:wireMore,member:member,visitor:visitor,jobs:jobs,badges:badges};
 })();
 
 // The tile bar for pages other than Home (the same tiles, order, role rules, pills and badges).
@@ -157,9 +161,8 @@ window.QGPCTiles=(function(){
       b.setAttribute('aria-label',n+' unread '+(n===1?'message':'messages'));
     }));
   }
-  // Visitors get an Auctions tile while the Auction Chair has the page open.
   function showPublic(){
-    var go=function(r){show(r&&r.data===true?tiles.PUBLIC.concat([{l:'Auctions',i:'auctions',href:'auctions.html'}]):tiles.PUBLIC);};
+    var go=function(r){show(tiles.visitor(!!(r&&r.data===true)));};
     Promise.resolve(sb.rpc('auction_page_open')).then(go,function(){go();});
   }
   QGPC.me().then(function(me){
