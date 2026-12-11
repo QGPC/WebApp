@@ -53,7 +53,7 @@
 <main id="main">
 <section class="banner hst" aria-labelledby="pg-title"><div class="banner-in" style="padding:32px 24px 40px;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap">
 <div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0;max-width:640px"><span class="eyebrow">Stars and Stitches Chair</span>
-<h1 id="pg-title" style="margin:0">Pattern Library</h1><p class="stat-line" id="lead">Add, replace and remove the patterns members can download. Each pattern needs a PDF and a photo of the finished quilt.</p></div>
+<h1 id="pg-title" style="margin:0">Pattern Library</h1><p class="stat-line" id="lead">Add, replace and remove the patterns members can use. Each pattern needs a PDF or a web link, and a photo of the finished quilt.</p></div>
 
 </div></section>
 <div class="mwrap" style="max-width:1200px;gap:22px" id="content">
@@ -62,12 +62,12 @@
 <div class="toplinks"><a class="nbtn" href="stars-patterns.html?back=stars-pattern-manage">See the Pattern Library &rarr;</a></div>
 <section class="blue-note hidden" id="newkits" aria-live="polite"><div><h2 id="nk-t" style="margin:0;font:400 var(--fs-lg)/1.2 var(--serif)"></h2><ul id="nk-list"></ul></div><button class="nbtn" id="nk-seen" type="button">Mark all as seen</button></section>
 <p id="status" class="msg hidden" role="status" aria-live="polite" style="margin:0"></p>
-<section class="cqc" aria-labelledby="pt"><div class="cqh"><div><h2 id="pt">Patterns</h2><p class="sub">Each pattern needs a PDF and a photo of the finished quilt. Press Save on a pattern after you change it.</p></div>
+<section class="cqc" aria-labelledby="pt"><div class="cqh"><div><h2 id="pt">Patterns</h2><p class="sub">Each pattern needs a PDF or a web link, and a photo of the finished quilt. Press Save on a pattern after you change it.</p></div>
 <button class="btn-save" id="add" type="button">Add a pattern</button></div>
 <p id="loading" role="status" style="margin:0">Loading&hellip;</p>
 <p class="empty hidden" id="none">No patterns yet. Choose &ldquo;Add a pattern&rdquo; to start the library.</p>
 <div id="list" style="display:flex;flex-direction:column;gap:16px"></div></section>
-<section class="infobox"><div><h2>Who can use this page</h2><p>The Stars and Stitches Chair, Administrators and the Superuser. Members see a &ldquo;Kits available&rdquo; button on a pattern when the number of kits is more than 0, and can claim one kit each. Photos are shrunk to a web size when you upload them. Keep the original PDF and photo in the Guild&rsquo;s Drive folder.</p></div></section>
+<section class="infobox"><div><h2>Who can use this page</h2><p>The Stars and Stitches Chair, Administrators and the Superuser. Members see a &ldquo;Kits available&rdquo; button on a pattern when the number of kits is more than 0, and can claim one kit each. Photos are shrunk to a web size when you upload them. Keep the original PDF and photo in the Guild&rsquo;s Drive folder. For a web link, use a photo the Guild has permission to show, and open the link now and then to check that it still works.</p></div></section>
 </div>
 </main>
 <footer class="site-foot"><div class="wrap">
@@ -104,6 +104,10 @@ QGPCShell.start({need:function(c){return c.has('stars_and_stitches_chair')||c.is
     nw.forEach(function(c){var li=el('li');var a=el('strong',null,c.member_name||'A member');li.appendChild(a);li.appendChild(document.createTextNode(' claimed a kit of '));li.appendChild(el('strong',null,c.pattern_name));li.appendChild(document.createTextNode(' ('+(c.size_name||'size not set')+', '+c.level+') on '+C.nice(c.claimed_at)+'.'));ul.appendChild(li);});
   }
   $('nk-seen').onclick=function(){sb.rpc('stars_kits_mark_seen').then(function(r){if(r.error)say('That did not work. Please try again.',true);else{say('Marked as seen.');load();}});};
+  // A usable https address, tidied up, or null
+  function webLink(v){
+    try{var u=new URL(v.trim());return u.protocol==='https:'&&u.hostname.indexOf('.')>0&&!u.username&&!u.password&&u.href.length<=500?u.href:null;}catch(e){return null;}
+  }
   function field(label,node){var d=el('div'),l=el('label','lbl',label);d.appendChild(l);d.appendChild(node);return d;}
   function card(p){
     var isNew=!p.id,st={photo:null,pdf:null};
@@ -145,10 +149,27 @@ QGPCShell.start({need:function(c){return c.has('stars_and_stitches_chair')||c.is
     if(mine.some(function(c){return !c.seen_by_chair;})){var t=el('span','pl new','New claim');t.style.marginLeft='8px';cl.insertBefore(t,cl.children[1]||null);}
     right.appendChild(cl);
     right.appendChild(el('div','cl3','“Kits available” is how many kits are on the shelf. Press Hand out when you give a claimed kit to a member and this number goes down by 1. Members see a “Kits available” button while this number is more than the kits already claimed.'));
-    // PDF
+    // The pattern itself: a PDF or a web link, never both
+    var kind=el('fieldset');kind.style.cssText='border:0;padding:0;margin:0;min-width:0';
+    kind.appendChild(el('legend','lbl','Where is the pattern?'));
+    var grp='k'+Math.random().toString(36).slice(2),picks=el('div');picks.style.cssText='display:flex;flex-wrap:wrap;gap:20px';
+    function choice(text,on){var l=el('label'),r=el('input');r.type='radio';r.name=grp;r.checked=on;l.style.cssText='display:flex;align-items:center;gap:8px;min-height:44px';l.appendChild(r);l.appendChild(document.createTextNode(text));picks.appendChild(l);return r;}
+    var usePdf=choice('PDF file',!p.link_url),useLink=choice('Web link',!!p.link_url);
+    kind.appendChild(picks);right.appendChild(kind);
     var pdfRow=el('div'),pdl=el('label','nbtn filebtn',p.pdf_path?'Replace the PDF':'Choose the PDF'),pdi=el('input');pdi.type='file';pdi.accept='application/pdf';pdl.appendChild(pdi);
     var pdn=el('div','cl3',p.pdf_path?'PDF: '+C.shownName(p.pdf_path):'No PDF chosen');pdn.style.margin='6px 0 0';
     pdfRow.appendChild(pdl);pdfRow.appendChild(pdn);right.appendChild(pdfRow);
+    var lk=el('input','field');lk.type='url';lk.maxLength=500;lk.value=p.link_url||'';lk.placeholder='https://';lk.id=grp+'u';
+    var linkRow=field('Web address of the pattern',lk);linkRow.firstChild.htmlFor=lk.id;
+    var ln=el('div','cl3','Paste the full address, starting with https://. Members open it in a new tab.');ln.style.margin='6px 0 0';linkRow.appendChild(ln);right.appendChild(linkRow);
+    var swap=el('div','cl3');right.appendChild(swap);
+    function showKind(){
+      var link=useLink.checked;
+      pdfRow.classList.toggle('hidden',link);linkRow.classList.toggle('hidden',!link);
+      var t=link&&p.pdf_path?'Saving removes the saved PDF.':(!link&&p.link_url?'Saving removes the saved web link.':'');
+      swap.textContent=t;swap.classList.toggle('hidden',!t);
+    }
+    usePdf.onchange=useLink.onchange=showKind;showKind();
     pdi.onchange=function(){var f=pdi.files[0];if(!f)return;if(f.type!=='application/pdf'&&!/\.pdf$/i.test(f.name)){say('That file is not a PDF.',true);pdi.value='';return;}if(f.size>20*1024*1024){say('That PDF is larger than 20 MB. Please make it smaller and try again.',true);pdi.value='';return;}st.pdf=f;pdn.textContent='PDF: '+f.name+' (not saved yet)';};
     var btns=el('div','btns'),sv=el('button','btn-save',isNew?'Save pattern':'Save changes');sv.type='button';btns.appendChild(sv);
     if(isNew){var cn=el('button','btn-cancel','Cancel');cn.type='button';cn.onclick=function(){fresh.splice(fresh.indexOf(p),1);draw();};btns.appendChild(cn);}
@@ -168,12 +189,15 @@ QGPCShell.start({need:function(c){return c.has('stars_and_stitches_chair')||c.is
       var name=nm.value.trim();if(!name)return fail('Please type the pattern name.');
       var kits=parseInt(kt.value.trim()===''?'0':kt.value,10);if(isNaN(kits)||kits<0||String(kits)!==(kt.value.trim()===''?'0':kt.value.trim()))return fail('Kits available must be a whole number, 0 or more.');
       if(isNew&&!st.photo)return fail('Please choose a photo of the finished quilt.');
-      if(isNew&&!st.pdf)return fail('Please choose the PDF.');
+      var link=null;
+      if(useLink.checked){link=webLink(lk.value);if(!link)return fail('Please paste the full web address, starting with https://.');}
+      else if(!st.pdf&&!p.pdf_path)return fail('Please choose the PDF.');
       sv.disabled=true;
-      var rec={name:name,size_name:sz.value||null,level:lv.value,kits_available:kits},oldFiles=[];
+      var rec={name:name,size_name:sz.value||null,level:lv.value,kits_available:kits,link_url:link},oldFiles=[];
+      if(link){rec.pdf_path=null;if(p.pdf_path)oldFiles.push(p.pdf_path);}
       var up=Promise.resolve();
       if(st.photo)up=up.then(function(){return C.shrink(st.photo,1600);}).then(function(b){var path='photos/'+C.uuid()+'.jpg';return sb.storage.from(B).upload(path,b,{contentType:'image/jpeg'}).then(function(r){if(r.error)throw r.error;if(p.photo_path)oldFiles.push(p.photo_path);rec.photo_path=path;});});
-      if(st.pdf)up=up.then(function(){var path='pdfs/'+C.uuid()+'-'+C.safeName(st.pdf.name);return sb.storage.from(B).upload(path,st.pdf,{contentType:'application/pdf'}).then(function(r){if(r.error)throw r.error;if(p.pdf_path)oldFiles.push(p.pdf_path);rec.pdf_path=path;});});
+      if(st.pdf&&!link)up=up.then(function(){var path='pdfs/'+C.uuid()+'-'+C.safeName(st.pdf.name);return sb.storage.from(B).upload(path,st.pdf,{contentType:'application/pdf'}).then(function(r){if(r.error)throw r.error;if(p.pdf_path)oldFiles.push(p.pdf_path);rec.pdf_path=path;});});
       up.then(function(){return isNew?sb.from('stars_patterns').insert(rec):sb.from('stars_patterns').update(rec).eq('id',p.id);}).then(function(r){
         if(r.error)throw r.error;
         if(oldFiles.length)sb.storage.from(B).remove(oldFiles);
