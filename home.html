@@ -106,6 +106,8 @@ ul.evl h3{margin:0;font-size:var(--fs-lg)}ul.evl .sub{font-size:var(--fs-md);col
 <p style="margin:0;line-height:1.5">Board history for this year is not recorded until the role holders are confirmed.</p></section>
 <section class="card hcard hidden" id="backup-card" aria-labelledby="backup-h" role="alert" style="border:2px solid var(--persimmon)"><div class="hcard-h"><h2 id="backup-h">Time for a backup</h2><a class="btn-save small" href="backups.html">Go to Backups</a></div>
 <p id="backup-txt" style="margin:0;line-height:1.5"></p></section>
+<section class="card hcard hidden" id="lapse-card" aria-labelledby="lapse-h" style="border:2px solid var(--persimmon)"><div class="hcard-h"><h2 id="lapse-h">Role holders who need to renew</h2><a class="btn-save small" href="roles.html">Manage roles</a></div>
+<div id="lapse-body" style="line-height:1.5"></div></section>
 <section class="card hcard hidden" id="todo-card" aria-labelledby="todo-h"><div class="hcard-h"><h2 id="todo-h">Board To-Do List</h2><button type="button" class="nbtn" id="todo-min" aria-expanded="true" aria-controls="todo-body">Minimize</button></div>
 <p id="todo-err" class="msg err hidden" role="alert"></p>
 <div id="todo-body">
@@ -158,6 +160,39 @@ ul.evl h3{margin:0;font-size:var(--fs-lg)}ul.evl .sub{font-size:var(--fs-md);col
   var $=function(i){return document.getElementById(i)};
   var tiles=QGPCTiles;
   function fail(t){$('hello').textContent='Member home';var n=$('note');n.textContent=t;n.classList.remove('hidden');}
+  // Superuser/Administrators: role holders in the grace period, or whose role is paused because
+  // their membership is not current. Superuser and Administrator roles never pause, so they are left out.
+  function lapsedRoles(labels){
+    var card=$('lapse-card'),body=$('lapse-body');
+    var line=function(t){var p=document.createElement('p');p.style.margin='0 0 6px';p.textContent=t;body.appendChild(p);};
+    var failed=function(){body.textContent='';line('We couldn’t check the role holders’ memberships. Please try again.');card.classList.remove('hidden');};
+    return QGPC.sb.from('member_roles').select('member_id,role_key').then(function(rr){
+      if(rr.error)return failed();
+      var held={};
+      (rr.data||[]).forEach(function(x){
+        if(x.role_key==='superuser'||x.role_key==='administrator')return;
+        (held[x.member_id]=held[x.member_id]||[]).push(labels[x.role_key]||x.role_key);
+      });
+      var ids=Object.keys(held);if(!ids.length)return;
+      return QGPC.sb.from('members_with_status').select('id,first_name,last_name,status').in('id',ids).order('last_name').order('first_name').then(function(mr){
+        if(mr.error)return failed();
+        var group=function(status,text){
+          var list=(mr.data||[]).filter(function(x){return x.status===status;});if(!list.length)return;
+          line(text(list.length));
+          var ul=document.createElement('ul');ul.style.cssText='margin:0 0 12px;padding-left:22px';
+          list.forEach(function(x){
+            var li=document.createElement('li'),b=document.createElement('strong');b.textContent=x.first_name+' '+x.last_name;
+            li.appendChild(b);li.appendChild(document.createTextNode(': '+held[x.id].join(', ')));ul.appendChild(li);
+          });
+          body.appendChild(ul);
+        };
+        body.textContent='';
+        group('grace',function(n){return n===1?'1 role holder has not renewed yet. The role pauses on April 1.':n+' role holders have not renewed yet. Their roles pause on April 1.';});
+        group('inactive',function(n){return n===1?'1 role holder has no current membership, so the role is paused.':n+' role holders have no current membership, so their roles are paused.';});
+        if(body.firstChild)card.classList.remove('hidden');
+      });
+    }).catch(failed);
+  }
   $('out').addEventListener('click',function(){QGPC.signOut().then(function(){location.href='index.html';});});
   tiles.wireMore();
   QGPC.session().then(function(s){
@@ -216,6 +251,7 @@ ul.evl h3{margin:0;font-size:var(--fs-lg)}ul.evl .sub{font-size:var(--fs-md);col
             });
           }
         }
+        if(full&&isAdm)lapsedRoles(labels);
         var aucRoles=(res[3]&&res[3].data)||[];
         var jobs=tiles.jobs(who,full,aucRoles),aucOpen=!!(res[4]&&res[4].data===true),member=tiles.member(who,aucOpen);
         // Badges and "New" pills, plus the two reminder cards Administrators get on this page.
