@@ -27,17 +27,34 @@
 <button type="button" class="pill out" id="out">Sign out</button>
 </nav></div></div></header>
 <main id="main">
-<section class="banner hst" aria-labelledby="pg-title"><div class="banner-in bbanner">
-<div class="headcard"><span class="eyebrow">Guild Librarian</span><h1 id="pg-title">Manage the Library</h1><p class="stat-line" id="lead">Add documents, add categories and types.</p></div>
+<section class="banner hst" aria-labelledby="pg-title"><div class="banner-in" style="padding:32px 24px 40px;align-items:center;justify-content:space-between;gap:20px">
+<div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0"><span class="eyebrow">Guild Librarian</span>
+<h1 id="pg-title" style="margin:0">Librarian&rsquo;s Page</h1><p class="stat-line" id="lead">Tools for the Guild Librarian, Administrators and Superuser.</p></div>
 </div></section>
-<div class="att">
-<a class="backlink" href="library.html">Back to the library</a>
+<div class="mwrap" style="max-width:1200px" id="content">
 <p class="msg ok hidden" id="status" role="status" style="margin:0"></p>
 <p id="loading" role="status">Loading&hellip;</p>
-<div id="add1"></div>
-<div id="addn"></div>
-<section class="panel lsec"><h2>Categories and types</h2><div id="cats"></div></section>
-<section class="panel"><h2>Storage</h2><div id="storage"></div></section>
+
+<div id="hub" class="hidden" style="flex-direction:column;gap:22px">
+<section aria-labelledby="tools-h" style="display:flex;flex-direction:column;gap:14px"><h2 id="tools-h" style="margin:0;font:400 var(--fs-xl) 'Young Serif',Georgia,serif">Reference Library</h2>
+<div class="ptools">
+<a class="acard" href="#add"><img width="44" height="44" src="assets/tiles/library-reference.svg" alt=""><span class="tx"><b>Add a Document</b><span>Add one PDF or picture, with its type, audience and topics</span></span></a>
+<a class="acard" href="#many"><img width="44" height="44" src="assets/tiles/library-operations.svg" alt=""><span class="tx"><b>Add Many Documents</b><span>Load a batch of files at once, including earlier approved versions</span></span></a>
+<a class="acard" href="#cats"><img width="44" height="44" src="assets/tiles/library-governance.svg" alt=""><span class="tx"><b>Categories and Types</b><span>Add a category or a type of document, or remove an empty one</span></span></a>
+<a class="acard" href="#storage"><img width="44" height="44" src="assets/tiles/library-events.svg" alt=""><span class="tx"><b>Storage Used</b><span>See how much of the site&rsquo;s file space the library uses</span></span></a>
+<a class="acard" href="library.html"><img width="44" height="44" src="assets/tiles/library.svg" alt=""><span class="tx"><b>Reference Library</b><span>Open the library to approve drafts, add versions, edit or archive documents</span></span></a>
+</div></section>
+<section class="access" aria-labelledby="access-title"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto;margin-top:2px"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+<div><h2 id="access-title">Who can use this page</h2><p>The Guild Librarian, Administrators and the Superuser. Other members don&rsquo;t see the Librarian tile.</p></div></section>
+</div>
+
+<div id="view" class="hidden">
+<a class="backlink" href="library-manage.html">Back to the Librarian&rsquo;s Page</a>
+<div id="add1" class="hidden"></div>
+<div id="addn" class="hidden"></div>
+<section class="panel lsec hidden" id="catsec"><h2>Categories and types</h2><div id="cats"></div></section>
+<section class="panel hidden" id="storsec"><h2>Storage</h2><div id="storage"></div></section>
+</div>
 </div>
 </main>
 <footer class="site-foot"><div class="wrap">
@@ -51,5 +68,5 @@
 <script src="assets/js/auth.js?v=20261210a"></script>
 <script src="assets/js/board.js?v=20261211a"></script>
 <script src="assets/js/library.js?v=20261211c"></script>
-<script src="assets/js/library-manage.js?v=20261211a"></script>
+<script src="assets/js/library-manage.js?v=20261212a"></script>
 </body></html>

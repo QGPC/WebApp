@@ -174,7 +174,17 @@
   function draw(){
     $('loading').classList.add('hidden');
     var a=$('add1'),b=$('addn');a.textContent='';b.textContent='';addOne(a);addMany(b);drawCats();drawStorage();
+    show();
   }
+  // The page opens as a set of button cards; each card shows its own tool (#add, #many, #cats, #storage).
+  function show(){
+    var v=(location.hash||'').replace('#',''),ok=['add','many','cats','storage'].indexOf(v)>=0;
+    function on(id,yes){$(id).classList.toggle('hidden',!yes);}
+    $('hub').classList.toggle('hidden',ok);$('hub').style.display=ok?'none':'flex';on('view',ok);
+    on('add1',v==='add');on('addn',v==='many');on('catsec',v==='cats');on('storsec',v==='storage');
+    window.scrollTo(0,0);
+  }
+  window.addEventListener('hashchange',function(){say('');if(M)show();});
   $('out').addEventListener('click',function(){QGPC.signOut().then(function(){location.href='index.html';});});
   L.ctx().then(function(c){
     if(!c.staff){location.href=c.signedIn?'home.html':'library.html';return;}
