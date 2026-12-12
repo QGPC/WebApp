@@ -95,6 +95,7 @@ QGPCShell.start({need:function(c){return c.isAdmin;}},function(c){
     comfort_quilts_chair:[['Comfort Quilts Chair page']],
     stars_and_stitches_chair:[['Stars and Stitches Chair page']],
     bom_chair:[['Block of the Month page']],
+    librarian:[['Reference Library']],
     sunshine_shadows_chair:[['Sunshine & Shadows Review']],
     beekeeper:[['Bees Chair page']],
     program_chair:[['Programs & Workshops']],
@@ -110,8 +111,8 @@ QGPCShell.start({need:function(c){return c.isAdmin;}},function(c){
   var GROUPS=[
     {title:'Site administration',sub:'Only the Superuser can make someone an Administrator.',test:function(r){return r.sort_order<10;}},
     {title:'Executive Board',sub:'The Executive Committee plus the Past President.',test:function(r){return r.sort_order>=10&&r.sort_order<30;}},
-    {title:'Committee chairs',sub:'A role can have co-chairs, and one person can hold several roles.',test:function(r){return r.sort_order>=30&&r.role_key!=='bom_chair';}},
-    {title:'Coordinators',sub:'These roles are not Board members.',test:function(r){return r.role_key==='bom_chair';}}
+    {title:'Committee chairs',sub:'A role can have co-chairs, and one person can hold several roles.',test:function(r){return r.sort_order>=30&&r.role_key!=='bom_chair'&&r.role_key!=='librarian';}},
+    {title:'Coordinators',sub:'These roles are not Board members.',test:function(r){return r.role_key==='bom_chair'||r.role_key==='librarian';}}
   ];
   var roles=[],members={},holders={},eligible=[];
   var openAssign=null,openRemove=null;     // 'role|slot' and 'role|member'

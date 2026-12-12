@@ -5,16 +5,15 @@
   var B=window.QGPCBoard={
     BUCKET:'board-files',
     // What the file picker takes, and the type each file is stored as.
-    TYPES:{pdf:'application/pdf',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-      xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',csv:'text/csv'},
-    MAX:20*1024*1024,
+    TYPES:{pdf:'application/pdf'},
+    MAX:25*1024*1024,
     el:function(t,cls,txt){var e=document.createElement(t);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;},
     today:function(){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());},
     nice:function(d){var p=String(d).slice(0,10).split('-');return MONTHS[+p[1]-1]+' '+(+p[2])+', '+p[0];},
     // What this person may do, from the roles the page is showing them as.
     can:function(c){
       var has=c.has,adm=c.isAdmin;
-      var board=c.full&&(adm||c.roles.some(function(k){return k!=='superuser'&&k!=='administrator'&&k!=='bom_chair';}));
+      var board=c.full&&(adm||c.roles.some(function(k){return k!=='superuser'&&k!=='administrator'&&k!=='bom_chair'&&k!=='librarian';}));
       return {board:board,
         agenda:board&&(adm||has('president')),
         secretary:board&&(adm||has('secretary')||has('vice_president')),

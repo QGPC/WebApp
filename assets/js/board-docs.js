@@ -195,7 +195,7 @@ window.QGPCBoardDocs=function(kind,ctx){
     file.accept=kind==='agenda'?'.pdf,application/pdf':Object.keys(B.TYPES).map(function(x){return '.'+x;}).join(',');
     var fl=el('label',null,kind==='agenda'?(d&&d.file_path?'Replace the PDF (optional)':'PDF file'):(d&&d.file_path?'Replace the file (optional)':'File'));
     fl.appendChild(file);filewrap.appendChild(fl);
-    filewrap.appendChild(el('p','sub',(kind==='agenda'?'PDF only':'PDF, Word, Excel or CSV')+', up to 20 MB.'+cur));
+    filewrap.appendChild(el('p','sub','PDF only, up to 25 MB. In Word or Excel use Save As and choose PDF.'+cur));
     if(d&&d.body&&kind!=='reports'){
       note=el('p','sub',kind==='agenda'?'Saving a PDF replaces the typed items.':'Saving replaces the typed minutes with the uploaded file.');filewrap.appendChild(note);
     }
@@ -218,8 +218,8 @@ window.QGPCBoardDocs=function(kind,ctx){
       if(typed){up=null;rec.body=text.value.trim();if(!rec.body){bad('Enter the agenda items.');return;}}
       if(up){
         if(kind==='agenda'&&B.ext(up.name)!=='pdf'){bad('Choose a PDF file.');return;}
-        if(!B.TYPES[B.ext(up.name)]){bad('Choose a PDF, Word, Excel or CSV file.');return;}
-        if(up.size>B.MAX){bad('That file is larger than 20 MB. Please make it smaller and try again.');return;}
+        if(!B.TYPES[B.ext(up.name)]){bad('Only PDF files can be added. In Word or Excel use Save As and choose PDF.');return;}
+        if(up.size>B.MAX){bad('That file is larger than 25 MB. Please make it smaller and try again.');return;}
       }
       if(!typed&&!up&&!(d&&d.file_path)){bad(kind==='agenda'?'Choose the agenda PDF.':kind==='minutes'?'Choose the minutes file.':'Choose the report file.');return;}
       // A file replaces anything typed earlier.
