@@ -15,7 +15,7 @@
   function visibleDocs(){return M.all;}
   function liveHere(t){return M.all.some(function(d){return d.type_id===t.id;});}
   function catDocs(id){return visibleDocs().filter(function(d){return d.category_id===id;});}
-  function bucketOf(d){return d.live?L.BOARD_BUCKET:L.BUCKET;}
+  function bucketOf(d){return d.live==='newsletters'?L.NEWS_BUCKET:d.live?L.BOARD_BUCKET:L.BUCKET;}
   function fileBtns(d,v,solid){
     var s=el('span','acts');
     if(!v||!v.file_path)return s;
@@ -98,7 +98,7 @@
     list.sort(function(a,b){return (L.updated(b)||'').localeCompare(L.updated(a)||'')||a.title.localeCompare(b.title);});
     draw(list,box,'Nothing here yet.');
   }
-  function statusText(d){return d.archived?'Archived':d.live==='auction_notes'?(d.final?'Final':'Working'):d.live==='role_history'?'Current':L.current(d)?'Approved':'Draft';}
+  function statusText(d){return d.archived?'Archived':d.live==='auction_notes'?(d.final?'Final':'Working'):d.live==='role_history'?'Current':d.live==='newsletters'?'Published':L.current(d)?'Approved':'Draft';}
   function draw(list,box,none){
     if(!list.length){box.appendChild(el('p','empty',none));return;}
     if(fview==='cards'){var g=el('div','lgrid');list.forEach(function(d){g.appendChild(docCard(d));});box.appendChild(g);return;}
@@ -154,6 +154,7 @@
       var n=el('p','sub','Kept in the Board section ('+L.nice(d.date)+'). It is shown here as it is stored there, with no second copy.');p.appendChild(n);
       if(d.body&&!d.versions[0].file_path)p.appendChild(el('div','doctext',d.body));
     }
+    if(d.live==='newsletters')p.appendChild(el('p','sub','Kept in the Newsletters area and added here when it is published. It is shown here as it is stored there, with no second copy.'));
     if(d.live==='role_history'){p.appendChild(el('p','sub','Kept with the Board roles on the site. It is shown here as it is stored there, with no second copy.'));p.appendChild(roleHistory());}
     if(d.live==='auction_notes'){p.appendChild(el('p','sub','Kept on the auction page. It is shown here as it is stored there, with no second copy.'));p.appendChild(auctionNotes(d));}
     var cur=L.current(d);

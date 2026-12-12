@@ -6,6 +6,7 @@
 --   * all library documents and their versions
 --   * categories and types you added go; the four starting categories and their types come back
 --   * all auction committee notes, their files and the "final" marks
+-- (Run 110 first: the Newsletters type needs it.)
 -- It runs when the reset writes its line in the site log, the same way the auction reset does.
 -- =====================================================================
 
@@ -38,7 +39,7 @@ begin
     delete from public.lib_versions where true;
     delete from public.lib_documents where true;
     delete from public.lib_types where name not in ('Bylaws','Policies','Procedures','Standing Rules','Meeting Minutes',
-      'Financial Reports','Slide Shows','Program Contracts','Board History','Quilt Show','Auctions','Patterns','Tips & Tricks');
+      'Financial Reports','Slide Shows','Program Contracts','Board History','Newsletters','Quilt Show','Auctions','Patterns','Tips & Tricks');
     delete from public.lib_categories where name not in ('Guild Governance','Operations','Events','Reference');
     insert into public.lib_categories (name, blurb, sort_order, keeps_versions, archive_only, default_audience) values
       ('Guild Governance', 'Bylaws, policies, procedures and standing rules.', 10, true,  true,  'public'),
@@ -58,6 +59,7 @@ begin
         ('Operations',       'Slide Shows',       false, null,             30),
         ('Operations',       'Program Contracts', true,  null,             40),
         ('Operations',       'Board History',     true,  'role_history',   50),
+        ('Operations',       'Newsletters',       false, 'newsletters',    60),
         ('Events',           'Quilt Show',        true,  null,             10),
         ('Events',           'Auctions',          true,  null,             20),
         ('Reference',        'Patterns',          true,  null,             10),

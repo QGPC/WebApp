@@ -3,7 +3,7 @@
 (function(){
   var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
   var L=window.QGPCLib={
-    BUCKET:'library-files',BOARD_BUCKET:'board-files',
+    BUCKET:'library-files',BOARD_BUCKET:'board-files',NEWS_BUCKET:'newsletters',MONTHS:['January','February','March','April','May','June','July','August','September','October','November','December'],
     MAX:25*1024*1024,
     AUD:{'public':'Public','members':'Members only','board':'Board only','committee':'Committee only'},
     HOW:['Board vote','Membership vote','Officer decision','Other'],
@@ -50,6 +50,7 @@
         jobs.push(sb.from('auction_notes').select('id,year,entry_date,title,body,author_name').order('entry_date',{ascending:false}));
         jobs.push(sb.from('auction_note_files').select('id,note_id,year,file_path,file_name,size_bytes'));
         jobs.push(sb.from('auction_note_status').select('year,final_at,final_name'));
+        jobs.push(sb.from('newsletters').select('id,year,month,pdf_path,file_name,size_bytes,published_at').eq('status','published').order('year',{ascending:false}).order('month',{ascending:false}));
       }
       return Promise.all(jobs).then(function(r){
         r.slice(0,4).forEach(function(x){if(x.error)throw x.error;});
@@ -74,6 +75,13 @@
           if(r[7]&&!r[7].error)M.notes=r[7].data||[];
           if(r[8]&&!r[8].error)M.noteFiles=r[8].data||[];
           if(r[9]&&!r[9].error)M.noteStatus=r[9].data||[];
+          var nt=M.types.filter(function(x){return x.live_source==='newsletters';})[0];
+          if(nt&&r[10]&&!r[10].error)(r[10].data||[]).forEach(function(n){
+            var mo=L.MONTHS[n.month-1]+' '+n.year,dt=n.year+'-'+(n.month<10?'0':'')+n.month+'-01';
+            M.live.push({id:'nl:'+n.id,live:'newsletters',rid:n.id,category_id:nt.category_id,type_id:nt.id,title:mo+' Newsletter',description:'',topics:['newsletter'],audience:'members',
+              doc_year:n.year,date:dt,body:'',archived:false,
+              versions:[{id:n.id,status:'approved',label:'',file_path:n.pdf_path,file_name:n.file_name,size_bytes:n.size_bytes,approved_on:(n.published_at||dt).slice(0,10),approved_how:'Published',created_at:dt}]});
+          });
           var rt=M.types.filter(function(x){return x.live_source==='role_history';})[0];
           if(rt&&M.roleRows.length){
             var yrs=M.roleRows.map(function(x){return x.year;});
