@@ -22,6 +22,7 @@ window.QGPCTiles=(function(){
     {l:'Publicity Chair',i:'about',href:'publicity-chair.html',r:['publicity_chair'],adm:1},
     {l:'Retreat Chair',i:'retreats',href:'retreats-manage.html',r:['retreats_chair'],adm:1},
     {l:'Auction Tasks',i:'auction',href:'auction.html',r:[],auc:1},
+    {l:'Committee Notes',i:'library-events',href:'auction-notes.html',r:[],anc:1},
     {l:'Auction Chair',i:'auction-chair',href:'auction-chair.html',r:['auction_chair'],adm:1},
     {l:'Site Administration',i:'site-administration',href:'admin.html',r:[],adm:1}];
   var PER_BAR=14;
@@ -67,7 +68,8 @@ window.QGPCTiles=(function(){
   function jobs(who,full,aucRoles){
     var has=who.has,isAdm=who.isAdmin;
     return !full?[]:JOBS.filter(function(j){
-      if(j.auc)return isAdm||has('auction_chair')||aucRoles.length>0;   // this year's volunteers, and those who manage the auction
+      if(j.anc)return !isAdm&&!has('auction_chair')&&aucRoles.indexOf('committee')>-1;   // auction committee members (the Chair and Administrators use the Auction Chair page)
+      if(j.auc)return isAdm||has('auction_chair')||aucRoles.filter(function(k){return k!=='committee';}).length>0;   // this year's volunteers, and those who manage the auction
       if(j.board)return isAdm||who.roles.some(function(k){return k!=='superuser'&&k!=='administrator'&&k!=='bom_chair'&&k!=='librarian';});
       if(isAdm&&(j.adm||(j.r.indexOf('superuser')>-1&&has('superuser'))))return true;
       return j.r.some(has);
@@ -169,8 +171,8 @@ window.QGPCTiles=(function(){
   QGPC.me().then(function(me){
     var m=me.member;
     if(!m){showPublic();return;}
-    return Promise.all([Promise.resolve(sb.rpc('auction_my_roles')).catch(function(){return {};}),Promise.resolve(sb.rpc('auction_page_open')).catch(function(){return {};})]).then(function(two){
-      var aucRoles=(two[0]&&two[0].data)||[];
+    return Promise.all([Promise.resolve(sb.rpc('auction_my_roles')).catch(function(){return {};}),Promise.resolve(sb.rpc('auction_page_open')).catch(function(){return {};}),Promise.resolve(sb.rpc('auction_on_committee')).catch(function(){return {};})]).then(function(two){
+      var aucRoles=((two[0]&&two[0].data)||[]).slice();if(two[2]&&two[2].data===true)aucRoles.push('committee');
       var who=QGPC.acting(me.held);
       var full=who.isAdmin||m.status==='active'||m.status==='grace';   // Inactive members are treated like visitors
       addAccount(m,full);

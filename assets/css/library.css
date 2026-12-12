@@ -33,3 +33,7 @@
 .lcatrow{border:1px solid var(--edge);border-radius:12px;padding:14px 16px;background:#FBFAF6;display:flex;flex-direction:column;gap:8px}
 .lcatrow h3{margin:0;font-size:var(--fs-lg)}
 .lcatrow .saverow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.anote{margin:0}.anote h3{margin:0 0 4px;font-size:var(--fs-lg)}
+.anotes{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.rhist{margin-top:12px}
+@media print{.site-head,.site-foot,.backlink,.acts,.lsearch,.seg{display:none!important}}

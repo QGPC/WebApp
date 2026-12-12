@@ -5,7 +5,7 @@
   var L=window.QGPCLib={
     BUCKET:'library-files',BOARD_BUCKET:'board-files',
     MAX:25*1024*1024,
-    AUD:{'public':'Public','members':'Members only','board':'Board only'},
+    AUD:{'public':'Public','members':'Members only','board':'Board only','committee':'Committee only'},
     HOW:['Board vote','Membership vote','Officer decision','Other'],
     el:function(t,cls,txt){var e=document.createElement(t);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;},
     nice:function(d){if(!d)return '';var p=String(d).slice(0,10).split('-');return MONTHS[+p[1]-1]+' '+(+p[2])+', '+p[0];},
@@ -45,6 +45,12 @@
         jobs.push(sb.from('board_minutes').select('id,title,meeting_date,body,file_path,file_name,size_bytes,status,approved_on,approved_by_name').order('meeting_date',{ascending:false}));
         jobs.push(sb.from('board_reports').select('id,title,report_date,file_path,file_name,size_bytes,status,approved_on,approved_by_name').order('report_date',{ascending:false}));
       }
+      if(c.full){
+        jobs.push(sb.from('role_history').select('id,year,role_label,first_name,last_name,note').order('year',{ascending:false}));
+        jobs.push(sb.from('auction_notes').select('id,year,entry_date,title,body,author_name').order('entry_date',{ascending:false}));
+        jobs.push(sb.from('auction_note_files').select('id,note_id,year,file_path,file_name,size_bytes'));
+        jobs.push(sb.from('auction_note_status').select('year,final_at,final_name'));
+      }
       return Promise.all(jobs).then(function(r){
         r.slice(0,4).forEach(function(x){if(x.error)throw x.error;});
         var M={cats:r[0].data||[],types:r[1].data||[],docs:r[2].data||[],vers:r[3].data||[],live:[]};
@@ -61,6 +67,30 @@
         if(c.full){
           if(r[4]&&!r[4].error)liveOf('board_minutes',r[4].data,'meeting_date','bm:');
           if(r[5]&&!r[5].error)liveOf('board_reports',r[5].data,'report_date','br:');
+        }
+        M.roleRows=[];M.notes=[];M.noteFiles=[];M.noteStatus=[];
+        if(c.full){
+          if(r[6]&&!r[6].error)M.roleRows=r[6].data||[];
+          if(r[7]&&!r[7].error)M.notes=r[7].data||[];
+          if(r[8]&&!r[8].error)M.noteFiles=r[8].data||[];
+          if(r[9]&&!r[9].error)M.noteStatus=r[9].data||[];
+          var rt=M.types.filter(function(x){return x.live_source==='role_history';})[0];
+          if(rt&&M.roleRows.length){
+            var yrs=M.roleRows.map(function(x){return x.year;});
+            M.live.push({id:'rh',live:'role_history',category_id:rt.category_id,type_id:rt.id,title:'Board Role History',
+              description:'Who held each Board role, year by year.',topics:['board','officers','roles','history'],audience:'members',
+              doc_year:Math.max.apply(null,yrs),date:String(Math.max.apply(null,yrs))+'-12-31',body:'',archived:false,versions:[]});
+          }
+          var at=M.types.filter(function(x){return x.name==='Auctions'&&x.category_id===(M.cats.filter(function(k){return k.name==='Events';})[0]||{}).id;})[0];
+          if(at){
+            var years={};M.notes.forEach(function(n){years[n.year]=1;});
+            Object.keys(years).forEach(function(y){
+              var fin=M.noteStatus.some(function(x){return x.year===+y;}),latest=M.notes.filter(function(n){return n.year===+y;}).map(function(n){return n.entry_date;}).sort().pop();
+              M.live.push({id:'an:'+y,live:'auction_notes',year:+y,category_id:at.category_id,type_id:at.id,title:y+' Auction: Committee Notes',
+                description:fin?'Final notes from the auction committee.':'Working notes. Only the auction committee can see these.',
+                topics:['auction','committee','notes'],audience:fin?'members':'committee',doc_year:+y,date:latest,body:'',archived:false,final:fin,versions:[]});
+            });
+          }
         }
         M.all=M.docs.concat(M.live);
         return M;
@@ -97,7 +127,9 @@
       if(file.size>L.MAX)return Promise.reject(new Error('That file is over 25 MB.'));
       return sb.storage.from(L.BUCKET).upload(path,file,{contentType:L.mime(file.name)}).then(function(u){
         if(u.error)throw u.error;
-        return sb.rpc('lib_add_version',{p_doc:docId,p_label:label||'',p_path:path,p_name:file.name,p_size:file.size,p_note:note||'',p_mode:mode||'draft'}).then(function(r){
+        var call=mode==='earlier'?sb.rpc('lib_add_earlier',{p_doc:docId,p_label:label||'',p_path:path,p_name:file.name,p_size:file.size,p_note:note||''})
+          :sb.rpc('lib_add_version',{p_doc:docId,p_label:label||'',p_path:path,p_name:file.name,p_size:file.size,p_note:note||'',p_mode:mode||'draft'});
+        return call.then(function(r){
           if(r.error){sb.storage.from(L.BUCKET).remove([path]);throw r.error;}
           return r.data;
         });

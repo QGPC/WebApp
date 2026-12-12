@@ -132,7 +132,9 @@ RESET.ROWS=[
   ['Board meeting attendance, guests and quorum numbers',['board_attendance','board_guests','board_quorum']],
   ['Confirmed board years',['role_year_confirmations']],
   ['Board role history for confirmed years',['role_history']],
-  ['Private messages, blocks and messaging settings',['conversations','message_blocks','member_messaging']]
+  ['Private messages, blocks and messaging settings',['conversations','message_blocks','member_messaging']],
+  ['Reference Library documents and their files (added categories and types go too)',['lib_documents']],
+  ['Auction committee notes and their files',['auction_notes']]
 ];
 RESET.CONTENT=['program_months','program_month_costs','program_costs','nonmember_fees','workshop_materials','newsletters','charities','bees','guild_history_entries','comfort_patterns','stars_patterns','news_items','retreats','events','board_todos','bom_years','bom_months','bom_files','board_agendas','board_minutes','board_reports','role_history_past'];
 RESET.sum=function(counts,list){
@@ -186,6 +188,10 @@ QGPCShell.start({need:function(c){return c.isSuper;}},function(ctx){
     sb.rpc('reset_site_counts',{p_keep:keep}).then(function(r){
       if(r.error){say('The counts could not be loaded. '+(r.error.message||''),true);return;}
       counts=r.data.counts||{};mode=r.data.mode;drawCounts();drawMode(r.data.mode,r.data.last_reset_at);
+      // the library and the auction notes are cleared by every reset; count them here
+      ['lib_documents','auction_notes'].forEach(function(t){
+        sb.from(t).select('id',{count:'exact',head:true}).then(function(x){if(!x.error){counts[t]=x.count||0;drawCounts();}});
+      });
     });
   }
   function drawMode(m,last){
@@ -259,9 +265,10 @@ QGPCShell.start({need:function(c){return c.isSuper;}},function(ctx){
         if(r.error){busy=false;$('doreset').textContent='Reset the site';$('rerr').textContent='Nothing was reset. '+(r.error.message||'');hide('rerr',false);checkReady();return;}
         var d=r.data,list=$('donelist');list.innerHTML='';
         var c=d.counts||{};
+        c.lib_documents=counts.lib_documents||0;c.auction_notes=counts.auction_notes||0;
         RESET.ROWS.forEach(function(row){var n=RESET.sum(c,row[1]);if(n)list.appendChild(el('li',null,row[0]+': '+n+' removed'));});
         var files=0,bad=0;
-        var bs=(d.buckets||[]).concat('auction-photos');
+        var bs=(d.buckets||[]).concat('auction-photos','library-files','auction-notes');
         // profile photos: delete those of people who are no longer members; if the list of members
         // cannot be read, delete none
         function oldPhotos(){

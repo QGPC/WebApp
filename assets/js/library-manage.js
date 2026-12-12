@@ -77,11 +77,14 @@
     }
     function drawList(){
       list.textContent='';if(!rows.length)return;
-      var t=el('table','lrows'),h=el('tr');['File','Title','Year','Ready?'].forEach(function(x){h.appendChild(el('th',null,x));});t.appendChild(h);
+      var t=el('table','lrows'),h=el('tr');['File','Title','Year','Earlier version of','Ready?'].forEach(function(x){h.appendChild(el('th',null,x));});t.appendChild(h);
       rows.forEach(function(r){
         var tr=el('tr');tr.appendChild(el('td',null,r.file.name+' ('+L.mb(r.file.size)+')'));
         var tt=el('td'),ti=el('input','field');ti.value=r.title;ti.setAttribute('aria-label','Title for '+r.file.name);ti.onchange=function(){r.title=ti.value;};tt.appendChild(ti);tr.appendChild(tt);
         var yt=el('td'),yi=el('input','field');yi.type='number';yi.style.width='90px';yi.value=r.year||'';yi.setAttribute('aria-label','Year for '+r.file.name);yi.onchange=function(){r.year=yi.value?+yi.value:null;r.msg=flag(r);drawList();};yt.appendChild(yi);tr.appendChild(yt);
+        var et=el('td'),es=el('select','field');es.setAttribute('aria-label','Earlier version of, for '+r.file.name);opt(es,'','Its own document');
+        M.docs.filter(function(d){return d.category_id===+cs.value&&(L.cat(M,d.category_id)||{}).keeps_versions;}).forEach(function(d){opt(es,d.id,d.title);});
+        es.value=r.earlier||'';es.onchange=function(){r.earlier=es.value;};et.appendChild(es);tr.appendChild(et);
         r.msg=r.state||flag(r);var st=el('td',r.msg?(r.state==='Added'?'lgood':'lbad'):'lgood',r.msg||'✓ Ready');tr.appendChild(st);t.appendChild(tr);
       });
       list.appendChild(t);
@@ -94,6 +97,11 @@
         if(i>=todo.length){busy=false;res.textContent=n+' added'+(bad?', '+bad+' not added':'')+'.';drawList();
           if(imported.length)showApprove();reloadQuiet();return;}
         var r=todo[i];r.state='Adding…';drawList();
+        if(r.earlier){
+          L.addFile(r.earlier,r.file,r.year?String(r.year):'','Added with the first set-up','earlier').then(function(){n++;r.state='Added';next(i+1);},
+            function(e){bad++;r.state='Not added: '+L.errText(e);next(i+1);});
+          return;
+        }
         Promise.resolve(sb.from('lib_documents').insert({category_id:+cs.value,type_id:+ty.value,title:r.title.trim()||r.file.name,audience:au.value,doc_year:r.year}).select('id')).then(function(d){
           if(d.error||!d.data||!d.data.length)throw d.error||new Error('That did not save.');
           var id=d.data[0].id;

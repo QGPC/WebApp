@@ -149,7 +149,7 @@ ul.evl h3{margin:0;font-size:var(--fs-lg)}ul.evl .sub{font-size:var(--fs-md);col
 <script src="assets/js/config.js?v=20261118f"></script>
 <script src="assets/js/auth.js?v=20261210a"></script>
 <script src="assets/js/newbadge.js?v=20261118f"></script>
-<script src="assets/js/tilebar.js?v=20261211a"></script>
+<script src="assets/js/tilebar.js?v=20261211b"></script>
 <script src="assets/js/special-notices.js?v=20261118f"></script>
 <script src="assets/js/board-todos.js?v=20261211a"></script>
 <script src="assets/js/todo-card.js?v=20261203b"></script>
@@ -202,7 +202,8 @@ ul.evl h3{margin:0;font-size:var(--fs-lg)}ul.evl .sub{font-size:var(--fs-md);col
       QGPC.sb.from('roles').select('role_key,label'),
       QGPC.sb.rpc('my_renewal_status'),
       QGPC.sb.rpc('auction_my_roles'),
-      QGPC.sb.rpc('auction_page_open')
+      QGPC.sb.rpc('auction_page_open'),
+      Promise.resolve(QGPC.sb.rpc('auction_on_committee')).catch(function(){return {};})
     ]).then(function(res){
       var me=res[0],m=me.member;
       if(!m){fail('You are signed in, but no membership record is linked to this account yet. Please contact the Membership Chair.');tiles.show(tiles.PUBLIC);return;}
@@ -252,7 +253,7 @@ ul.evl h3{margin:0;font-size:var(--fs-lg)}ul.evl .sub{font-size:var(--fs-md);col
           }
         }
         if(full&&isAdm)lapsedRoles(labels);
-        var aucRoles=(res[3]&&res[3].data)||[];
+        var aucRoles=((res[3]&&res[3].data)||[]).slice();if(res[5]&&res[5].data===true)aucRoles.push('committee');
         var jobs=tiles.jobs(who,full,aucRoles),aucOpen=!!(res[4]&&res[4].data===true),member=tiles.member(who,aucOpen);
         // Badges and "New" pills, plus the two reminder cards Administrators get on this page.
         var counted=tiles.badges({jobs:jobs,member:member,full:full,isAdmin:isAdm,aucRoles:aucRoles,
