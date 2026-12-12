@@ -74,19 +74,23 @@ QGPCShell.start({need:function(c){return c.isAdmin;}},function(ctx){
   var C=QGPCComfort,el=C.el;
   document.querySelector('.eyebrow').textContent=ctx.isSuper?'Superuser':'Administrator';
   var SECTIONS=[
-    {title:'Administrator',cards:[
+    {title:'Frequent Use',cards:[
       ['Manage Notices','manage-notices','notices-manage.html','Post, edit and remove notices.'],
       ['Email Members','messages','email-members.html','Write one email and send it to every current member.'],
-      ['Privacy Notice','about','privacy-manage.html','Edit the text of the public Privacy Notice page.'],
-      ['Welcome Message','about','welcome-message-manage.html','Edit the welcome paragraph visitors read on the Welcome page.'],
-      ['Facebook Link','about-our-guild','facebook-link.html','Set the address of the Guild\u2019s Facebook page shown in the header of every page.'],
-      ['Calendars','manage-events','calendars-manage.html','Choose which calendars feed the events card and the Full calendar page, and add new ones.'],
+      ['Reported Messages','reported-messages','reported-messages.html','Review private messages that members have reported.'],
+      ['Backups','site-administration','backups.html','Back up the site, see the last backup and set reminders.']
+    ]},
+    {title:'Yearly Use',cards:[
       ['Workshop Settings','site-settings','workshop-settings.html','Set the maximum workshop subsidy and the non-member workshop fee.'],
       ['Quilting Interests','block-of-the-month','interests-manage.html','Add, rename and delete the interest choices members can check.'],
       ['Assign Roles','roles-and-permissions','roles.html','Assign and reassign board and committee roles.'],
-      ['Board Role History','board-history','role-history.html?back=admin','Past boards, roles each person has held and President candidates.'],
-      ['Backups','site-administration','backups.html','Back up the site, see the last backup and set reminders.'],
-      ['Reported Messages','reported-messages','reported-messages.html','Review private messages that members have reported.']
+      ['Board Role History','board-history','role-history.html?back=admin','Past boards, roles each person has held and President candidates.']
+    ]},
+    {title:'Rarely Used',cards:[
+      ['Facebook Link','about-our-guild','facebook-link.html','Set the address of the Guild\u2019s Facebook page shown in the header of every page.'],
+      ['Privacy Notice','about','privacy-manage.html','Edit the text of the public Privacy Notice page.'],
+      ['Calendars','manage-events','calendars-manage.html','Choose which calendars feed the events card and the Full calendar page, and add new ones.'],
+      ['Welcome Message','about','welcome-message-manage.html','Edit the welcome paragraph visitors read on the Welcome page.']
     ]},
     {title:'Superuser',superOnly:true,cards:[
       ['Administrators','roles-and-permissions','roles.html','Grant or remove Administrator access.'],
