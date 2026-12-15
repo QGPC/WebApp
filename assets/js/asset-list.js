@@ -17,9 +17,11 @@ window.QGPCAssets=(function(){
       QRCode.toCanvas(c,full,{width:300,margin:1},function(e){if(e)rej(e);else{cache[full]=c.toDataURL();res(cache[full]);}});
     });
   }
+  // Asset numbers are four digits (0001 to 9999). One physical item has one number and one QR code.
+  function pad4(n){n=String(n);while(n.length<4)n='0'+n;return n;}
   function nextNumber(rows){
-    var top=0;(rows||[]).forEach(function(a){var m=/^A-(\d+)$/i.exec(String(a.asset_number).trim());if(m)top=Math.max(top,parseInt(m[1],10));});
-    var n=String(top+1);while(n.length<4)n='0'+n;return 'A-'+n;
+    var top=0;(rows||[]).forEach(function(a){var t=String(a.asset_number).trim();if(/^\d{1,4}$/.test(t))top=Math.max(top,parseInt(t,10));});
+    return pad4(Math.min(top+1,9999));
   }
   function pillClass(d){return ['Sold','Donated','Discarded','Lost'].indexOf(d)>-1?' gray':d==='Needs repair'?' warn':'';}
   function printLabel(a,onError){
@@ -43,8 +45,8 @@ window.QGPCAssets=(function(){
     return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
   }
   function csv(rows){
-    var out=[['Asset name','Asset number','Quantity','Current location','Disposition','Note','QR code link']];
-    rows.forEach(function(a){out.push([a.asset_name,a.asset_number,a.quantity,a.current_location,a.disposition,a.note,new URL(a.qr_code,location.href).href]);});
+    var out=[['Asset name','Asset number','Current location','Disposition','Note','QR code link']];
+    rows.forEach(function(a){out.push([a.asset_name,a.asset_number,a.current_location,a.disposition,a.note,new URL(a.qr_code,location.href).href]);});
     return '\ufeff'+out.map(function(r){return r.map(cell).join(',');}).join('\r\n')+'\r\n';
   }
   function download(rows){
@@ -59,9 +61,9 @@ window.QGPCAssets=(function(){
     P.appendChild(el('h1',null,'Guild Assets'));
     P.appendChild(el('p',null,'Quilter\u2019s Guild of Parker County \u00b7 '+today()+' \u00b7 '+rows.length+(rows.length===1?' asset':' assets')+(filterText?' \u00b7 '+filterText:'')));
     var t=el('table'),h=el('tr');
-    ['Asset name','Number','Qty','Current location','Disposition','Note'].forEach(function(x){h.appendChild(el('th',null,x));});
+    ['Asset name','Number','Current location','Disposition','Note'].forEach(function(x){h.appendChild(el('th',null,x));});
     var th=el('thead');th.appendChild(h);t.appendChild(th);var tb=el('tbody');
-    rows.forEach(function(a){var r=el('tr');[a.asset_name,a.asset_number,a.quantity,a.current_location,a.disposition,a.note].forEach(function(v){r.appendChild(el('td',null,String(v==null?'':v)));});tb.appendChild(r);});
+    rows.forEach(function(a){var r=el('tr');[a.asset_name,a.asset_number,a.current_location,a.disposition,a.note].forEach(function(v){r.appendChild(el('td',null,String(v==null?'':v)));});tb.appendChild(r);});
     t.appendChild(tb);P.appendChild(t);
     document.body.classList.add('printing-list');
     var done=function(){document.body.classList.remove('printing-list');P.textContent='';window.removeEventListener('afterprint',done);};
@@ -114,7 +116,7 @@ window.QGPCAssets=(function(){
     h.appendChild(el('h3',null,a.asset_name));h.appendChild(el('span','al-pill',a.asset_number));h.appendChild(el('span','al-pill'+pillClass(a.disposition),a.disposition));
     b.appendChild(h);
     var dl=el('dl','al-facts');
-    [['Quantity',String(a.quantity)],['Current location',a.current_location||'Not recorded']].forEach(function(p){
+    [['Current location',a.current_location||'Not recorded']].forEach(function(p){
       var d=el('div');d.appendChild(el('dt',null,p[0]));d.appendChild(el('dd',null,p[1]));dl.appendChild(d);});
     b.appendChild(dl);
     if(a.note)b.appendChild(el('p','al-note',a.note));
@@ -162,5 +164,5 @@ window.QGPCAssets=(function(){
     q.addEventListener('input',draw);fd.addEventListener('change',draw);draw();
     return {node:root,update:function(r){rows=r||[];draw();},search:function(t){q.value=t||'';draw();}};
   }
-  return {natCmp:natCmp,labelSheet:labelSheet,printLabels:printLabels,DISPOSITIONS:DISPOSITIONS,csv:csv,download:download,printList:printList,qrLink:qrLink,qrImage:qrImage,nextNumber:nextNumber,printLabel:printLabel,list:list};
+  return {natCmp:natCmp,labelSheet:labelSheet,printLabels:printLabels,DISPOSITIONS:DISPOSITIONS,csv:csv,download:download,printList:printList,qrLink:qrLink,qrImage:qrImage,nextNumber:nextNumber,pad4:pad4,printLabel:printLabel,list:list};
 })();

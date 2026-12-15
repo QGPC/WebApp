@@ -55,8 +55,9 @@
 <div><label class="lbl" for="pick">Asset to change</label><select class="field" id="pick"><option value="">New asset</option></select></div>
 <div><label class="lbl" for="f-name">Asset name</label><input class="field" id="f-name" type="text" maxlength="120" autocomplete="off"></div>
 <div class="row2">
-<div><label class="lbl" for="f-num">Asset number</label><input class="field" id="f-num" type="text" maxlength="40" autocomplete="off"><p class="hint">Each number can be used once. The QR code is made from it.</p></div>
-<div><label class="lbl" for="f-qty">Quantity</label><input class="field" id="f-qty" type="number" min="0" max="100000" step="1" inputmode="numeric"></div>
+<div><label class="lbl" for="f-num" id="num-l">Asset number</label><input class="field" id="f-num" type="text" maxlength="4" inputmode="numeric" autocomplete="off"><p class="hint">Four digits, such as 0011. Every item has its own number and QR code, and a number is used once.</p></div>
+<div id="many-w"><label class="lbl" for="f-many">How many items?</label><input class="field" id="f-many" type="number" min="1" max="500" step="1" value="1" inputmode="numeric"><p class="hint">For several of the same thing, such as show poles: they get consecutive numbers starting here, all with this name. Then change each one&rsquo;s location, disposition or note on its own.</p></div>
+<div id="ren-w" class="hidden"><label class="chk"><input type="checkbox" id="f-ren" checked> <span id="ren-t"></span></label></div>
 </div>
 <div class="row2">
 <div><label class="lbl" for="f-loc">Current location</label><input class="field" id="f-loc" type="text" maxlength="160" autocomplete="off"></div>
@@ -71,7 +72,7 @@
 <p class="msg err hidden" id="err" role="alert" style="margin:0"></p>
 </div></div></section>
 
-<section class="infobox"><div><h2>Who can use this page</h2><p>The Asset Manager, Administrators and the Superuser. Each asset has its own QR code, made from its asset number. Changing an asset&rsquo;s number changes its QR code, so print a new label.</p></div></section>
+<section class="infobox"><div><h2>Who can use this page</h2><p>The Asset Manager, Administrators and the Superuser. Each item has its own four-digit asset number and QR code. For several of the same thing (show poles, say), add them together with How many items; you can then give each its own location, disposition and note. Changing an asset&rsquo;s number changes its QR code, so print a new label.</p></div></section>
 </div>
 </main>
 <div id="label" aria-hidden="true"></div>
@@ -107,7 +108,7 @@ QGPCShell.start({need:function(c){return c.has('asset_manager')||c.isAdmin;}},fu
     cur=a;$('err').classList.add('hidden');$('confirm').classList.add('hidden');
     $('f-name').value=a?a.asset_name:'';
     $('f-num').value=a?a.asset_number:A.nextNumber(rows);
-    $('f-qty').value=a?a.quantity:1;
+    $('f-many').value=1;$('many-w').classList.toggle('hidden',!!a);$('ren-w').classList.add('hidden');
     $('f-loc').value=a?a.current_location:'';
     $('f-disp').value=a?a.disposition:'In use';
     $('f-note').value=a?a.note:'';
@@ -136,21 +137,43 @@ QGPCShell.start({need:function(c){return c.has('asset_manager')||c.isAdmin;}},fu
     var n=$('f-num').value.trim();if(!n)return fail('Type an asset number first.');
     A.printLabel({asset_name:$('f-name').value.trim()||'Asset',asset_number:n,qr_code:A.qrLink(n)},function(){fail('The label could not be made. Please try again.');});
   };
+  $('f-name').addEventListener('input',renOffer);
+  function sameName(){return cur?rows.filter(function(x){return x.id!==cur.id&&x.asset_name===cur.asset_name;}):[];}
+  function renOffer(){
+    var o=sameName(),nm=$('f-name').value.trim(),show=cur&&o.length&&nm&&nm!==cur.asset_name;
+    $('ren-w').classList.toggle('hidden',!show);
+    if(show)$('ren-t').textContent='Also rename the other '+o.length+(o.length===1?' item':' items')+' called \u201c'+cur.asset_name+'\u201d';
+  }
   $('save').onclick=function(){
     $('err').classList.add('hidden');
-    var name=$('f-name').value.trim(),number=$('f-num').value.trim(),q=$('f-qty').value.trim();
+    var name=$('f-name').value.trim(),number=$('f-num').value.trim();
     if(!name)return fail('Please type the asset name.');
     if(!number)return fail('Please type an asset number.');
-    if(!/^\d+$/.test(q)||+q>100000)return fail('Quantity must be a whole number, 0 or more.');
-    var dup=rows.filter(function(x){return (!cur||x.id!==cur.id)&&x.asset_number.trim().toLowerCase()===number.toLowerCase();})[0];
-    if(dup)return fail('Asset number '+number+' is already used by \u201c'+dup.asset_name+'\u201d. Please choose another.');
+    var legacy=cur&&number===cur.asset_number;
+    if(!legacy&&!/^\d{4}$/.test(number))return fail('The asset number is four digits, such as 0011.');
+    var many=1;
+    if(!cur){many=parseInt($('f-many').value,10);if(!(many>=1&&many<=500))return fail('How many items must be a whole number from 1 to 500.');}
+    var start=parseInt(number,10),nums=[],i;
+    if(!legacy||many>1){if(start+many-1>9999)return fail('That would go past 9999. Choose a lower first number or fewer items.');}
+    for(i=0;i<many;i++)nums.push(legacy?number:A.pad4(start+i));
+    var used={};rows.forEach(function(x){if(!cur||x.id!==cur.id)used[x.asset_number.trim().toLowerCase()]=x.asset_name;});
+    for(i=0;i<nums.length;i++){if(used.hasOwnProperty(nums[i]))return fail('Asset number '+nums[i]+' is already used by \u201c'+used[nums[i]]+'\u201d. Please choose another.');}
     $('save').disabled=true;
-    var rec={asset_name:name,asset_number:number,quantity:+q,current_location:$('f-loc').value.trim(),qr_code:A.qrLink(number),disposition:$('f-disp').value,note:$('f-note').value.trim()};
-    var p=cur?sb.from('assets').update(rec).eq('id',cur.id):sb.from('assets').insert(rec);
+    var base={asset_name:name,current_location:$('f-loc').value.trim(),disposition:$('f-disp').value,note:$('f-note').value.trim()};
+    var p;
+    if(cur){
+      var rec=Object.assign({asset_number:number,qr_code:A.qrLink(number)},base);
+      p=sb.from('assets').update(rec).eq('id',cur.id);
+      if($('f-ren').checked&&!$('ren-w').classList.contains('hidden')){
+        var old=cur.asset_name;p=p.then(function(r){return r.error?r:sb.from('assets').update({asset_name:name}).eq('asset_name',old);});
+      }
+    }else{
+      p=sb.from('assets').insert(nums.map(function(n){return Object.assign({asset_number:n,qr_code:A.qrLink(n),quantity:1},base);}));
+    }
     p.then(function(res){
       $('save').disabled=false;
       if(res.error){fail(res.error.code==='23505'?'That asset number is already used. Please choose another.':'That did not save. '+(res.error.message||'')+' Please try again.');return;}
-      say('Saved. \u201c'+name+'\u201d ('+number+') is on the list.');load(null);
+      say(!cur&&many>1?'Saved. '+many+' items called \u201c'+name+'\u201d, numbers '+nums[0]+' to '+nums[nums.length-1]+', are on the list. Print their labels from Print labels.':'Saved. \u201c'+name+'\u201d ('+number+') is on the list.');load(null);
     });
   };
   $('del').onclick=function(){
