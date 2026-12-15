@@ -49,13 +49,17 @@
 .alb b{font:400 var(--fs-md) var(--serif);overflow-wrap:anywhere}
 .alb span{font-weight:700;font-size:var(--fs-md)}
 #labels{display:none}
+.alb-t{min-width:0}
 @media print{
-  @page{margin:.5in}
+  @page{margin:0}
   body.printing-labels>*:not(#labels){display:none!important}
   body.printing-labels #labels{display:block;color:#000}
-  body.printing-labels #labels .alb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.15in}
-  body.printing-labels #labels .alb{border:1px dashed #777;border-radius:0;padding:.12in;gap:.05in;break-inside:avoid}
-  body.printing-labels #labels .alb img{width:1.7in;height:1.7in}
-  body.printing-labels #labels .alb b{font:400 11pt 'Young Serif',Georgia,serif}
-  body.printing-labels #labels .alb span{font:700 12pt 'Figtree',system-ui,sans-serif}
+  /* Avery 5160: 8.5 x 11 in, labels 2-5/8 x 1 in, 3 across by 10 down, 0.5 in top and 0.21875 in side margins. */
+  body.printing-labels #labels .alb-page{width:8.5in;height:11in;box-sizing:border-box;padding:.5in .21875in 0;display:grid;grid-template-columns:repeat(3,2.625in);grid-auto-rows:1in;column-gap:.125in;row-gap:0;break-after:page;overflow:hidden}
+  body.printing-labels #labels .alb-page:last-child{break-after:auto}
+  body.printing-labels #labels .alb{box-sizing:border-box;height:1in;width:2.625in;border:0;border-radius:0;background:none;padding:.07in .1in;flex-direction:row;align-items:center;justify-content:flex-start;gap:.1in;text-align:left;overflow:hidden}
+  body.printing-labels #labels .alb-blank{visibility:hidden}
+  body.printing-labels #labels .alb img{width:.8in;height:.8in;flex:none}
+  body.printing-labels #labels .alb b{font:400 9pt/1.15 'Young Serif',Georgia,serif;display:block;max-height:.6in;overflow:hidden}
+  body.printing-labels #labels .alb span{font:700 10pt 'Figtree',system-ui,sans-serif;display:block;margin-top:.03in}
 }

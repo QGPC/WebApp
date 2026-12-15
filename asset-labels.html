@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/site.css?v=20261210a">
-<link rel="stylesheet" href="assets/css/assets.css?v=20261215e">
+<link rel="stylesheet" href="assets/css/assets.css?v=20261215f">
 <style>
 .cqc>h2,.cqh h2{margin:0;font:400 var(--fs-xl) 'Young Serif',Georgia,serif}
 .sub{margin:2px 0 0;color:var(--muted);font-size:var(--fs-md)}
@@ -50,7 +50,7 @@
 <a class="backlink" href="asset-manager.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to Asset Manager</a>
 <p id="status" class="msg hidden" role="status" aria-live="polite" style="margin:0"></p>
 
-<section class="cqc" aria-labelledby="pl-t"><div class="cqh"><div><h2 id="pl-t">Which labels?</h2><p class="sub">Labels print three across, each with a QR code, the asset name and the asset number, with a dotted line to cut along. Choose Print on the print screen that opens (turn off headers and footers there for the cleanest sheet).</p></div></div>
+<section class="cqc" aria-labelledby="pl-t"><div class="cqh"><div><h2 id="pl-t">Which labels?</h2><p class="sub">Made for Avery 5160 address labels (30 per sheet, 1 in &times; 2-5/8 in, 3 across by 10 down), US Letter paper. Each label has a QR code, the asset name and the asset number. In the print screen choose Letter paper, Scale 100% (not Fit to page) and Margins None. Print a test on plain paper first and hold it against a label sheet to the light.</p></div></div>
 <p id="loading" role="status" style="margin:0">Loading&hellip;</p>
 <fieldset class="pick" id="choice" style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:10px"><legend class="lbl">Print</legend>
 <label class="chk"><input type="radio" name="scope" value="all" checked> All assets</label>
@@ -58,6 +58,7 @@
 <div class="row2 hidden" id="range">
 <div><label class="lbl" for="from">From asset number</label><select class="field" id="from"></select></div>
 <div><label class="lbl" for="to">To asset number</label><select class="field" id="to"></select></div></div>
+<div><label class="lbl" for="start">Start on label (1 to 30)</label><input class="field" id="start" type="number" min="1" max="30" value="1" inputmode="numeric" style="max-width:120px"><p class="sub" style="margin:4px 0 0">Use a number above 1 to reuse a part-used sheet: the labels before it are left blank.</p></div>
 <p class="sub" id="howmany" role="status"></p>
 <div class="btns"><button class="btn-save" id="go" type="button" disabled>Print labels</button></div>
 <p class="msg err hidden" id="err" role="alert" style="margin:0"></p>
@@ -80,7 +81,7 @@
 <script src="assets/js/tilebar.js?v=20261215a"></script>
 <script src="assets/js/shell.js?v=20261210a"></script>
 <script src="assets/js/qrcode-1.5.1.min.js?v=20261208c"></script>
-<script src="assets/js/asset-list.js?v=20261215e"></script>
+<script src="assets/js/asset-list.js?v=20261215f"></script>
 <script>
 QGPCShell.start({need:function(c){return c.has('asset_manager')||c.isAdmin;}},function(ctx){
   var $=function(i){return document.getElementById(i)};
@@ -111,7 +112,8 @@ QGPCShell.start({need:function(c){return c.has('asset_manager')||c.isAdmin;}},fu
   $('go').onclick=function(){
     var list=chosen();if(!list.length)return;
     if(list.length>200&&!confirm('Print '+list.length+' labels?'))return;
-    A.printLabels(list,function(){fail('The labels could not be made. Please try again.');});
+    var st=parseInt($('start').value,10);if(!(st>=1&&st<=30)){fail('Start on a label number from 1 to 30.');return;}
+    A.printLabels(list,function(){fail('The labels could not be made. Please try again.');},st);
   };
   sb.from('assets').select('*').then(function(r){
     $('loading').classList.add('hidden');

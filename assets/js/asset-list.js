@@ -72,19 +72,33 @@ window.QGPCAssets=(function(){
   function natCmp(a,b){return String(a).localeCompare(String(b),undefined,{numeric:true,sensitivity:'base'});}
   function labelNode(a,src){
     var d=el('div','alb'),im=el('img');im.src=src;im.alt='QR code for asset '+a.asset_number;d.appendChild(im);
-    d.appendChild(el('b',null,a.asset_name));d.appendChild(el('span',null,a.asset_number));return d;
+    var t=el('div','alb-t');t.appendChild(el('b',null,a.asset_name));t.appendChild(el('span',null,a.asset_number));d.appendChild(t);return d;
   }
   // A sheet of labels: three across, with a dotted cut line. Used for the preview and for printing.
+  function labelNodes(list){
+    return Promise.all(list.map(function(a){return qrImage(a.qr_code).then(function(src){return labelNode(a,src);});}));
+  }
   function labelSheet(list){
-    return Promise.all(list.map(function(a){return qrImage(a.qr_code).then(function(src){return labelNode(a,src);});})).then(function(nodes){
+    return labelNodes(list).then(function(nodes){
       var g=el('div','alb-grid');nodes.forEach(function(n){g.appendChild(n);});return g;
     });
   }
-  function printLabels(list,onError){
-    labelSheet(list).then(function(g){
+  // Avery 5160 (30 labels, 3 across by 10 down). start = the label to begin on, 1 to 30, so a part-used sheet can be reused.
+  var SHEET=30;
+  function printLabels(list,onError,start){
+    var skip=Math.max(0,Math.min(SHEET-1,(parseInt(start,10)||1)-1));
+    labelNodes(list).then(function(nodes){
+      var cells=[],i;
+      for(i=0;i<skip;i++)cells.push(el('div','alb alb-blank'));
+      cells=cells.concat(nodes);
       var P=document.getElementById('labels');
       if(!P){P=el('div');P.id='labels';P.setAttribute('aria-hidden','true');document.body.appendChild(P);}
-      P.textContent='';P.appendChild(g);
+      P.textContent='';
+      for(i=0;i<cells.length;i+=SHEET){
+        var pg=el('div','alb-page');
+        cells.slice(i,i+SHEET).forEach(function(n){pg.appendChild(n);});
+        P.appendChild(pg);
+      }
       document.body.classList.add('printing-labels');
       var done=function(){document.body.classList.remove('printing-labels');P.textContent='';window.removeEventListener('afterprint',done);};
       window.addEventListener('afterprint',done);
