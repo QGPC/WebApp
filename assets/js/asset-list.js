@@ -1,6 +1,7 @@
 // The Guild asset list, shared by asset-manager.html and the Reference Library (library-page.js).
-// QGPCAssets.list({rows, onEdit, onPrint}) returns {node, update(rows), search(text)}.
+// QGPCAssets.list({rows, onEdit, onPrint, tools}) returns {node, update(rows), search(text)}.
 // With onEdit / onPrint each row gets those buttons; without them the list is read-only.
+// With tools:true the list has Download list (CSV, opens in Excel) and Print list buttons for what is shown.
 // Needs qrcode-1.5.1.min.js and assets/css/assets.css.
 window.QGPCAssets=(function(){
   var DISPOSITIONS=['In use','In storage','On loan','Needs repair','Sold','Donated','Discarded','Lost'];
@@ -34,6 +35,39 @@ window.QGPCAssets=(function(){
       setTimeout(function(){window.print();},50);
     },function(){if(onError)onError();});
   }
+  function today(){var d=new Date(),p=function(n){return (n<10?'0':'')+n;};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
+  // Excel-friendly CSV. A cell that starts with = + - or @ gets a leading apostrophe so a spreadsheet never runs it as a formula.
+  function cell(v){
+    v=String(v==null?'':v);
+    if(/^[=+\-@\t\r]/.test(v))v="'"+v;
+    return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
+  }
+  function csv(rows){
+    var out=[['Asset name','Asset number','Quantity','Current location','Disposition','Note','QR code link']];
+    rows.forEach(function(a){out.push([a.asset_name,a.asset_number,a.quantity,a.current_location,a.disposition,a.note,new URL(a.qr_code,location.href).href]);});
+    return '\ufeff'+out.map(function(r){return r.map(cell).join(',');}).join('\r\n')+'\r\n';
+  }
+  function download(rows){
+    var blob=new Blob([csv(rows)],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=el('a');
+    a.href=url;a.download='Guild-Assets-'+today()+'.csv';document.body.appendChild(a);a.click();
+    setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url);},500);
+  }
+  function printList(rows,filterText){
+    var P=document.getElementById('plist');
+    if(!P){P=el('div');P.id='plist';P.setAttribute('aria-hidden','true');document.body.appendChild(P);}
+    P.textContent='';
+    P.appendChild(el('h1',null,'Guild Assets'));
+    P.appendChild(el('p',null,'Quilter\u2019s Guild of Parker County \u00b7 '+today()+' \u00b7 '+rows.length+(rows.length===1?' asset':' assets')+(filterText?' \u00b7 '+filterText:'')));
+    var t=el('table'),h=el('tr');
+    ['Asset name','Number','Qty','Current location','Disposition','Note'].forEach(function(x){h.appendChild(el('th',null,x));});
+    var th=el('thead');th.appendChild(h);t.appendChild(th);var tb=el('tbody');
+    rows.forEach(function(a){var r=el('tr');[a.asset_name,a.asset_number,a.quantity,a.current_location,a.disposition,a.note].forEach(function(v){r.appendChild(el('td',null,String(v==null?'':v)));});tb.appendChild(r);});
+    t.appendChild(tb);P.appendChild(t);
+    document.body.classList.add('printing-list');
+    var done=function(){document.body.classList.remove('printing-list');P.textContent='';window.removeEventListener('afterprint',done);};
+    window.addEventListener('afterprint',done);
+    setTimeout(function(){window.print();},50);
+  }
   function row(a,o){
     var li=el('li','al-row'),q=el('div','al-qr'),ph=el('div','ph','QR code…');q.appendChild(ph);
     qrImage(a.qr_code).then(function(src){var im=el('img');im.src=src;im.alt='QR code for asset '+a.asset_number;im.width=84;im.height=84;q.replaceChild(im,ph);},
@@ -63,6 +97,13 @@ window.QGPCAssets=(function(){
     var o0=el('option',null,'All dispositions');o0.value='';fd.appendChild(o0);
     DISPOSITIONS.forEach(function(x){var p=el('option',null,x);p.value=x;fd.appendChild(p);});
     d2.appendChild(l2);d2.appendChild(fd);bar.appendChild(d1);bar.appendChild(d2);root.appendChild(bar);
+    var shownRows=[];
+    if(o.tools){
+      var tl=el('div','al-btns'),dl=el('button','nbtn','Download list (Excel)'),pl=el('button','nbtn','Print list');dl.type=pl.type='button';
+      dl.onclick=function(){download(shownRows);};
+      pl.onclick=function(){var f=[];if(q.value.trim())f.push('search \u201c'+q.value.trim()+'\u201d');if(fd.value)f.push(fd.value);printList(shownRows,f.join(', '));};
+      tl.appendChild(dl);tl.appendChild(pl);root.appendChild(tl);
+    }
     var count=el('p','al-count');count.setAttribute('role','status');root.appendChild(count);
     var none=el('p','al-empty hidden');root.appendChild(none);
     var ul=el('ul','al-rows');root.appendChild(ul);
@@ -73,7 +114,7 @@ window.QGPCAssets=(function(){
       return [a.asset_name,a.asset_number,a.current_location,a.note,a.disposition].join('\n').toLowerCase().indexOf(t)>-1;
     }
     function draw(){
-      ul.textContent='';var shown=rows.filter(matches);
+      ul.textContent='';var shown=rows.filter(matches);shownRows=shown;
       shown.forEach(function(a){ul.appendChild(row(a,o));});
       var n=rows.length;
       count.textContent=n===0?'No assets yet':(shown.length===n?n+(n===1?' asset':' assets'):'Showing '+shown.length+' of '+n+' assets');
@@ -84,5 +125,5 @@ window.QGPCAssets=(function(){
     q.addEventListener('input',draw);fd.addEventListener('change',draw);draw();
     return {node:root,update:function(r){rows=r||[];draw();},search:function(t){q.value=t||'';draw();}};
   }
-  return {DISPOSITIONS:DISPOSITIONS,qrLink:qrLink,qrImage:qrImage,nextNumber:nextNumber,printLabel:printLabel,list:list};
+  return {DISPOSITIONS:DISPOSITIONS,csv:csv,download:download,printList:printList,qrLink:qrLink,qrImage:qrImage,nextNumber:nextNumber,printLabel:printLabel,list:list};
 })();

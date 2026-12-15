@@ -31,3 +31,15 @@
   body.printing #label b{font:400 22px 'Young Serif',Georgia,serif}
   body.printing #label span{font:600 20px 'Figtree',system-ui,sans-serif}
 }
+#plist{display:none}
+@media print{
+  body.printing-list>*:not(#plist){display:none!important}
+  body.printing-list #plist{display:block;color:#000;font:12pt 'Figtree',system-ui,sans-serif}
+  body.printing-list #plist h1{margin:0 0 4px;font:400 22pt 'Young Serif',Georgia,serif}
+  body.printing-list #plist p{margin:0 0 12px}
+  body.printing-list #plist table{width:100%;border-collapse:collapse}
+  body.printing-list #plist th,body.printing-list #plist td{border:1px solid #888;padding:4px 6px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+  body.printing-list #plist th{background:#eee}
+  body.printing-list #plist thead{display:table-header-group}
+  body.printing-list #plist tr{break-inside:avoid}
+}

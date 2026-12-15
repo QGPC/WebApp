@@ -158,7 +158,7 @@
     if(d.live==='role_history'){p.appendChild(el('p','sub','Kept with the Board roles on the site. It is shown here as it is stored there, with no second copy.'));p.appendChild(roleHistory());}
     if(d.live==='assets'){
       p.appendChild(el('p','sub','Kept on the Asset Manager page. It is shown here as it is stored there, with no second copy. Visible to Board members, the Asset Manager and Administrators.'));
-      p.appendChild(QGPCAssets.list({rows:M.assetRows,emptyText:'No assets have been entered yet.'}).node);
+      p.appendChild(QGPCAssets.list({rows:M.assetRows,tools:true,emptyText:'No assets have been entered yet.'}).node);
       if(C.isAdmin||C.has('asset_manager')){var am=el('p','sub'),aa=el('a',null,'Open the Asset Manager page');aa.href='asset-manager.html';am.appendChild(aa);p.appendChild(am);}
     }
     if(d.live==='auction_notes'){p.appendChild(el('p','sub','Kept on the auction page. It is shown here as it is stored there, with no second copy.'));p.appendChild(auctionNotes(d));}
