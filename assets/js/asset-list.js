@@ -167,10 +167,26 @@ window.QGPCAssets=(function(){
     else b.appendChild(el('p','al-hint','Press the numbers to see each item'+(o.onEdit?' and change it':'')+'.'));
     li.appendChild(b);return li;
   }
+  // The search box, with a Scan a label button where the browser can open a camera. A pasted or keyboard-scanned label link (asset-manager.html?asset=0015) turns into its number.
+  var scanLoading=null;
+  function loadScan(){
+    if(window.QGPCScan)return Promise.resolve();
+    if(scanLoading)return scanLoading;
+    scanLoading=new Promise(function(ok,bad){var sc=document.createElement('script');sc.src='assets/js/asset-scan.js?v=20261215h';sc.onload=ok;sc.onerror=function(){scanLoading=null;bad();};document.head.appendChild(sc);});
+    return scanLoading;
+  }
+  function withScan(q){
+    q.addEventListener('input',function(){var m=/[?&]asset=(\d{1,4})(?!\d)/.exec(q.value);if(m)q.value=pad4(m[1]);});
+    if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))return q;
+    var row=el('div','al-qrow'),b=el('button','nbtn al-scan','Scan a label');b.type='button';
+    b.setAttribute('aria-label','Scan an asset label with the camera');
+    b.onclick=function(){loadScan().then(function(){window.QGPCScan.open(function(n){q.value=n;q.dispatchEvent(new Event('input'));q.focus();});},function(){alert('The scanner could not be loaded. Type the number instead.');});};
+    row.appendChild(q);row.appendChild(b);return row;
+  }
   // A short list for choosing which item to edit: one line per asset name, with the numbers as a range that opens one button per item.
   function picker(o){
     var root=el('div','ap'),q=el('input','field');q.type='search';q.placeholder='Find an asset by name or number';q.autocomplete='off';q.setAttribute('aria-label','Find an asset by name or number');
-    root.appendChild(q);var box=el('div','ap-list');root.appendChild(box);
+    root.appendChild(withScan(q));var box=el('div','ap-list');root.appendChild(box);
     var rows=o.rows||[],sel=null,opened={};
     function draw(){
       box.textContent='';var t=q.value.trim().toLowerCase();
@@ -196,7 +212,7 @@ window.QGPCAssets=(function(){
   function list(o){
     o=o||{};var rows=o.rows||[];
     var root=el('div','al'),bar=el('div','al-bar');
-    var d1=el('div'),l1=el('label','lbl','Search'),q=el('input','field');q.type='search';q.id='al-q';q.placeholder='Name, number, location or note';q.autocomplete='off';l1.htmlFor='al-q';d1.appendChild(l1);d1.appendChild(q);
+    var d1=el('div'),l1=el('label','lbl','Search'),q=el('input','field');q.type='search';q.id='al-q';q.placeholder='Name, number, location or note';q.autocomplete='off';l1.htmlFor='al-q';d1.appendChild(l1);d1.appendChild(withScan(q));
     var d2=el('div'),l2=el('label','lbl','Disposition'),fd=el('select','field');fd.id='al-d';l2.htmlFor='al-d';
     var o0=el('option',null,'All dispositions');o0.value='';fd.appendChild(o0);
     DISPOSITIONS.forEach(function(x){var p=el('option',null,x);p.value=x;fd.appendChild(p);});

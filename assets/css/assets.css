@@ -80,3 +80,14 @@
   body.printing-labels #labels .alb b{font:400 9pt/1.15 'Young Serif',Georgia,serif;display:block;max-height:.6in;overflow:hidden}
   body.printing-labels #labels .alb span{font:700 10pt 'Figtree',system-ui,sans-serif;display:block;margin-top:.03in}
 }
+
+.al-qrow{display:flex;gap:8px;align-items:stretch}
+.al-qrow .field{flex:1;min-width:0}
+.al-scan{white-space:nowrap;min-height:44px}
+.scan-back{position:fixed;inset:0;background:rgba(31,36,51,.7);display:flex;align-items:center;justify-content:center;padding:16px;z-index:1000}
+.scan-dlg{background:var(--white,#fff);border-radius:18px;padding:20px;width:min(520px,100%);display:flex;flex-direction:column;gap:12px}
+.scan-dlg h2{margin:0;font-family:'Young Serif',Georgia,serif;font-weight:400}
+.scan-vid{width:100%;aspect-ratio:4/3;object-fit:cover;background:#1F2433;border-radius:12px}
+.scan-msg{margin:0;line-height:1.4}
+.scan-msg.err{color:var(--persimmon-dark,#9a3412);font-weight:600}
+@media print{.al-scan,.scan-back{display:none!important}}
