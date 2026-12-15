@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Import Assets</title>
+<link rel="icon" href="assets/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="152x152" href="assets/icons/apple-touch-icon-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="assets/icons/apple-touch-icon-167.png">
+<link rel="apple-touch-icon" sizes="120x120" href="assets/icons/apple-touch-icon-120.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2F2B72">
+<meta name="apple-mobile-web-app-title" content="Quilters Guild">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=20261210a">
+<link rel="stylesheet" href="assets/css/assets.css?v=20261215g">
+<style>
+.cqc>h2,.cqh h2{margin:0;font:400 var(--fs-xl) 'Young Serif',Georgia,serif}
+.sub{margin:2px 0 0;color:var(--muted);font-size:var(--fs-md)}
+.lbl{display:block;font-weight:600;font-size:var(--fs-md);margin:0 0 6px}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:14px}
+.ed{display:grid;grid-template-columns:150px 1fr;gap:20px;min-width:0}
+@media(max-width:620px){.ed{grid-template-columns:1fr}}
+.ed .qrbox{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--muted);font-size:var(--fs-sm);text-align:center}
+.ed .qrbox img,.ed .qrbox .ph{width:150px;height:150px;border:1px solid var(--edge);border-radius:10px;background:#fff;display:block}
+.ed .qrbox .ph{display:flex;align-items:center;justify-content:center;background:var(--cream);padding:8px}
+.ed .fl{display:flex;flex-direction:column;gap:12px;min-width:0}
+.ed .field{margin:0}
+.ed .hint{margin:6px 0 0;font-size:var(--fs-sm);color:var(--muted)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pl{font-size:var(--fs-sm);font-weight:700;padding:4px 10px;border-radius:999px;background:var(--mist);color:var(--cobalt);white-space:nowrap}
+.pl.gray{background:var(--sand);color:var(--muted-dark)}
+.ct{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
+.ct th{text-align:left;padding:8px 10px;background:var(--sand);color:var(--muted-dark);font-weight:700;white-space:nowrap}
+.ct td{padding:8px 10px;border-top:1px solid var(--sand-dk);vertical-align:top}
+.ct td.nw{white-space:nowrap}
+.h3{margin:4px 0 8px;font-size:var(--fs-lg)}
+.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.cnt{border:1px solid var(--edge);border-radius:12px;padding:12px 14px;background:var(--cream)}
+.cnt b{display:block;font:400 var(--fs-2xl) 'Young Serif',Georgia,serif}.cnt span{font-size:var(--fs-sm);color:var(--muted)}
+.cnt.good{border-color:var(--cobalt);background:var(--mist-lt)}.cnt.bad{border-color:var(--persimmon);background:var(--peach)}
+.fab{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:8px;min-height:64px;padding:8px 14px;border:2px dashed var(--stone);border-radius:10px;font-size:var(--fs-md);font-weight:600;color:var(--cobalt);cursor:pointer}
+.fab input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.warn{margin:0;padding:10px 12px;border-radius:8px;background:var(--peach);color:var(--persimmon-dark);font-weight:600}
+</style>
+</head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-head"><div class="wrap">
+<div class="head-top">
+<a class="brand" href="home.html"><img src="assets/icons/icon-104.png" alt=""><span><b>Quilter&rsquo;s Guild</b><span>of Parker County</span></span></a>
+<nav class="head-actions" aria-label="Home and account"><a class="homelink" href="home.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"></path></svg>Home</a><span class="whoami"><span class="avatar sm" id="avatar" aria-hidden="true"></span><span class="who"><b id="who-name">&nbsp;</b><small id="who-role"></small></span></span><button type="button" class="pill out" id="out">Sign out</button></nav>
+</div></div></header>
+<main id="main">
+<section class="banner hst" aria-labelledby="pg-title"><div class="banner-in" style="padding:32px 24px 40px;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap">
+<div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0;max-width:640px"><span class="eyebrow">Superuser</span>
+<h1 id="pg-title" style="margin:0">Import Assets</h1><p class="stat-line">Load the Guild&rsquo;s asset list from an Excel file. Superuser only.</p></div>
+</div></section>
+<div class="mwrap" style="max-width:1200px;gap:22px" id="content">
+<a class="backlink" href="admin.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to Site Administration</a>
+<p id="status" class="msg hidden" role="status" aria-live="polite" style="margin:0"></p>
+<section class="infobox"><div><h2>Superuser only</h2><p>This puts the items from your Excel file into the same list the Asset Manager uses. Nothing is saved until you press Import in step 4, and the Asset Manager&rsquo;s Add assets page only adds new items; this page can also update items that are already on the list. There is no undo, so make a backup first (Backups on Site Administration).</p></div></section>
+
+<section class="cqc" aria-labelledby="s1"><div class="cqh"><div><h2 id="s1">1. Get the template</h2><p class="sub">Put one item on each row of the first sheet, with these column headings in the first row. The order does not matter, and a column you do not have can be left out. Other columns are ignored.</p></div><a class="nbtn" href="assets/templates/asset-import-template.xlsx" download>Download the Excel template</a></div>
+<div style="overflow-x:auto"><table class="ct" id="coltab"><thead><tr><th>Column</th><th>Needed?</th><th>What to put in it</th><th class="inf hidden">In your file</th></tr></thead><tbody></tbody></table></div>
+<p class="sub" style="font-size:var(--fs-sm)">Format the Asset number column as Text, so Excel keeps 0015 as 0015 and does not turn 11-21 into a date. The template does this. Delete its sample rows before importing.</p></section>
+
+<section class="cqc" aria-labelledby="s2"><h2 id="s2">2. Choose your Excel file</h2>
+<label class="fab"><span id="fabtxt">Choose an Excel file (.xlsx)</span><input type="file" id="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
+<p class="msg err hidden" id="ferr" role="alert" style="margin:0"></p></section>
+
+<section class="cqc hidden" id="chk" aria-labelledby="s3"><div class="cqh"><div><h2 id="s3">3. Check the results</h2><p class="sub" id="chkfile"></p></div></div>
+<div class="counts" id="counts"></div>
+<div id="extra"></div>
+<div id="readywrap"><h3 class="h3">First items that are ready</h3><div style="overflow-x:auto"><table class="ct" id="ready"><thead><tr><th>Row</th><th>Asset name</th><th>Number</th><th>Location</th><th>Disposition</th><th>Already on the list?</th></tr></thead><tbody></tbody></table></div></div>
+<div id="skipwrap"><h3 class="h3" id="skiph">Rows that will be skipped</h3><div style="overflow-x:auto"><table class="ct" id="skips"><thead><tr><th>Row</th><th>Asset name</th><th>Problem</th></tr></thead><tbody></tbody></table></div></div>
+<fieldset style="border:0;padding:0;margin:0" id="modefs"><legend class="lbl">If an asset number is already on the list</legend>
+<div class="seg" id="modeseg"><button type="button" data-m="skip" aria-pressed="true">Leave that item alone</button><button type="button" data-m="update" aria-pressed="false">Update that item</button></div>
+<p class="sub" id="modehelp" style="font-size:var(--fs-sm);margin-top:8px"></p></fieldset></section>
+
+<section class="cqc hidden" id="go" aria-labelledby="s4"><h2 id="s4">4. Import</h2>
+<label style="display:flex;gap:10px;align-items:flex-start;font-size:var(--fs-md);line-height:1.45;cursor:pointer"><input type="checkbox" id="ok" style="width:20px;height:20px;margin-top:2px;accent-color:var(--cobalt)"><span id="oktxt"></span></label>
+<p class="msg err hidden" id="gerr" role="alert" style="margin:0"></p>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn-save" id="doit" type="button" disabled>Import</button><button class="btn-cancel" id="cancel" type="button">Cancel</button></div></section>
+
+<section class="cqc hidden" id="done" aria-labelledby="s5" style="border-color:var(--cobalt)"><h2 id="s5">Assets imported</h2><p id="donetxt" style="margin:0;line-height:1.5"></p>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><a class="nbtn solid" href="asset-list.html">Show assets</a><button class="nbtn" id="again" type="button">Import another file</button></div></section>
+</div>
+</main>
+<div id="label" aria-hidden="true"></div>
+<footer class="site-foot"><div class="wrap">
+<div><b>Quilter&rsquo;s Guild of Parker County</b>
+<span>[Mailing address] &middot; [City], TX [ZIP]</span><br>
+<a href="privacy.html">Privacy Notice</a></div>
+<span style="align-self:flex-end">&copy; 2026 Quilter&rsquo;s Guild of Parker County</span>
+</div></footer>
+<script src="assets/js/supabase-js-2.119.0.js"></script>
+<script src="assets/js/config.js?v=20261118f"></script>
+<script src="assets/js/auth.js?v=20261210a"></script>
+<script src="assets/js/tilebar.js?v=20261215a"></script>
+<script src="assets/js/shell.js?v=20261210a"></script>
+<script src="assets/js/zip-2.25.0.min.js"></script>
+<script src="assets/js/asset-import.js?v=20261215a"></script>
+<script>
+QGPCShell.start({need:function(c){return c.isSuper;}},function(ctx){
+  var $=function(i){return document.getElementById(i)};
+  var sb=QGPC.sb,I=QGPCAssetImport;
+  var parsed=null,fileName='',existing=null,mode='skip',busy=false;
+  function el(t,cls,txt){var e=document.createElement(t);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;}
+  function td(t,cls){var c=el('td',cls||null);c.textContent=t==null?'':String(t);return c;}
+  function hide(id,h){$(id).classList.toggle('hidden',!!h);}
+  function say(t,bad){var n=$('status');n.textContent=t;n.className='msg '+(bad?'err':'ok');n.style.margin='0';n.scrollIntoView({behavior:'smooth',block:'nearest'});}
+  function ferr(t){var e=$('ferr');e.textContent=t||'';e.classList.toggle('hidden',!t);}
+  function drawCols(found){
+    var tb=$('coltab').querySelector('tbody');tb.innerHTML='';
+    $('coltab').querySelector('.inf').classList.toggle('hidden',!found);
+    I.COLS.forEach(function(c){
+      var tr=el('tr');tr.appendChild(td(c.label,'nw'));
+      var n=el('td','nw');n.appendChild(el('span','pl'+(c.req?'':' gray'),c.req?'Required':'Optional'));tr.appendChild(n);
+      tr.appendChild(td(c.help));
+      if(found){var has=found[c.k]!==undefined,f=el('td','nw');f.appendChild(el('span','pl'+(has?'':' gray'),has?'Found':'Not in your file'));tr.appendChild(f);}
+      tb.appendChild(tr);
+    });
+  }
+  drawCols(null);
+  // every asset now on the list, keyed by number (read in pages of 1000)
+  function loadExisting(){
+    var map={},from=0;
+    function page(){
+      return sb.from('assets').select('id,asset_number,asset_name').order('asset_number').range(from,from+999).then(function(r){
+        if(r.error)throw r.error;
+        (r.data||[]).forEach(function(a){map[String(a.asset_number).trim()]=a;});
+        if((r.data||[]).length===1000){from+=1000;return page();}
+        return map;
+      });
+    }
+    return page();
+  }
+  function counts(){
+    var n=0,o=0;parsed.ready.forEach(function(r){if(existing[r.asset_number])o++;else n++;});
+    return {isNew:n,isOld:o,go:n+(mode==='update'?o:0)};
+  }
+  function cnt(box,v,label,cls){var c=el('div','cnt'+(cls?' '+cls:''));c.appendChild(el('b',null,String(v)));c.appendChild(el('span',null,label));box.appendChild(c);}
+  function render(){
+    var c=counts(),cb=$('counts');cb.innerHTML='';
+    cnt(cb,parsed.total,'rows in the file');
+    cnt(cb,parsed.ready.length,'items found (a row with a range counts each number)');
+    cnt(cb,c.isNew,'new items to add','good');
+    cnt(cb,c.isOld,'already on the list',c.isOld?'':'');
+    cnt(cb,parsed.skipped.length,'rows with a problem, skipped',parsed.skipped.length?'bad':'');
+    drawCols(parsed.found);
+    var ex=$('extra');ex.innerHTML='';
+    if(parsed.ignored.length)ex.appendChild(el('p','sub','These columns are not used and will be ignored: '+parsed.ignored.join(', ')+'.'));
+    var tb=$('ready').querySelector('tbody');tb.innerHTML='';
+    parsed.ready.slice(0,8).forEach(function(r){var tr=el('tr');tr.appendChild(td(r.row));tr.appendChild(td(r.asset_name));tr.appendChild(td(r.asset_number,'nw'));tr.appendChild(td(r.current_location));tr.appendChild(td(r.disposition,'nw'));tr.appendChild(td(existing[r.asset_number]?'Yes, \u201c'+existing[r.asset_number].asset_name+'\u201d':'No'));tb.appendChild(tr);});
+    hide('readywrap',!parsed.ready.length);
+    var sk=$('skips').querySelector('tbody');sk.innerHTML='';
+    parsed.skipped.slice(0,200).forEach(function(s){var tr=el('tr');tr.appendChild(td(s.row));tr.appendChild(td(s.name));tr.appendChild(td(s.why));sk.appendChild(tr);});
+    $('skiph').textContent='Rows that will be skipped ('+parsed.skipped.length+')'+(parsed.skipped.length>200?', first 200 shown':'');
+    hide('skipwrap',!parsed.skipped.length);
+    var seg=$('modeseg').querySelectorAll('button');
+    for(var i=0;i<seg.length;i++)seg[i].setAttribute('aria-pressed',seg[i].getAttribute('data-m')===mode?'true':'false');
+    $('modehelp').textContent=mode==='skip'?'Items whose number is already on the list are left exactly as they are.':'For items whose number is already on the list, the name, location, disposition and note are replaced with what is in your file.';
+    hide('modefs',!c.isOld);
+    $('oktxt').textContent='I have looked at the results'+(parsed.skipped.length?' and the '+parsed.skipped.length+' skipped rows':'')+', I have made a backup, and I want to import '+c.go+' item'+(c.go===1?'':'s')+(mode==='update'&&c.isOld?' ('+c.isOld+' of them updates)':'')+'.';
+    $('ok').checked=false;$('doit').disabled=true;
+    hide('go',!c.go);hide('chk',false);hide('done',true);
+  }
+  $('ok').onchange=function(){$('doit').disabled=!$('ok').checked||busy;};
+  $('modeseg').onclick=function(e){var b=e.target.closest('button');if(!b||!parsed)return;mode=b.getAttribute('data-m');render();};
+  $('file').onchange=function(){
+    var f=this.files&&this.files[0];if(!f)return;ferr('');
+    if(!/\.xlsx$/i.test(f.name)){ferr(/\.xls$/i.test(f.name)?'That is an older Excel file (.xls). Open it in Excel and use Save As, Excel Workbook (.xlsx).':'Please choose an Excel file that ends in .xlsx.');return;}
+    if(f.size>10*1024*1024){ferr('That file is larger than 10 MB.');return;}
+    $('fabtxt').textContent='Reading '+f.name+'\u2026';
+    Promise.all([I.readXlsx(f).catch(function(){throw new Error('notxlsx');}),loadExisting()]).then(function(r){
+      var res=I.interpret(r[0]);
+      $('fabtxt').textContent='Choose a different Excel file';
+      if(res.error){ferr(res.error);drawCols(res.found||null);hide('chk',true);hide('go',true);parsed=null;return;}
+      parsed=res;existing=r[1];fileName=f.name;mode='skip';
+      $('chkfile').textContent=f.name+', '+res.total+' row'+(res.total===1?'':'s')+' under the heading row, first sheet.';
+      if(res.total>5000){ferr('That file has more than 5,000 rows. Split it into smaller files.');hide('chk',true);parsed=null;return;}
+      render();$('chk').scrollIntoView({behavior:'smooth',block:'start'});
+    },function(e){
+      $('fabtxt').textContent='Choose an Excel file (.xlsx)';
+      ferr(e&&e.message&&/notxlsx|nosheet|xml/.test(e.message)?'That does not look like a valid .xlsx file. Open it in Excel and Save As, Excel Workbook (.xlsx).':'The file could not be read, or the asset list could not be loaded. Please try again.');
+    });
+  };
+  function reset(){parsed=null;existing=null;mode='skip';$('file').value='';$('fabtxt').textContent='Choose an Excel file (.xlsx)';ferr('');hide('chk',true);hide('go',true);hide('done',true);drawCols(null);}
+  $('cancel').onclick=reset;$('again').onclick=reset;
+  $('doit').onclick=function(){
+    if(busy||!parsed)return;busy=true;$('doit').disabled=true;hide('gerr',true);$('doit').textContent='Importing\u2026';
+    var add=[],upd=[],added=0,updated=0;
+    parsed.ready.forEach(function(r){
+      var rec={asset_name:r.asset_name,current_location:r.current_location,disposition:r.disposition,note:r.note};
+      var old=existing[r.asset_number];
+      if(old){if(mode==='update')upd.push({id:old.id,rec:rec});}
+      else add.push(Object.assign({asset_number:r.asset_number,qr_code:'asset-manager.html?asset='+encodeURIComponent(r.asset_number),quantity:1},rec));
+    });
+    function inserts(i){
+      if(i>=add.length)return Promise.resolve();
+      return sb.from('assets').insert(add.slice(i,i+200)).then(function(r){if(r.error)throw r.error;added+=Math.min(200,add.length-i);return inserts(i+200);});
+    }
+    function updates(i){
+      if(i>=upd.length)return Promise.resolve();
+      return Promise.all(upd.slice(i,i+10).map(function(u){return sb.from('assets').update(u.rec).eq('id',u.id).then(function(r){if(r.error)throw r.error;updated++;});})).then(function(){return updates(i+10);});
+    }
+    inserts(0).then(function(){return updates(0);}).then(function(){
+      busy=false;hide('chk',true);hide('go',true);hide('done',false);$('doit').textContent='Import';
+      var left=counts().isOld-(mode==='update'?counts().isOld:0);
+      $('donetxt').textContent=added+' item'+(added===1?'':'s')+' added'+(updated?', '+updated+' updated':'')+'. '+parsed.skipped.length+' row'+(parsed.skipped.length===1?'':'s')+' with a problem '+(parsed.skipped.length===1?'was':'were')+' skipped'+(left?', and '+left+' item'+(left===1?'':'s')+' already on the list '+(left===1?'was':'were')+' left alone':'')+'.';
+      $('done').scrollIntoView({behavior:'smooth',block:'start'});existing=null;parsed=null;
+    },function(e){
+      busy=false;$('doit').textContent='Import';
+      $('gerr').textContent='The import stopped part of the way: '+added+' added, '+updated+' updated. '+(e&&e.message?e.message+'. ':'')+'Choose the file again to see what is left; items already added are left alone the second time.';hide('gerr',false);$('ok').onchange();
+    });
+  };
+});
+</script>
+</body></html>
