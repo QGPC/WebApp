@@ -195,7 +195,7 @@ QGPCShell.start({need:function(c){return c.isSuper;}},function(ctx){
     parsed.ready.forEach(function(r){
       var rec={asset_name:r.asset_name,current_location:r.current_location,disposition:r.disposition,note:r.note};
       var old=existing[r.asset_number];
-      if(old){if(mode==='update')upd.push({id:old.id,rec:rec});}
+      if(old){if(mode==='update'){rec.qr_code='asset-manager.html?asset='+encodeURIComponent(r.asset_number);upd.push({id:old.id,rec:rec});}}
       else add.push(Object.assign({asset_number:r.asset_number,qr_code:'asset-manager.html?asset='+encodeURIComponent(r.asset_number),quantity:1},rec));
     });
     function inserts(i){
