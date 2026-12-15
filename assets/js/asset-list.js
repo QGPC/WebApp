@@ -68,6 +68,29 @@ window.QGPCAssets=(function(){
     window.addEventListener('afterprint',done);
     setTimeout(function(){window.print();},50);
   }
+  // Asset numbers in natural order (A-2 before A-10).
+  function natCmp(a,b){return String(a).localeCompare(String(b),undefined,{numeric:true,sensitivity:'base'});}
+  function labelNode(a,src){
+    var d=el('div','alb'),im=el('img');im.src=src;im.alt='QR code for asset '+a.asset_number;d.appendChild(im);
+    d.appendChild(el('b',null,a.asset_name));d.appendChild(el('span',null,a.asset_number));return d;
+  }
+  // A sheet of labels: three across, with a dotted cut line. Used for the preview and for printing.
+  function labelSheet(list){
+    return Promise.all(list.map(function(a){return qrImage(a.qr_code).then(function(src){return labelNode(a,src);});})).then(function(nodes){
+      var g=el('div','alb-grid');nodes.forEach(function(n){g.appendChild(n);});return g;
+    });
+  }
+  function printLabels(list,onError){
+    labelSheet(list).then(function(g){
+      var P=document.getElementById('labels');
+      if(!P){P=el('div');P.id='labels';P.setAttribute('aria-hidden','true');document.body.appendChild(P);}
+      P.textContent='';P.appendChild(g);
+      document.body.classList.add('printing-labels');
+      var done=function(){document.body.classList.remove('printing-labels');P.textContent='';window.removeEventListener('afterprint',done);};
+      window.addEventListener('afterprint',done);
+      setTimeout(function(){window.print();},100);
+    },function(){if(onError)onError();});
+  }
   function row(a,o){
     var li=el('li','al-row'),q=el('div','al-qr'),ph=el('div','ph','QR code…');q.appendChild(ph);
     qrImage(a.qr_code).then(function(src){var im=el('img');im.src=src;im.alt='QR code for asset '+a.asset_number;im.width=84;im.height=84;q.replaceChild(im,ph);},
@@ -125,5 +148,5 @@ window.QGPCAssets=(function(){
     q.addEventListener('input',draw);fd.addEventListener('change',draw);draw();
     return {node:root,update:function(r){rows=r||[];draw();},search:function(t){q.value=t||'';draw();}};
   }
-  return {DISPOSITIONS:DISPOSITIONS,csv:csv,download:download,printList:printList,qrLink:qrLink,qrImage:qrImage,nextNumber:nextNumber,printLabel:printLabel,list:list};
+  return {natCmp:natCmp,labelSheet:labelSheet,printLabels:printLabels,DISPOSITIONS:DISPOSITIONS,csv:csv,download:download,printList:printList,qrLink:qrLink,qrImage:qrImage,nextNumber:nextNumber,printLabel:printLabel,list:list};
 })();

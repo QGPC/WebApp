@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Print labels</title>
+<link rel="icon" href="assets/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="152x152" href="assets/icons/apple-touch-icon-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="assets/icons/apple-touch-icon-167.png">
+<link rel="apple-touch-icon" sizes="120x120" href="assets/icons/apple-touch-icon-120.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2F2B72">
+<meta name="apple-mobile-web-app-title" content="Quilters Guild">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=20261210a">
+<link rel="stylesheet" href="assets/css/assets.css?v=20261215e">
+<style>
+.cqc>h2,.cqh h2{margin:0;font:400 var(--fs-xl) 'Young Serif',Georgia,serif}
+.sub{margin:2px 0 0;color:var(--muted);font-size:var(--fs-md)}
+.lbl{display:block;font-weight:600;font-size:var(--fs-md);margin:0 0 6px}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:14px}
+.ed{display:grid;grid-template-columns:150px 1fr;gap:20px;min-width:0}
+@media(max-width:620px){.ed{grid-template-columns:1fr}}
+.ed .qrbox{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--muted);font-size:var(--fs-sm);text-align:center}
+.ed .qrbox img,.ed .qrbox .ph{width:150px;height:150px;border:1px solid var(--edge);border-radius:10px;background:#fff;display:block}
+.ed .qrbox .ph{display:flex;align-items:center;justify-content:center;background:var(--cream);padding:8px}
+.ed .fl{display:flex;flex-direction:column;gap:12px;min-width:0}
+.ed .field{margin:0}
+.ed .hint{margin:6px 0 0;font-size:var(--fs-sm);color:var(--muted)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:var(--fs-md);font-weight:600}.chk input{width:22px;height:22px;accent-color:var(--cobalt)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:14px}
+</style>
+</head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-head"><div class="wrap">
+<div class="head-top">
+<a class="brand" href="home.html"><img src="assets/icons/icon-104.png" alt=""><span><b>Quilter&rsquo;s Guild</b><span>of Parker County</span></span></a>
+<nav class="head-actions" aria-label="Home and account"><a class="homelink" href="home.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"></path></svg>Home</a><span class="whoami"><span class="avatar sm" id="avatar" aria-hidden="true"></span><span class="who"><b id="who-name">&nbsp;</b><small id="who-role"></small></span></span><button type="button" class="pill out" id="out">Sign out</button></nav>
+</div></div></header>
+<main id="main">
+<section class="banner hst" aria-labelledby="pg-title"><div class="banner-in" style="padding:32px 24px 40px;align-items:center;justify-content:space-between;gap:20px">
+<div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0"><span class="eyebrow">Assets</span>
+<h1 id="pg-title" style="margin:0">Print labels</h1><p class="stat-line">Print QR code labels for all assets, or for a range of asset numbers.</p></div>
+</div></section>
+<div class="mwrap" style="max-width:1200px;gap:22px" id="content">
+<a class="backlink" href="asset-manager.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to Asset Manager</a>
+<p id="status" class="msg hidden" role="status" aria-live="polite" style="margin:0"></p>
+
+<section class="cqc" aria-labelledby="pl-t"><div class="cqh"><div><h2 id="pl-t">Which labels?</h2><p class="sub">Labels print three across, each with a QR code, the asset name and the asset number, with a dotted line to cut along. Choose Print on the print screen that opens (turn off headers and footers there for the cleanest sheet).</p></div></div>
+<p id="loading" role="status" style="margin:0">Loading&hellip;</p>
+<fieldset class="pick" id="choice" style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:10px"><legend class="lbl">Print</legend>
+<label class="chk"><input type="radio" name="scope" value="all" checked> All assets</label>
+<label class="chk"><input type="radio" name="scope" value="range"> A range of asset numbers</label></fieldset>
+<div class="row2 hidden" id="range">
+<div><label class="lbl" for="from">From asset number</label><select class="field" id="from"></select></div>
+<div><label class="lbl" for="to">To asset number</label><select class="field" id="to"></select></div></div>
+<p class="sub" id="howmany" role="status"></p>
+<div class="btns"><button class="btn-save" id="go" type="button" disabled>Print labels</button></div>
+<p class="msg err hidden" id="err" role="alert" style="margin:0"></p>
+<h3 style="margin:8px 0 0;font:400 var(--fs-lg) 'Young Serif',Georgia,serif" id="pv-t">Preview</h3>
+<div id="preview"></div></section>
+
+<section class="infobox"><div><h2>Who can use this page</h2><p>The Asset Manager, Administrators and the Superuser. A range includes both ends, in asset number order. To print one label, use Print label on an asset in Show assets. If you change an asset&rsquo;s number, its QR code changes, so print a new label.</p></div></section>
+</div>
+</main>
+<div id="label" aria-hidden="true"></div>
+<footer class="site-foot"><div class="wrap">
+<div><b>Quilter&rsquo;s Guild of Parker County</b>
+<span>[Mailing address] &middot; [City], TX [ZIP]</span><br>
+<a href="privacy.html">Privacy Notice</a></div>
+<span style="align-self:flex-end">&copy; 2026 Quilter&rsquo;s Guild of Parker County</span>
+</div></footer>
+<script src="assets/js/supabase-js-2.119.0.js"></script>
+<script src="assets/js/config.js?v=20261118f"></script>
+<script src="assets/js/auth.js?v=20261210a"></script>
+<script src="assets/js/tilebar.js?v=20261215a"></script>
+<script src="assets/js/shell.js?v=20261210a"></script>
+<script src="assets/js/qrcode-1.5.1.min.js?v=20261208c"></script>
+<script src="assets/js/asset-list.js?v=20261215e"></script>
+<script>
+QGPCShell.start({need:function(c){return c.has('asset_manager')||c.isAdmin;}},function(ctx){
+  var $=function(i){return document.getElementById(i)};
+  var sb=QGPC.sb,A=QGPCAssets,rows=[];
+  function el(t,cls,txt){var e=document.createElement(t);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;}
+  function fail(t){var e=$('err');e.textContent=t;e.classList.remove('hidden');}
+  function scope(){return document.querySelector('input[name=scope]:checked').value;}
+  // The assets to print: all, or those from one asset number to another (both ends included, in number order).
+  function chosen(){
+    if(scope()==='all')return rows;
+    var i=+$('from').value,j=+$('to').value;if(i>j){var t=i;i=j;j=t;}
+    return rows.slice(i,j+1);
+  }
+  var seq=0;
+  function refresh(){
+    $('err').classList.add('hidden');
+    $('range').classList.toggle('hidden',scope()!=='range');
+    var list=chosen(),n=list.length;
+    $('howmany').textContent=n===0?'No assets to print.':n+(n===1?' label will print.':' labels will print.');
+    $('go').disabled=n===0;
+    var my=++seq,pv=$('preview');
+    if(!n){pv.textContent='';$('pv-t').classList.add('hidden');return;}
+    $('pv-t').classList.remove('hidden');
+    $('pv-t').textContent=n>6?'Preview (first 6 labels)':'Preview';
+    A.labelSheet(list.slice(0,6)).then(function(g){if(my!==seq)return;pv.textContent='';pv.appendChild(g);});
+  }
+  $('choice').addEventListener('change',refresh);$('from').addEventListener('change',refresh);$('to').addEventListener('change',refresh);
+  $('go').onclick=function(){
+    var list=chosen();if(!list.length)return;
+    if(list.length>200&&!confirm('Print '+list.length+' labels?'))return;
+    A.printLabels(list,function(){fail('The labels could not be made. Please try again.');});
+  };
+  sb.from('assets').select('*').then(function(r){
+    $('loading').classList.add('hidden');
+    if(r.error){fail('Could not load the assets. Please refresh and try again.');return;}
+    rows=(r.data||[]).slice().sort(function(a,b){return A.natCmp(a.asset_number,b.asset_number);});
+    ['from','to'].forEach(function(id){rows.forEach(function(a,i){var o=el('option',null,a.asset_number+' \u2014 '+a.asset_name);o.value=i;$(id).appendChild(o);});});
+    if(rows.length)$('to').value=rows.length-1;
+    refresh();
+  });
+});
+</script>
+</body></html>

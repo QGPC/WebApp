@@ -146,7 +146,9 @@
     if(!d){box.appendChild(el('p','empty','That document was not found, or you do not have access to it.'));box.appendChild(link('Back to the library','#home','backlink'));return;}
     var c=L.cat(M,d.category_id),t=L.type(M,d.type_id);
     $('pg-title').textContent=d.title;
-    box.appendChild(link('Back to '+c.name,'#cat/'+c.id,'backlink'));
+    // opened from the Asset Manager page: go back there, not to Operations
+    if(d.live==='assets'&&/[?&]back=asset-manager(&|$)/.test(location.search))box.appendChild(link('Back to Asset Manager','asset-manager.html','backlink'));
+    else box.appendChild(link('Back to '+c.name,'#cat/'+c.id,'backlink'));
     var p=el('section','panel');p.appendChild(docChips(d));
     if(d.description)p.appendChild(el('p',null,d.description));
     if(d.topics&&d.topics.length){var tg=el('p','topics');d.topics.forEach(function(x){var a=el('a','chip blue',x);a.href='#q/'+encodeURIComponent(x);tg.appendChild(a);});p.appendChild(tg);}
