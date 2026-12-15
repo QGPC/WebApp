@@ -23,6 +23,27 @@ window.QGPCAssets=(function(){
     var top=0;(rows||[]).forEach(function(a){var t=String(a.asset_number).trim();if(/^\d{1,4}$/.test(t))top=Math.max(top,parseInt(t,10));});
     return pad4(Math.min(top+1,9999));
   }
+  // Items with the same asset name are shown once, with their numbers as a range (0001-0010).
+  function groupRows(rows){
+    var map={},order=[];
+    (rows||[]).forEach(function(a){var k=String(a.asset_name).trim();if(!map[k]){map[k]={name:k,items:[]};order.push(map[k]);}map[k].items.push(a);});
+    order.forEach(function(g){g.items.sort(function(a,b){return natCmp(a.asset_number,b.asset_number);});});
+    order.sort(function(a,b){return natCmp(a.items[0].asset_number,b.items[0].asset_number);});
+    return order;
+  }
+  function rangeText(items){
+    var parts=[],i=0,nums=items.map(function(a){return String(a.asset_number).trim();});
+    while(i<nums.length){
+      var j=i;
+      while(j+1<nums.length&&/^\d{4}$/.test(nums[j])&&/^\d{4}$/.test(nums[j+1])&&parseInt(nums[j+1],10)===parseInt(nums[j],10)+1)j++;
+      parts.push(j>i?nums[i]+'\u2013'+nums[j]:nums[i]);i=j+1;
+    }
+    return parts.join(', ');
+  }
+  function tally(items,key,none){
+    var c={},o=[];items.forEach(function(a){var v=String(a[key]||'').trim()||none;if(!c[v]){c[v]=0;o.push(v);}c[v]++;});
+    return o.length===1?o[0]:o.map(function(v){return v+' ('+c[v]+')';}).join(', ');
+  }
   function pillClass(d){return ['Sold','Donated','Discarded','Lost'].indexOf(d)>-1?' gray':d==='Needs repair'?' warn':'';}
   function printLabel(a,onError){
     qrImage(a.qr_code).then(function(src){
@@ -59,11 +80,12 @@ window.QGPCAssets=(function(){
     if(!P){P=el('div');P.id='plist';P.setAttribute('aria-hidden','true');document.body.appendChild(P);}
     P.textContent='';
     P.appendChild(el('h1',null,'Guild Assets'));
-    P.appendChild(el('p',null,'Quilter\u2019s Guild of Parker County \u00b7 '+today()+' \u00b7 '+rows.length+(rows.length===1?' asset':' assets')+(filterText?' \u00b7 '+filterText:'')));
+    P.appendChild(el('p',null,'Quilter\u2019s Guild of Parker County \u00b7 '+today()+' \u00b7 '+rows.length+(rows.length===1?' item':' items')+(filterText?' \u00b7 '+filterText:'')));
     var t=el('table'),h=el('tr');
-    ['Asset name','Number','Current location','Disposition','Note'].forEach(function(x){h.appendChild(el('th',null,x));});
+    ['Asset name','Numbers','Items','Current location','Disposition','Note'].forEach(function(x){h.appendChild(el('th',null,x));});
     var th=el('thead');th.appendChild(h);t.appendChild(th);var tb=el('tbody');
-    rows.forEach(function(a){var r=el('tr');[a.asset_name,a.asset_number,a.current_location,a.disposition,a.note].forEach(function(v){r.appendChild(el('td',null,String(v==null?'':v)));});tb.appendChild(r);});
+    groupRows(rows).forEach(function(g){var r=el('tr');
+      [g.name,rangeText(g.items),String(g.items.length),tally(g.items,'current_location','Not recorded'),tally(g.items,'disposition',''),g.items.length===1?g.items[0].note:''].forEach(function(v){r.appendChild(el('td',null,String(v==null?'':v)));});tb.appendChild(r);});
     t.appendChild(tb);P.appendChild(t);
     document.body.classList.add('printing-list');
     var done=function(){document.body.classList.remove('printing-list');P.textContent='';window.removeEventListener('afterprint',done);};
@@ -107,13 +129,13 @@ window.QGPCAssets=(function(){
       setTimeout(function(){window.print();},100);
     },function(){if(onError)onError();});
   }
-  function row(a,o){
+  function row(a,o,noName){
     var li=el('li','al-row'),q=el('div','al-qr'),ph=el('div','ph','QR code…');q.appendChild(ph);
     qrImage(a.qr_code).then(function(src){var im=el('img');im.src=src;im.alt='QR code for asset '+a.asset_number;im.width=84;im.height=84;q.replaceChild(im,ph);},
       function(){ph.textContent='No QR';});
     li.appendChild(q);
     var b=el('div','al-body'),h=el('div','al-head');
-    h.appendChild(el('h3',null,a.asset_name));h.appendChild(el('span','al-pill',a.asset_number));h.appendChild(el('span','al-pill'+pillClass(a.disposition),a.disposition));
+    if(!noName)h.appendChild(el('h3',null,a.asset_name));h.appendChild(el('span','al-pill',a.asset_number));h.appendChild(el('span','al-pill'+pillClass(a.disposition),a.disposition));
     b.appendChild(h);
     var dl=el('dl','al-facts');
     [['Current location',a.current_location||'Not recorded']].forEach(function(p){
@@ -128,6 +150,49 @@ window.QGPCAssets=(function(){
     }
     li.appendChild(b);return li;
   }
+  function groupRow(g,o,open,toggle){
+    var li=el('li','al-row al-group'),b=el('div','al-body'),h=el('div','al-head');
+    h.appendChild(el('h3',null,g.name));
+    var rg=el('button','al-range',rangeText(g.items));rg.type='button';
+    rg.setAttribute('aria-expanded',open?'true':'false');
+    rg.setAttribute('aria-label',g.name+', '+g.items.length+' items, numbers '+rangeText(g.items)+(open?'. Hide the items':'. Show each item'));
+    rg.onclick=function(){toggle(g.name);};h.appendChild(rg);
+    h.appendChild(el('span','al-pill gray',g.items.length+' items'));
+    b.appendChild(h);
+    var dl=el('dl','al-facts');
+    [['Current location',tally(g.items,'current_location','Not recorded')],['Disposition',tally(g.items,'disposition','')]].forEach(function(p){
+      var d=el('div');d.appendChild(el('dt',null,p[0]));d.appendChild(el('dd',null,p[1]));dl.appendChild(d);});
+    b.appendChild(dl);
+    if(open){var ul=el('ul','al-rows al-sub');g.items.forEach(function(a){ul.appendChild(row(a,o,true));});b.appendChild(ul);}
+    else b.appendChild(el('p','al-hint','Press the numbers to see each item'+(o.onEdit?' and change it':'')+'.'));
+    li.appendChild(b);return li;
+  }
+  // A short list for choosing which item to edit: one line per asset name, with the numbers as a range that opens one button per item.
+  function picker(o){
+    var root=el('div','ap'),q=el('input','field');q.type='search';q.placeholder='Find an asset by name or number';q.autocomplete='off';q.setAttribute('aria-label','Find an asset by name or number');
+    root.appendChild(q);var box=el('div','ap-list');root.appendChild(box);
+    var rows=o.rows||[],sel=null,opened={};
+    function draw(){
+      box.textContent='';var t=q.value.trim().toLowerCase();
+      var shown=rows.filter(function(a){return !t||(a.asset_name+'\n'+a.asset_number).toLowerCase().indexOf(t)>-1;});
+      if(!shown.length){box.appendChild(el('p','al-hint',rows.length?'Nothing matches.':'No assets yet. Fill in the form to add the first one.'));return;}
+      groupRows(shown).forEach(function(g){
+        var d=el('div','ap-g'),many=g.items.length>1,open=many&&(opened[g.name]||t||g.items.some(function(a){return a.id===sel;}));
+        var h=el('div','ap-h');h.appendChild(el('b',null,g.name));
+        if(many){var rg=el('button','al-range',rangeText(g.items));rg.type='button';rg.setAttribute('aria-expanded',open?'true':'false');
+          rg.setAttribute('aria-label',g.name+', '+g.items.length+' items, numbers '+rangeText(g.items)+(open?'. Hide the items':'. Show each item'));
+          rg.onclick=function(){opened[g.name]=!open;draw();};h.appendChild(rg);h.appendChild(el('span','al-pill gray',g.items.length+' items'));}
+        d.appendChild(h);
+        if(!many||open){var c=el('div','ap-chips');g.items.forEach(function(a){
+          var b=el('button','ap-chip'+(a.id===sel?' on':''),a.asset_number);b.type='button';b.setAttribute('aria-pressed',a.id===sel?'true':'false');
+          b.title=(a.current_location||'No location')+' \u00b7 '+a.disposition;b.setAttribute('aria-label','Edit '+g.name+' number '+a.asset_number);
+          b.onclick=function(){sel=a.id;draw();o.onPick(a);};c.appendChild(b);});d.appendChild(c);}
+        box.appendChild(d);
+      });
+    }
+    q.addEventListener('input',draw);draw();
+    return {node:root,update:function(r){rows=r||[];draw();},select:function(id){sel=id||null;draw();}};
+  }
   function list(o){
     o=o||{};var rows=o.rows||[];
     var root=el('div','al'),bar=el('div','al-bar');
@@ -136,7 +201,7 @@ window.QGPCAssets=(function(){
     var o0=el('option',null,'All dispositions');o0.value='';fd.appendChild(o0);
     DISPOSITIONS.forEach(function(x){var p=el('option',null,x);p.value=x;fd.appendChild(p);});
     d2.appendChild(l2);d2.appendChild(fd);bar.appendChild(d1);bar.appendChild(d2);root.appendChild(bar);
-    var shownRows=[];
+    var shownRows=[],opened={};
     if(o.tools){
       var tl=el('div','al-btns'),dl=el('button','nbtn','Download list (Excel)'),pl=el('button','nbtn','Print list');dl.type=pl.type='button';
       dl.onclick=function(){download(shownRows);};
@@ -154,9 +219,12 @@ window.QGPCAssets=(function(){
     }
     function draw(){
       ul.textContent='';var shown=rows.filter(matches);shownRows=shown;
-      shown.forEach(function(a){ul.appendChild(row(a,o));});
+      groupRows(shown).forEach(function(g){
+        if(g.items.length===1)ul.appendChild(row(g.items[0],o));
+        else ul.appendChild(groupRow(g,o,!!opened[g.name],function(k){opened[k]=!opened[k];draw();}));
+      });
       var n=rows.length;
-      count.textContent=n===0?'No assets yet':(shown.length===n?n+(n===1?' asset':' assets'):'Showing '+shown.length+' of '+n+' assets');
+      var gn=groupRows(shown).length;count.textContent=n===0?'No assets yet':(shown.length===n?n+(n===1?' item':' items'):'Showing '+shown.length+' of '+n+' items')+(shown.length?' in '+gn+(gn===1?' kind':' kinds'):'');
       if(!n){none.textContent=o.emptyText||'No assets yet.';none.classList.remove('hidden');}
       else if(!shown.length){none.textContent='No assets match. Clear the search or choose All dispositions.';none.classList.remove('hidden');}
       else none.classList.add('hidden');
@@ -164,5 +232,5 @@ window.QGPCAssets=(function(){
     q.addEventListener('input',draw);fd.addEventListener('change',draw);draw();
     return {node:root,update:function(r){rows=r||[];draw();},search:function(t){q.value=t||'';draw();}};
   }
-  return {natCmp:natCmp,labelSheet:labelSheet,printLabels:printLabels,DISPOSITIONS:DISPOSITIONS,csv:csv,download:download,printList:printList,qrLink:qrLink,qrImage:qrImage,nextNumber:nextNumber,pad4:pad4,printLabel:printLabel,list:list};
+  return {natCmp:natCmp,labelSheet:labelSheet,printLabels:printLabels,DISPOSITIONS:DISPOSITIONS,csv:csv,download:download,printList:printList,qrLink:qrLink,qrImage:qrImage,nextNumber:nextNumber,pad4:pad4,printLabel:printLabel,list:list,picker:picker,groupRows:groupRows,rangeText:rangeText};
 })();
