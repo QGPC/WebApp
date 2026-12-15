@@ -51,6 +51,8 @@
         jobs.push(sb.from('auction_note_files').select('id,note_id,year,file_path,file_name,size_bytes'));
         jobs.push(sb.from('auction_note_status').select('year,final_at,final_name'));
         jobs.push(sb.from('newsletters').select('id,year,month,pdf_path,file_name,size_bytes,published_at').eq('status','published').order('year',{ascending:false}).order('month',{ascending:false}));
+        // Guild assets: Board members, the Asset Manager and Administrators (the database says the same)
+        jobs.push((c.board||c.isAdmin)?sb.from('assets').select('*').order('asset_name').order('asset_number'):Promise.resolve({data:[]}));
       }
       return Promise.all(jobs).then(function(r){
         r.slice(0,4).forEach(function(x){if(x.error)throw x.error;});
@@ -69,7 +71,7 @@
           if(r[4]&&!r[4].error)liveOf('board_minutes',r[4].data,'meeting_date','bm:');
           if(r[5]&&!r[5].error)liveOf('board_reports',r[5].data,'report_date','br:');
         }
-        M.roleRows=[];M.notes=[];M.noteFiles=[];M.noteStatus=[];
+        M.roleRows=[];M.assetRows=[];M.notes=[];M.noteFiles=[];M.noteStatus=[];
         if(c.full){
           if(r[6]&&!r[6].error)M.roleRows=r[6].data||[];
           if(r[7]&&!r[7].error)M.notes=r[7].data||[];
@@ -82,6 +84,14 @@
               doc_year:n.year,date:dt,body:'',archived:false,
               versions:[{id:n.id,status:'approved',label:'',file_path:n.pdf_path,file_name:n.file_name,size_bytes:n.size_bytes,approved_on:(n.published_at||dt).slice(0,10),approved_how:'Published',created_at:dt}]});
           });
+          M.assetRows=(r[11]&&!r[11].error)?(r[11].data||[]):[];
+          var gt=M.types.filter(function(x){return x.live_source==='assets';})[0];
+          if(gt&&(c.board||c.isAdmin)&&r[11]&&!r[11].error){
+            var ad=M.assetRows.map(function(x){return (x.updated_at||'').slice(0,10);}).sort().pop()||L.today();
+            M.live.push({id:'ga',live:'assets',category_id:gt.category_id,type_id:gt.id,title:'Guild Assets',
+              description:'What the Guild owns, how many, where each one is, and what became of it.',topics:['assets','inventory','property'],audience:'board',
+              doc_year:+L.today().slice(0,4),date:ad,body:'',archived:false,versions:[]});
+          }
           var rt=M.types.filter(function(x){return x.live_source==='role_history';})[0];
           if(rt&&M.roleRows.length){
             var yrs=M.roleRows.map(function(x){return x.year;});

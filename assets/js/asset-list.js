@@ -1,0 +1,88 @@
+// The Guild asset list, shared by asset-manager.html and the Reference Library (library-page.js).
+// QGPCAssets.list({rows, onEdit, onPrint}) returns {node, update(rows), search(text)}.
+// With onEdit / onPrint each row gets those buttons; without them the list is read-only.
+// Needs qrcode-1.5.1.min.js and assets/css/assets.css.
+window.QGPCAssets=(function(){
+  var DISPOSITIONS=['In use','In storage','On loan','Needs repair','Sold','Donated','Discarded','Lost'];
+  var cache={};
+  function el(t,cls,txt){var e=document.createElement(t);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;}
+  // The stored QR value is a link relative to the site, so it keeps working if the web address changes.
+  function qrLink(number){return 'asset-manager.html?asset='+encodeURIComponent(number);}
+  function qrImage(code){
+    var full=new URL(code,location.href).href;
+    if(cache[full])return Promise.resolve(cache[full]);
+    return new Promise(function(res,rej){
+      var c=document.createElement('canvas');
+      QRCode.toCanvas(c,full,{width:300,margin:1},function(e){if(e)rej(e);else{cache[full]=c.toDataURL();res(cache[full]);}});
+    });
+  }
+  function nextNumber(rows){
+    var top=0;(rows||[]).forEach(function(a){var m=/^A-(\d+)$/i.exec(String(a.asset_number).trim());if(m)top=Math.max(top,parseInt(m[1],10));});
+    var n=String(top+1);while(n.length<4)n='0'+n;return 'A-'+n;
+  }
+  function pillClass(d){return ['Sold','Donated','Discarded','Lost'].indexOf(d)>-1?' gray':d==='Needs repair'?' warn':'';}
+  function printLabel(a,onError){
+    qrImage(a.qr_code).then(function(src){
+      var L=document.getElementById('label');
+      if(!L){L=el('div');L.id='label';L.setAttribute('aria-hidden','true');document.body.appendChild(L);}
+      L.textContent='';
+      var im=el('img');im.src=src;im.alt='QR code for asset '+a.asset_number;L.appendChild(im);
+      L.appendChild(el('b',null,a.asset_name));L.appendChild(el('span',null,a.asset_number));
+      document.body.classList.add('printing');
+      var done=function(){document.body.classList.remove('printing');L.textContent='';window.removeEventListener('afterprint',done);};
+      window.addEventListener('afterprint',done);
+      setTimeout(function(){window.print();},50);
+    },function(){if(onError)onError();});
+  }
+  function row(a,o){
+    var li=el('li','al-row'),q=el('div','al-qr'),ph=el('div','ph','QR code…');q.appendChild(ph);
+    qrImage(a.qr_code).then(function(src){var im=el('img');im.src=src;im.alt='QR code for asset '+a.asset_number;im.width=84;im.height=84;q.replaceChild(im,ph);},
+      function(){ph.textContent='No QR';});
+    li.appendChild(q);
+    var b=el('div','al-body'),h=el('div','al-head');
+    h.appendChild(el('h3',null,a.asset_name));h.appendChild(el('span','al-pill',a.asset_number));h.appendChild(el('span','al-pill'+pillClass(a.disposition),a.disposition));
+    b.appendChild(h);
+    var dl=el('dl','al-facts');
+    [['Quantity',String(a.quantity)],['Current location',a.current_location||'Not recorded']].forEach(function(p){
+      var d=el('div');d.appendChild(el('dt',null,p[0]));d.appendChild(el('dd',null,p[1]));dl.appendChild(d);});
+    b.appendChild(dl);
+    if(a.note)b.appendChild(el('p','al-note',a.note));
+    if(o.onEdit||o.onPrint){
+      var bt=el('div','al-btns');
+      if(o.onEdit){var e=el('button','nbtn','Edit');e.type='button';e.setAttribute('aria-label','Edit '+a.asset_name+' ('+a.asset_number+')');e.onclick=function(){o.onEdit(a);};bt.appendChild(e);}
+      if(o.onPrint){var p=el('button','nbtn','Print label');p.type='button';p.setAttribute('aria-label','Print label for '+a.asset_name+' ('+a.asset_number+')');p.onclick=function(){o.onPrint(a);};bt.appendChild(p);}
+      b.appendChild(bt);
+    }
+    li.appendChild(b);return li;
+  }
+  function list(o){
+    o=o||{};var rows=o.rows||[];
+    var root=el('div','al'),bar=el('div','al-bar');
+    var d1=el('div'),l1=el('label','lbl','Search'),q=el('input','field');q.type='search';q.id='al-q';q.placeholder='Name, number, location or note';q.autocomplete='off';l1.htmlFor='al-q';d1.appendChild(l1);d1.appendChild(q);
+    var d2=el('div'),l2=el('label','lbl','Disposition'),fd=el('select','field');fd.id='al-d';l2.htmlFor='al-d';
+    var o0=el('option',null,'All dispositions');o0.value='';fd.appendChild(o0);
+    DISPOSITIONS.forEach(function(x){var p=el('option',null,x);p.value=x;fd.appendChild(p);});
+    d2.appendChild(l2);d2.appendChild(fd);bar.appendChild(d1);bar.appendChild(d2);root.appendChild(bar);
+    var count=el('p','al-count');count.setAttribute('role','status');root.appendChild(count);
+    var none=el('p','al-empty hidden');root.appendChild(none);
+    var ul=el('ul','al-rows');root.appendChild(ul);
+    function matches(a){
+      var t=q.value.trim().toLowerCase(),d=fd.value;
+      if(d&&a.disposition!==d)return false;
+      if(!t)return true;
+      return [a.asset_name,a.asset_number,a.current_location,a.note,a.disposition].join('\n').toLowerCase().indexOf(t)>-1;
+    }
+    function draw(){
+      ul.textContent='';var shown=rows.filter(matches);
+      shown.forEach(function(a){ul.appendChild(row(a,o));});
+      var n=rows.length;
+      count.textContent=n===0?'No assets yet':(shown.length===n?n+(n===1?' asset':' assets'):'Showing '+shown.length+' of '+n+' assets');
+      if(!n){none.textContent=o.emptyText||'No assets yet.';none.classList.remove('hidden');}
+      else if(!shown.length){none.textContent='No assets match. Clear the search or choose All dispositions.';none.classList.remove('hidden');}
+      else none.classList.add('hidden');
+    }
+    q.addEventListener('input',draw);fd.addEventListener('change',draw);draw();
+    return {node:root,update:function(r){rows=r||[];draw();},search:function(t){q.value=t||'';draw();}};
+  }
+  return {DISPOSITIONS:DISPOSITIONS,qrLink:qrLink,qrImage:qrImage,nextNumber:nextNumber,printLabel:printLabel,list:list};
+})();

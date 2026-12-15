@@ -98,7 +98,7 @@
     list.sort(function(a,b){return (L.updated(b)||'').localeCompare(L.updated(a)||'')||a.title.localeCompare(b.title);});
     draw(list,box,'Nothing here yet.');
   }
-  function statusText(d){return d.archived?'Archived':d.live==='auction_notes'?(d.final?'Final':'Working'):d.live==='role_history'?'Current':d.live==='newsletters'?'Published':L.current(d)?'Approved':'Draft';}
+  function statusText(d){return d.archived?'Archived':d.live==='auction_notes'?(d.final?'Final':'Working'):(d.live==='role_history'||d.live==='assets')?'Current':d.live==='newsletters'?'Published':L.current(d)?'Approved':'Draft';}
   function draw(list,box,none){
     if(!list.length){box.appendChild(el('p','empty',none));return;}
     if(fview==='cards'){var g=el('div','lgrid');list.forEach(function(d){g.appendChild(docCard(d));});box.appendChild(g);return;}
@@ -156,6 +156,11 @@
     }
     if(d.live==='newsletters')p.appendChild(el('p','sub','Kept in the Newsletters area and added here when it is published. It is shown here as it is stored there, with no second copy.'));
     if(d.live==='role_history'){p.appendChild(el('p','sub','Kept with the Board roles on the site. It is shown here as it is stored there, with no second copy.'));p.appendChild(roleHistory());}
+    if(d.live==='assets'){
+      p.appendChild(el('p','sub','Kept on the Asset Manager page. It is shown here as it is stored there, with no second copy. Visible to Board members, the Asset Manager and Administrators.'));
+      p.appendChild(QGPCAssets.list({rows:M.assetRows,emptyText:'No assets have been entered yet.'}).node);
+      if(C.isAdmin||C.has('asset_manager')){var am=el('p','sub'),aa=el('a',null,'Open the Asset Manager page');aa.href='asset-manager.html';am.appendChild(aa);p.appendChild(am);}
+    }
     if(d.live==='auction_notes'){p.appendChild(el('p','sub','Kept on the auction page. It is shown here as it is stored there, with no second copy.'));p.appendChild(auctionNotes(d));}
     var cur=L.current(d);
     if(cur){var cn=el('section','blue-note');cn.appendChild(el('h3',null,'Current version'+(cur.label?': '+cur.label:'')));

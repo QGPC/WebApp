@@ -1,0 +1,33 @@
+/* Guild assets: the list shown on the Asset Manager page and in the Reference Library. Uses the shared tokens in site.css. */
+.al{display:flex;flex-direction:column;gap:14px;min-width:0}
+.al-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:14px;align-items:end}
+.al-bar .field{margin:0}
+.al-bar .lbl{display:block;font-weight:600;font-size:var(--fs-md);margin:0 0 6px}
+.al-count{margin:0;color:var(--muted);font-size:var(--fs-md)}
+.al-empty{margin:0;padding:14px 16px;border-radius:12px;background:var(--sand);color:var(--muted-dark)}
+.al-rows{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none}
+.al-row{border:1px solid var(--edge);border-radius:14px;background:#fff;padding:14px 16px;display:grid;grid-template-columns:84px 1fr;gap:16px;min-width:0}
+@media(max-width:480px){.al-row{grid-template-columns:1fr}}
+.al-qr{display:flex;align-items:flex-start;justify-content:center}
+.al-qr img,.al-qr .ph{width:84px;height:84px;border:1px solid var(--edge);border-radius:10px;background:#fff;display:block}
+.al-qr .ph{display:flex;align-items:center;justify-content:center;background:var(--cream);font-size:var(--fs-sm);color:var(--muted);text-align:center;padding:4px}
+.al-body{display:flex;flex-direction:column;gap:8px;min-width:0}
+.al-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.al-head h3{margin:0;font-size:var(--fs-lg);font-family:var(--serif);font-weight:400;overflow-wrap:anywhere}
+.al-pill{font-size:var(--fs-sm);font-weight:700;padding:4px 10px;border-radius:999px;background:var(--mist);color:var(--cobalt);white-space:nowrap}
+.al-pill.gray{background:var(--sand);color:var(--muted-dark)}
+.al-pill.warn{background:var(--peach);color:var(--persimmon-dark)}
+.al-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:8px 18px;margin:0}
+.al-facts div{min-width:0}
+.al-facts dt{font-size:var(--fs-sm);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.al-facts dd{margin:2px 0 0;font-size:var(--fs-md);overflow-wrap:anywhere}
+.al-note{margin:0;font-size:var(--fs-md);line-height:1.5;color:var(--muted-dark);white-space:pre-wrap;overflow-wrap:anywhere}
+.al-btns{display:flex;gap:10px;flex-wrap:wrap}
+#label{display:none}
+@media print{
+  body.printing>*:not(#label){display:none!important}
+  body.printing #label{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px;text-align:center}
+  body.printing #label img{width:2.4in;height:2.4in}
+  body.printing #label b{font:400 22px 'Young Serif',Georgia,serif}
+  body.printing #label span{font:600 20px 'Figtree',system-ui,sans-serif}
+}
