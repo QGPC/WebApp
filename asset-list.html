@@ -51,7 +51,7 @@
 <p id="loading" role="status" style="margin:0">Loading&hellip;</p>
 <div id="showhold"></div></section>
 
-<section class="infobox"><div><h2>Who can use this page</h2><p>The Asset Manager, Administrators and the Superuser. Scanning a printed asset label with a phone opens this page and finds that asset (after signing in). Press Edit on an asset to change or delete it.</p></div></section>
+<section class="infobox"><div><h2>Who can use this page</h2><p>The Asset Manager, Administrators and the Superuser. Scanning a printed asset label with a phone opens this page and finds that asset (after signing in). This page only shows the list; to change or delete an item, use Change or delete assets on the Asset Manager page.</p></div></section>
 </div>
 </main>
 <div id="label" aria-hidden="true"></div>
@@ -74,9 +74,7 @@ QGPCShell.start({need:function(c){return c.has('asset_manager')||c.isAdmin;}},fu
   var sb=QGPC.sb,A=QGPCAssets;
   function say(t,bad){var n=$('status');n.textContent=t;n.className='msg '+(bad?'err':'ok');n.style.margin='0';n.scrollIntoView({behavior:'smooth',block:'nearest'});}
   var shown=A.list({rows:[],tools:true,
-    onEdit:function(a){location.href='asset-edit.html?id='+encodeURIComponent(a.id);},
-    onPrint:function(a){A.printLabel(a,function(){say('The label could not be made. Please try again.',true);});},
-    emptyText:'No assets yet. Use Add, change or delete assets to add the first one.'});
+    emptyText:'No assets yet. Use Add assets to add the first one.'});
   $('showhold').appendChild(shown.node);
   // a scanned QR code opens this page with ?asset=NUMBER
   var want=new URLSearchParams(location.search).get('asset');
