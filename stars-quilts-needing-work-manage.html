@@ -35,6 +35,15 @@
 .qi .nm{font-weight:700;font-size:var(--fs-lg)}.qi .mt{font-size:var(--fs-sm);color:var(--muted)}
 .qi .acts{display:flex;gap:8px;flex-wrap:wrap}
 .edit{border-top:1px solid var(--edge);padding-top:12px;display:grid;gap:12px}
+.sizes{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:460px}
+.hint{margin:6px 0 0;font-size:var(--fs-sm);color:var(--muted)}
+.pk{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.pk .ph{width:140px;aspect-ratio:4/3;background:#E9E4D8;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#7a7466;font-size:var(--fs-sm);text-align:center}
+.pk .ph img,.qi .th{width:100%;height:100%;object-fit:cover}
+.qi .th{width:96px;height:72px;border-radius:10px;flex:none}
+.qi .info{display:flex;gap:12px;align-items:flex-start;min-width:0}
+.filebtn{position:relative;overflow:hidden}.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.filebtn:focus-within{outline:3px solid rgba(1,87,174,.35);outline-offset:2px}
 </style>
 </head><body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -57,8 +66,10 @@
 <section class="cqc" aria-labelledby="ah"><div><h2 id="ah" style="margin:0;font:400 var(--fs-xl) 'Young Serif',Georgia,serif">Add a quilt to the list</h2><p class="sub">Members will see it right away and can claim it.</p></div>
 <form id="add" novalidate style="display:grid;gap:14px">
 <div class="row2"><div><label class="lbl" for="a-name">Quilt name or number</label><input class="field" id="a-name" maxlength="120" placeholder="e.g., Blue pinwheels"></div>
-<div><label class="lbl" for="a-size">Size</label><select class="field" id="a-size"></select></div>
 <div><label class="lbl" for="a-need">What it needs</label><select class="field" id="a-need"><option>Quilting</option><option>Binding</option></select></div></div>
+<div><div class="sizes"><div><label class="lbl" for="a-w">Width (inches)</label><input class="field" id="a-w" inputmode="decimal" maxlength="6" placeholder="e.g., 42"></div>
+<div><label class="lbl" for="a-h">Height (inches)</label><input class="field" id="a-h" inputmode="decimal" maxlength="6" placeholder="e.g., 56"></div></div></div>
+<div><span class="lbl">Photo of the quilt <span style="font-weight:400;color:var(--muted)">(optional)</span></span><div id="a-photo"></div></div>
 <div><label class="lbl" for="a-note">Notes for the finisher <span style="font-weight:400;color:var(--muted)">(optional)</span></label><textarea class="field" id="a-note" rows="3" maxlength="500" placeholder="e.g., Top is pieced and pressed; backing and batting are with it."></textarea></div>
 <div class="saverow"><button class="btn-save" type="submit" id="a-btn">Add to the list</button><span class="msg err hidden" id="a-err" role="alert" style="margin:0"></span></div></form></section>
 <section class="cqc" aria-labelledby="ch"><div><h2 id="ch" style="margin:0;font:400 var(--fs-xl) 'Young Serif',Georgia,serif">On the list now</h2><p class="sub" id="count">&nbsp;</p>
@@ -85,16 +96,42 @@
 QGPCShell.start({need:function(c){return c.has('stars_and_stitches_chair')||c.isAdmin;}},function(ctx){
   var $=function(i){return document.getElementById(i)};
   var C=QGPCStars,sb=QGPC.sb,el=C.el;
-  var rows=[],sizes=[],editId=null,confirm=null;   // confirm = {id, kind:'remove'|'finish'}
+  var rows=[],urls={},editId=null,confirm=null,B=C.BUCKET;   // confirm = {id, kind:'remove'|'finish'}
   function say(t,bad){var n=$('status');n.textContent=t;n.className='msg '+(bad?'err':'ok');n.style.margin='0';n.scrollIntoView({behavior:'smooth',block:'nearest'});}
-  function fillSizes(sel,cur){sel.textContent='';var list=sizes.slice();if(cur&&list.indexOf(cur)<0)list.push(cur);list.forEach(function(s){var o=el('option',null,s);o.value=s;sel.appendChild(o);});if(cur)sel.value=cur;}
+  // Size is saved as text, e.g. "42 × 56 in". Returns {v: text or null} or {err: message}.
+  function sizeOf(w,h){
+    w=w.trim();h=h.trim();if(!w&&!h)return {v:null};
+    if(!w||!h)return {err:'Please enter both the width and the height, or leave both empty.'};
+    var ok=function(x){return /^(\d+(\.\d+)?|\.\d+)$/.test(x)&&+x>0&&+x<=300;};
+    if(!ok(w)||!ok(h))return {err:'Please enter the width and height in inches, as numbers (for example 42 or 42.5).'};
+    return {v:(+w)+' × '+(+h)+' in'};
+  }
+  // Photo chooser. changed() is true once a photo is picked or removed.
+  function picker(saved){
+    var file=null,drop=false,local=null,n=el('div','pk'),ph=el('div','ph'),l=el('label','nbtn filebtn'),t=el('span'),i=el('input'),rm=el('button','nbtn del','Remove photo');
+    i.type='file';i.accept='image/jpeg,image/png';i.setAttribute('aria-label','Choose a photo of the quilt');l.appendChild(t);l.appendChild(i);rm.type='button';
+    function show(){
+      if(local){URL.revokeObjectURL(local);local=null;}
+      var src=file?(local=URL.createObjectURL(file)):(drop?null:saved);
+      ph.textContent='';if(src){var im=el('img');im.src=src;im.alt='Photo of the quilt';ph.appendChild(im);}else ph.textContent=saved&&!drop?'Photo saved':'No photo';
+      var has=!!file||(!!saved&&!drop);t.textContent=has?'Choose a different photo':'Choose a photo';rm.classList.toggle('hidden',!has);
+    }
+    i.onchange=function(){var f=i.files[0];if(!f)return;file=f;drop=false;show();};
+    rm.onclick=function(){file=null;drop=true;i.value='';show();};
+    n.appendChild(ph);n.appendChild(l);n.appendChild(rm);show();
+    return {node:n,file:function(){return file;},dropped:function(){return drop&&!file;},reset:function(){file=null;drop=false;i.value='';show();}};
+  }
+  function upload(file){
+    if(!file)return Promise.resolve(null);
+    return C.shrink(file,1600).then(function(b){var path='needing-work/'+C.uuid()+'.jpg';return sb.storage.from(B).upload(path,b,{contentType:'image/jpeg'}).then(function(r){if(r.error)throw r.error;return path;});});
+  }
+  function unfile(path){if(path)sb.storage.from(B).remove([path]);}
   function load(){
-    return Promise.all([sb.rpc('stars_quilts_nw_list'),sb.from('stars_sizes').select('name').order('sort_order')]).then(function(r){
+    return sb.rpc('stars_quilts_nw_list').then(function(r){
       $('loading').classList.add('hidden');
-      if(r[0].error){say('Could not load the list. Please refresh and try again.',true);return;}
-      rows=r[0].data||[];sizes=(r[1].data||[]).map(function(x){return x.name;});
-      if(!$('a-size').options.length)fillSizes($('a-size'));
-      draw();
+      if(r.error){say('Could not load the list. Please refresh and try again.',true);return;}
+      rows=r.data||[];
+      return C.signed(rows.map(function(q){return q.photo_path;})).then(function(m){urls=m;draw();});
     });
   }
   function draw(){
@@ -114,7 +151,9 @@ QGPCShell.start({need:function(c){return c.has('stars_and_stitches_chair')||c.is
       tx.appendChild(t);tx.appendChild(el('div','mt',(q.size_name||'Size not set')+' · Needs '+q.need.toLowerCase()+' · Added '+C.nice(q.added_at)));
       if(q.note)tx.appendChild(el('div',null,q.note));
       if(q.claimed)tx.appendChild(el('div','mt','Claimed by '+(q.claimed_by_name||'a member')+' on '+C.nice(q.claimed_at)));
-      top.appendChild(tx);
+      var info=el('div','info');
+      if(urls[q.photo_path]){var th=el('img','th');th.src=urls[q.photo_path];th.alt='Photo of '+q.name;info.appendChild(th);}
+      info.appendChild(tx);top.appendChild(info);
       var a=el('div','acts');
       function b(label,cls,fn){var x=el('button','nbtn'+(cls?' '+cls:''),label);x.type='button';x.setAttribute('aria-label',label+' '+q.name);x.onclick=fn;a.appendChild(x);return x;}
       var eb=b(editId===q.id?'Close':'Edit','',function(){editId=editId===q.id?null:q.id;draw();});eb.setAttribute('aria-expanded',editId===q.id?'true':'false');
@@ -129,36 +168,63 @@ QGPCShell.start({need:function(c){return c.has('stars_and_stitches_chair')||c.is
         k.onclick=function(){confirm=null;draw();};
         y.onclick=function(){y.disabled=true;var kind=confirm.kind;
           var p=kind==='finish'?sb.rpc('stars_quilt_finish',{p_id:q.id}):sb.from('stars_quilts_needing_work').delete().eq('id',q.id);
-          p.then(function(r){confirm=null;if(r.error)say('That did not work. Please try again.',true);else say(kind==='finish'?'“'+q.name+'” is finished. It counts as one more quilt in today.':'Removed “'+q.name+'”.');load();});};
+          p.then(function(r){confirm=null;if(!r.error)unfile(q.photo_path);if(r.error)say('That did not work. Please try again.',true);else say(kind==='finish'?'“'+q.name+'” is finished. It counts as one more quilt in today.':'Removed “'+q.name+'”.');load();});};
         rw.appendChild(y);rw.appendChild(k);cf.appendChild(rw);li.appendChild(cf);
       }
       if(editId===q.id){
         var ed=el('div','edit'),r2=el('div','row2');
         var nm=el('input','field');nm.value=q.name;nm.maxLength=120;
-        var sz=el('select','field');fillSizes(sz,q.size_name);
+        var m=/^([\d.]+) × ([\d.]+) in$/.exec(q.size_name||'');
+        var wd=el('input','field'),ht=el('input','field');[wd,ht].forEach(function(x){x.inputMode='decimal';x.maxLength=6;});
+        if(m){wd.value=m[1];ht.value=m[2];}
+        var pc=picker(urls[q.photo_path]||null);
         var nd=el('select','field');['Quilting','Binding'].forEach(function(s){var o=el('option',null,s);o.value=s;nd.appendChild(o);});nd.value=q.need;
         var nt=el('textarea','field');nt.rows=2;nt.maxLength=500;nt.value=q.note||'';
-        [['Quilt name or number',nm],['Size',sz],['What it needs',nd]].forEach(function(x){var d=el('div');var id='e'+Math.random().toString(36).slice(2);x[1].id=id;var l=el('label','lbl',x[0]);l.htmlFor=id;d.appendChild(l);d.appendChild(x[1]);r2.appendChild(d);});
-        ed.appendChild(r2);var d2=el('div');var l2=el('label','lbl','Notes for the finisher');nt.id='e'+Math.random().toString(36).slice(2);l2.htmlFor=nt.id;d2.appendChild(l2);d2.appendChild(nt);ed.appendChild(d2);
+        var szr=el('div','sizes');
+        [['Quilt name or number',nm,r2],['What it needs',nd,r2],['Width (inches)',wd,szr],['Height (inches)',ht,szr]].forEach(function(x){var d=el('div');var id='e'+Math.random().toString(36).slice(2);x[1].id=id;var l=el('label','lbl',x[0]);l.htmlFor=id;d.appendChild(l);d.appendChild(x[1]);x[2].appendChild(d);});
+        ed.appendChild(r2);var sd=el('div');sd.appendChild(szr);
+        if(q.size_name&&!m)sd.appendChild(el('p','hint','The size is listed now as “'+q.size_name+'”. Enter a width and height to replace it.'));
+        ed.appendChild(sd);
+        var pd=el('div');pd.appendChild(el('span','lbl','Photo of the quilt'));pd.appendChild(pc.node);ed.appendChild(pd);var d2=el('div');var l2=el('label','lbl','Notes for the finisher');nt.id='e'+Math.random().toString(36).slice(2);l2.htmlFor=nt.id;d2.appendChild(l2);d2.appendChild(nt);ed.appendChild(d2);
         var er=el('p','msg err hidden');er.setAttribute('role','alert');er.style.margin='0';
         var rw=el('div','saverow'),sv=el('button','btn-save','Save changes');sv.type='button';var cn=el('button','btn-cancel','Cancel');cn.type='button';
         cn.onclick=function(){editId=null;draw();};
         sv.onclick=function(){var name=nm.value.trim();if(!name){er.textContent='Please give the quilt a name or number first.';er.classList.remove('hidden');return;}
-          sv.disabled=true;sb.from('stars_quilts_needing_work').update({name:name,size_name:sz.value||null,need:nd.value,note:nt.value.trim()||null}).eq('id',q.id).then(function(r){
-            if(r.error){sv.disabled=false;er.textContent='That did not save. Please try again.';er.classList.remove('hidden');return;}editId=null;say('Saved. “'+name+'” is changed.');load();});};
+          er.classList.add('hidden');
+          var size=sizeOf(wd.value,ht.value);if(size.err){er.textContent=size.err;er.classList.remove('hidden');return;}
+          var rec={name:name,need:nd.value,note:nt.value.trim()||null};
+          if(size.v||m||!q.size_name)rec.size_name=size.v;   // an older size such as "Lap" stays until numbers are entered
+          sv.disabled=true;var added=null;
+          upload(pc.file()).then(function(path){
+            added=path;if(path)rec.photo_path=path;else if(pc.dropped())rec.photo_path=null;
+            return sb.from('stars_quilts_needing_work').update(rec).eq('id',q.id);
+          }).then(function(r){
+            if(r.error)throw r.error;
+            if('photo_path' in rec)unfile(q.photo_path);
+            editId=null;say('Saved. “'+name+'” is changed.');load();
+          }).catch(function(){unfile(added);sv.disabled=false;er.textContent='That did not save. Please try again.';er.classList.remove('hidden');});};
         rw.appendChild(sv);rw.appendChild(cn);ed.appendChild(er);ed.appendChild(rw);li.appendChild(ed);
       }
       box.appendChild(li);
     });
   }
   $('nw-seen').onclick=function(){sb.rpc('stars_quilts_mark_seen').then(function(r){if(r.error)say('That did not work. Please try again.',true);else{say('Marked as seen.');load();}});};
+  var addPhoto=picker(null);$('a-photo').appendChild(addPhoto.node);
   $('add').addEventListener('submit',function(e){
     e.preventDefault();var name=$('a-name').value.trim(),er=$('a-err');er.classList.add('hidden');
     if(!name){er.textContent='Please give the quilt a name or number first.';er.classList.remove('hidden');$('a-name').focus();return;}
-    var btn=$('a-btn');btn.disabled=true;
-    sb.from('stars_quilts_needing_work').insert({name:name,size_name:$('a-size').value||null,need:$('a-need').value,note:$('a-note').value.trim()||null}).then(function(r){
-      btn.disabled=false;if(r.error){er.textContent='That did not save. Please try again.';er.classList.remove('hidden');return;}
-      $('a-name').value='';$('a-note').value='';say('Added. “'+name+'” is on the list and members can claim it.');load();});
+    var size=sizeOf($('a-w').value,$('a-h').value);
+    if(size.err){er.textContent=size.err;er.classList.remove('hidden');$('a-w').focus();return;}
+    var btn=$('a-btn');btn.disabled=true;var added=null;
+    upload(addPhoto.file()).then(function(path){
+      added=path;var rec={name:name,size_name:size.v,need:$('a-need').value,note:$('a-note').value.trim()||null};
+      if(path)rec.photo_path=path;
+      return sb.from('stars_quilts_needing_work').insert(rec);
+    }).then(function(r){
+      if(r.error)throw r.error;
+      btn.disabled=false;['a-name','a-note','a-w','a-h'].forEach(function(i){$(i).value='';});addPhoto.reset();
+      say('Added. “'+name+'” is on the list and members can claim it.');load();
+    }).catch(function(){unfile(added);btn.disabled=false;er.textContent='That did not save. Please try again.';er.classList.remove('hidden');});
   });
   load();
 });

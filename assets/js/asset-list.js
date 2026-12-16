@@ -1,6 +1,7 @@
 // The Guild asset list, shared by asset-manager.html and the Reference Library (library-page.js).
 // QGPCAssets.list({rows, onEdit, onPrint, tools}) returns {node, update(rows), search(text)}.
 // With onEdit / onPrint each row gets those buttons; without them the list is read-only.
+// With views:true the list has a Cards / Table switch (remembered in this browser).
 // With tools:true the list has Download list (CSV, opens in Excel) and Print list buttons for what is shown.
 // Needs qrcode-1.5.1.min.js and assets/css/assets.css.
 window.QGPCAssets=(function(){
@@ -209,8 +210,27 @@ window.QGPCAssets=(function(){
     q.addEventListener('input',draw);draw();
     return {node:root,update:function(r){rows=r||[];draw();},select:function(id){sel=id||null;draw();}};
   }
+  // Table view: one line per asset name, with its numbers, how many there are and where they are.
+  function tableOf(groups){
+    var w=el('div','al-tablewrap'),t=el('table','al-table'),h=el('tr');
+    ['Asset name','Asset number(s)','Quantity','Current location'].forEach(function(x){var c=el('th',null,x);c.scope='col';h.appendChild(c);});
+    var th=el('thead');th.appendChild(h);t.appendChild(th);var tb=el('tbody');
+    groups.forEach(function(g){var r=el('tr');
+      [g.name,rangeText(g.items),String(g.items.length),tally(g.items,'current_location','Not recorded')].forEach(function(v){r.appendChild(el('td',null,v));});tb.appendChild(r);});
+    t.appendChild(tb);w.appendChild(t);return w;
+  }
+  function viewPicker(start,onChange){
+    var f=el('fieldset','al-view');f.appendChild(el('legend','lbl','View'));
+    var box=el('div','al-seg');
+    [['cards','Cards'],['table','Table']].forEach(function(v){
+      var l=el('label'),r=el('input');r.type='radio';r.name='al-view';r.value=v[0];r.checked=v[0]===start;
+      r.onchange=function(){if(r.checked)onChange(v[0]);};
+      l.appendChild(r);l.appendChild(el('span',null,v[1]));box.appendChild(l);});
+    f.appendChild(box);return f;
+  }
   function list(o){
-    o=o||{};var rows=o.rows||[];
+    o=o||{};var view='cards';
+    if(o.views){try{if(localStorage.getItem('qgpc-asset-view')==='table')view='table';}catch(e){}}var rows=o.rows||[];
     var root=el('div','al'),bar=el('div','al-bar');
     var d1=el('div'),l1=el('label','lbl','Search'),q=el('input','field');q.type='search';q.id='al-q';q.placeholder='Name, number, location or note';q.autocomplete='off';l1.htmlFor='al-q';d1.appendChild(l1);d1.appendChild(withScan(q));
     var d2=el('div'),l2=el('label','lbl','Disposition'),fd=el('select','field');fd.id='al-d';l2.htmlFor='al-d';
@@ -227,6 +247,8 @@ window.QGPCAssets=(function(){
     var count=el('p','al-count');count.setAttribute('role','status');root.appendChild(count);
     var none=el('p','al-empty hidden');root.appendChild(none);
     var ul=el('ul','al-rows');root.appendChild(ul);
+    var tableHold=el('div');root.appendChild(tableHold);
+    if(o.views)root.insertBefore(viewPicker(view,function(v){view=v;try{localStorage.setItem('qgpc-asset-view',v);}catch(e){}draw();}),count);
     function matches(a){
       var t=q.value.trim().toLowerCase(),d=fd.value;
       if(d&&a.disposition!==d)return false;
@@ -234,8 +256,10 @@ window.QGPCAssets=(function(){
       return [a.asset_name,a.asset_number,a.current_location,a.note,a.disposition].join('\n').toLowerCase().indexOf(t)>-1;
     }
     function draw(){
-      ul.textContent='';var shown=rows.filter(matches);shownRows=shown;
-      groupRows(shown).forEach(function(g){
+      ul.textContent='';tableHold.textContent='';var shown=rows.filter(matches);shownRows=shown;
+      var table=view==='table';ul.classList.toggle('hidden',table);
+      if(table&&shown.length)tableHold.appendChild(tableOf(groupRows(shown)));
+      (table?[]:groupRows(shown)).forEach(function(g){
         if(g.items.length===1)ul.appendChild(row(g.items[0],o));
         else ul.appendChild(groupRow(g,o,!!opened[g.name],function(k){opened[k]=!opened[k];draw();}));
       });

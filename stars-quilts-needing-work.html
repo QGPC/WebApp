@@ -35,6 +35,8 @@
 .qc.mine{border-color:var(--cobalt);background:var(--mist-lt)}
 .qc h3{margin:0;font-size:var(--fs-lg)}
 .qc .top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.qc .pic{display:block;border-radius:12px;overflow:hidden;background:#E9E4D8}
+.qc .pic img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain}
 .mineline{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 </style>
 </head><body>
@@ -79,13 +81,14 @@
 QGPCShell.start({need:function(c){return c.full||c.isAdmin;}},function(ctx){
   var $=function(i){return document.getElementById(i)};
   var C=QGPCStars,sb=QGPC.sb,el=C.el;
-  var rows=[],filter='All';
+  var rows=[],urls={},filter='All';
   function say(t,bad){var n=$('status');n.textContent=t;n.className='msg '+(bad?'err':'ok');n.style.margin='0';}
   function load(){
     return sb.rpc('stars_quilts_nw_list').then(function(r){
       $('loading').classList.add('hidden');
       if(r.error){say('Could not load the list. Please refresh and try again.',true);return;}
-      rows=r.data||[];draw();
+      rows=r.data||[];
+      return C.signed(rows.map(function(q){return q.photo_path;})).then(function(m){urls=m;draw();});
     });
   }
   function act(fn,q,msg){
@@ -111,6 +114,10 @@ QGPCShell.start({need:function(c){return c.full||c.isAdmin;}},function(ctx){
       top.appendChild(el('h3',null,q.name));
       top.appendChild(el('span','pl'+(q.mine?'':(q.claimed?' gray':'')),q.mine?'Claimed by you':(q.claimed?'Claimed':'Not yet claimed')));
       li.appendChild(top);
+      if(urls[q.photo_path]){
+        var pa=el('a','pic');pa.href=urls[q.photo_path];pa.target='_blank';pa.rel='noopener';pa.setAttribute('aria-label','See a larger photo of '+q.name+' (opens in a new tab)');
+        var im=el('img');im.src=urls[q.photo_path];im.alt='';im.loading='lazy';pa.appendChild(im);li.appendChild(pa);
+      }
       var dl=el('dl','dl2');
       [['Size',q.size_name||'—'],['Needs',q.need],['Notes',q.note||'—'],['Added',C.nice(q.added_at)]].forEach(function(x){dl.appendChild(el('dt',null,x[0]));dl.appendChild(el('dd',null,x[1]));});
       li.appendChild(dl);
