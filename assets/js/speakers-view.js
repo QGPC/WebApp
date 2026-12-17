@@ -4,6 +4,35 @@
   var CSS=".spv{display:flex;flex-direction:column;gap:14px}\n.spv .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}\n.spv .top h2{margin:0;font:400 var(--fs-xl) 'Young Serif',Georgia,serif}\n.spv .yr{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--edge);border-radius:999px;padding:3px}\n.spv .yr b{min-width:64px;text-align:center}\n.spv .yr button{width:44px;height:44px;border:0;border-radius:999px;background:var(--mist);color:var(--cobalt);font-size:22px;cursor:pointer}\n.spv .yr button:disabled{opacity:.35;cursor:default}\n.spv .split{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}\n.spv .split.hidden{display:none}\n.spv .mlist{flex:1 1 216px;display:flex;flex-direction:column;gap:6px}\n.spv .mbtn{min-height:46px;padding:6px 14px;border-radius:12px;border:1px solid var(--stone);background:#fff;color:var(--ink);font:500 var(--fs-md) var(--sans);cursor:pointer;display:flex;align-items:center;gap:10px;text-align:left}\n.spv .mbtn b{flex:0 0 38px;font-weight:700}\n.spv .mbtn span{min-width:0;overflow-wrap:anywhere}\n.spv .mbtn.empty{background:var(--sand);border-color:var(--edge);color:var(--muted)}\n.spv .mbtn[aria-pressed=\"true\"]{background:var(--cobalt);border-color:var(--cobalt);color:#fff}\n.spv .det{flex:999 1 460px;min-width:0;background:#fff;border:1px solid var(--edge);border-radius:16px;padding:16px 20px;display:flex;flex-direction:column;gap:12px;box-sizing:border-box;scroll-margin-top:12px}\n.spv .det h3{margin:0;font:400 var(--fs-xl) 'Young Serif',Georgia,serif}\n.spv .det .none{margin:0;color:var(--muted)}\n.spv .sp{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:flex-start}\n.spv .sp+.sp{border-top:1px solid var(--edge);padding-top:12px}\n.spv .sp .who{flex:0 1 230px;min-width:0;display:flex;flex-direction:column;gap:3px}\n.spv .sp .info{flex:0 1 auto;box-sizing:border-box;border-left:1px solid var(--edge);padding-left:28px;min-width:0;max-width:100%;display:flex;flex-direction:column;align-items:flex-start}\n.spv .sp .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}\n.spv .sp h4{margin:0;font-size:var(--fs-sm);letter-spacing:.08em;text-transform:uppercase;color:var(--muted-dark)}\n.spv .sp .nm{font-size:var(--fs-lg);font-weight:700}\n.spv .sp .row{display:flex;gap:7px;align-items:center;min-height:32px;max-width:100%;position:relative}\n.spv .sp .row svg{flex:0 0 auto;color:var(--muted)}\n.spv .sp .row a{font-weight:600;min-width:0;overflow-wrap:anywhere}\n.spv .sp .addr{white-space:pre-line;min-width:0}\n.spv .sp .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}\n.spv .log{border-top:1px solid var(--edge);padding-top:12px;display:flex;flex-direction:column;gap:8px}\n.spv .log h4{margin:0;font-size:var(--fs-sm);letter-spacing:.08em;text-transform:uppercase;color:var(--muted-dark)}\n.spv .log ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}\n.spv .log li{background:var(--cream);border:1px solid var(--edge);border-radius:12px;padding:2px 6px 2px 12px;display:flex;align-items:center;gap:4px 14px;flex-wrap:wrap}\n.spv .log time{font-size:var(--fs-sm);font-weight:600;color:var(--muted-dark)}\n.spv .log .txt{flex:1 1 220px;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}\n.spv .top{justify-content:flex-end}\n.spv .rep{display:flex;flex-direction:column;gap:18px}\n.spv .rep.hidden,.spv .top.hidden{display:none}\n.spv .rep h3{margin:0 0 6px;font:400 var(--fs-xl) 'Young Serif',Georgia,serif}\n.spv .rep .tw{overflow-x:auto;background:#fff;border:1px solid var(--edge);border-radius:16px}\n.spv .rep table{width:100%;min-width:560px;border-collapse:collapse;table-layout:fixed}\n.spv .rep th,.spv .rep td{text-align:left;vertical-align:top;padding:8px 12px;overflow-wrap:anywhere}\n.spv .rep th{font-size:var(--fs-sm);color:var(--muted-dark)}\n.spv .rep td{border-top:1px solid var(--edge)}\n.spv .rep th:first-child{width:110px}\n@media (max-width:640px){.spv .sp .info{border-left:0;padding-left:0}}";
   var MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
   function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+  // ---- All programs as a PDF, made in the browser ----
+  function loadScript(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){rej(new Error('load'));};document.head.appendChild(s);});}
+  function plain(t){return String(t||'').replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[\u2013\u2014]/g,'-').replace(/\u2026/g,'...');}
+  function buildPdf(J,groups,dateText){
+    var doc=new J({unit:'pt',format:'letter'}),L=54,R=558,BOT=726,X=[L,L+82,L+252],W=[76,162,R-L-252],y=64;
+    function font(size,bold){doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(size);}
+    function head(g){
+      font(13,1);doc.text(String(g.year),L,y);y+=18;
+      font(9,1);['Month','Speaker','Program title'].forEach(function(t,i){doc.text(t,X[i],y);});
+      y+=5;doc.setDrawColor(150);doc.line(L,y,R,y);y+=14;
+    }
+    font(16,1);doc.text("Quilter's Guild of Parker County",L,y);y+=20;
+    font(12);doc.text('Programs by year',L,y);y+=15;
+    font(9);doc.text(dateText,L,y);y+=30;
+    groups.forEach(function(g){
+      if(y+60>BOT){doc.addPage();y=64;}
+      head(g);
+      g.rows.forEach(function(r){
+        font(10);
+        var cells=r.map(function(t,i){return doc.splitTextToSize(plain(t),W[i]);}),h=Math.max.apply(null,cells.map(function(c){return c.length||1;}))*12+5;
+        if(y+h>BOT){doc.addPage();y=64;head(g);font(10);}
+        cells.forEach(function(c,i){if(c.length)doc.text(c,X[i],y);});y+=h;
+      });
+      y+=18;
+    });
+    var n=doc.getNumberOfPages();
+    for(var p=1;p<=n;p++){doc.setPage(p);font(8);doc.text('Page '+p+' of '+n,R,760,{align:'right'});}
+    return doc;
+  }
   function view(){
     if(!document.getElementById('spv-css')){var st=el('style',null,CSS);st.id='spv-css';document.head.appendChild(st);}
     var sb=QGPC.sb,root=el('div','spv'),top=el('div','top'),yr=el('div','yr'),prev=el('button',null,'\u2039'),lab=el('b'),next=el('button',null,'\u203a');
@@ -54,14 +83,17 @@
       top.classList.toggle('hidden',all);split.classList.toggle('hidden',all);rep.classList.toggle('hidden',!all);
     }
     function report(){
-      rep.textContent='';
+      rep.textContent='';var groups=[];
       years.slice().reverse().forEach(function(y){
         var tb=el('tbody');
         MON.forEach(function(n,i){
           var m=key(y,i),p=find(planned,m,'program')[0],c=find(contacts,m,'program')[0]||{};
           if(!p&&!c.name)return;
           var tr=el('tr');
-          [n,(p&&p.name)||c.name||'',p?(p.title||'')+(p.status==='draft'?' (draft)':''):''].forEach(function(t){tr.appendChild(el('td',null,t));});
+          var cells=[n,(p&&p.name)||c.name||'',p?(p.title||'')+(p.status==='draft'?' (draft)':''):''];
+          if(!groups.length||groups[groups.length-1].year!==y)groups.push({year:y,rows:[]});
+          groups[groups.length-1].rows.push(cells);
+          cells.forEach(function(t){tr.appendChild(el('td',null,t));});
           tb.appendChild(tr);
         });
         if(!tb.children.length)return;
@@ -70,7 +102,19 @@
         ['Month','Speaker','Program title'].forEach(function(x){var e=el('th',null,x);e.scope='col';h.appendChild(e);});
         th.appendChild(h);t.appendChild(th);t.appendChild(tb);tw.appendChild(t);sec.appendChild(tw);rep.appendChild(sec);
       });
-      if(!rep.children.length)rep.appendChild(el('p','empty','No programs have been entered yet.'));
+      if(!rep.children.length){rep.appendChild(el('p','empty','No programs have been entered yet.'));return;}
+      var acts=el('div'),b=el('button','nbtn solid','Download PDF'),msg=el('p');
+      b.type='button';msg.setAttribute('role','status');msg.style.margin='8px 0 0';
+      b.onclick=function(){
+        b.disabled=true;msg.className='';msg.textContent='Making the PDF\u2026';
+        (window.jspdf?Promise.resolve():loadScript('assets/js/jspdf.umd.min.js?v=4.2.1')).then(function(){
+          var d=new Date(),f=function(loc,o){o.timeZone='America/Chicago';return new Intl.DateTimeFormat(loc,o).format(d);};
+          buildPdf(window.jspdf.jsPDF,groups,f('en-US',{year:'numeric',month:'long',day:'numeric'}))
+            .save('QGPC-Programs-'+f('en-CA',{year:'numeric',month:'2-digit',day:'2-digit'})+'.pdf');
+          msg.textContent='The PDF was saved to your downloads.';
+        }).catch(function(){msg.className='msg err';msg.textContent='The PDF could not be made. Please refresh the page and try again.';}).then(function(){b.disabled=false;});
+      };
+      acts.appendChild(b);acts.appendChild(msg);rep.insertBefore(acts,rep.firstChild);
     }
     function draw(){
       L.textContent='';D.textContent='';lab.textContent=year;
