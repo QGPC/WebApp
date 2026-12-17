@@ -51,7 +51,7 @@
 <main id="main">
 <section class="banner hst" aria-labelledby="pg-title"><div class="banner-in" style="padding:32px 24px 40px;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap">
 <div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0;max-width:640px"><span class="eyebrow">Stars and Stitches Chair</span>
-<h1 id="pg-title" style="margin:0">Stars and Stitches Statistics</h1><p class="stat-line" id="lead">Record quilts as they come in and as they go out to the organizations we support.</p></div>
+<h1 id="pg-title" style="margin:0">Stars and Stitches Statistics</h1><p class="stat-line" id="lead">Record quilts as they come in and as each one is given to a service member or veteran.</p></div>
 <section aria-label="Totals" style="flex:0 1 420px;min-width:min(100%,280px);box-sizing:border-box;background:#fff;color:var(--ink);border-radius:18px;padding:18px 22px;box-shadow:0 10px 28px rgba(15,20,40,.30)">
 <h2 id="tot-t" style="margin:0 0 10px;font:400 var(--fs-xl) 'Young Serif',Georgia,serif">Current Year</h2>
 <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center">
@@ -69,9 +69,9 @@
 <div><h3>Quilts received</h3><div style="display:grid;gap:12px"><div><label class="lbl" for="in-date">Date received</label><input class="field" type="date" id="in-date"></div>
 <div><label class="lbl" for="in-n">Number of quilts</label><input class="field" id="in-n" inputmode="numeric" placeholder="e.g., 12"></div></div></div>
 <div><h3>Quilts given out</h3><div style="display:grid;gap:12px"><div><label class="lbl" for="out-date">Date given out</label><input class="field" type="date" id="out-date"></div>
-<div><label class="lbl" for="out-org">Receiving organization</label><select class="field" id="out-org"></select></div>
-<div class="hidden" id="other-wrap"><label class="lbl" for="out-other">Name of the other organization</label><input class="field" id="out-other" maxlength="120" placeholder="Organization name"></div>
-<div><label class="lbl" for="out-n">Number of quilts</label><input class="field" id="out-n" inputmode="numeric" placeholder="e.g., 12"></div></div></div></div>
+<div><label class="lbl" for="out-who">Receiving person</label><input class="field" id="out-who" maxlength="120" autocomplete="off" placeholder="First and last name"></div>
+<div><label class="lbl" for="out-branch">Service branch</label><select class="field" id="out-branch"><option value="">Choose a branch</option><option>Army</option><option>Marine Corps</option><option>Navy</option><option>Air Force</option><option>Space Force</option><option>Coast Guard</option><option>National Guard</option></select></div>
+<p class="sub" style="margin:0">Each entry is one quilt.</p></div></div></div>
 <div class="saverow"><button class="btn-save" id="upd" type="button">Update the log</button><span class="msg err hidden" id="log-err" role="alert" style="margin:0"></span><span class="msg ok hidden" id="log-ok" role="status" style="margin:0"></span></div></section>
 <section class="cqc" aria-labelledby="gr"><div class="cqh"><div><h2 id="gr">Quilts in and out, by month</h2><p class="sub">Bars show each month. Lines show running totals and the quilts on hand.</p></div>
 <div class="row2" style="grid-template-columns:minmax(0,140px) minmax(0,240px)"><div><label class="lbl" for="year">Year</label><select class="field" id="year"></select></div>
@@ -79,7 +79,7 @@
 <p class="msg err hidden" id="start-err" role="alert" style="margin:0">Enter a whole number, 0 or more. Until then the graph starts at 0.</p>
 <div class="legend" aria-hidden="true"><span><i style="background:var(--cobalt)"></i>Quilts in each month</span><span><i style="background:var(--persimmon)"></i>Quilts out each month</span><span><i style="background:#013A75"></i>Total in</span><span><i style="background:#6B2508"></i>Total out</span><span><i style="background:#5A9BD5"></i>On hand</span></div>
 <div class="chartwrap"><div id="chart" role="img"></div></div></section>
-<section class="cqc" aria-labelledby="bo"><div><h2 id="bo" style="margin:0;font:400 var(--fs-xl) 'Young Serif',Georgia,serif">Quilts out, by organization</h2><p class="sub" id="bo-sub">Totals for the year shown above.</p></div>
+<section class="cqc" aria-labelledby="bo"><div><h2 id="bo" style="margin:0;font:400 var(--fs-xl) 'Young Serif',Georgia,serif">Quilts out, by service branch</h2><p class="sub" id="bo-sub">Totals for the year shown above.</p></div>
 <ul class="byorg" id="byorg"></ul></section>
 <section class="cqc" aria-labelledby="en"><div><h2 id="en" style="margin:0;font:400 var(--fs-xl) 'Young Serif',Georgia,serif">Entries for the year</h2><p class="sub">Remove an entry if it was typed by mistake.</p></div>
 <p id="status" class="msg hidden" role="status" aria-live="polite" style="margin:0"></p>
@@ -104,7 +104,7 @@ QGPCShell.start({need:function(c){return c.has('stars_and_stitches_chair')||c.is
   var C=QGPCStars,sb=QGPC.sb,el=C.el;
   var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   var today=C.today(),curYear=+today.slice(0,4);
-  var ins=[],outs=[],starts={},orgs=[],year=curYear,confirmId=null;
+  var ins=[],outs=[],starts={},year=curYear,confirmId=null;
   function say(t,bad){var n=$('status');n.textContent=t;n.className='msg '+(bad?'err':'ok');n.style.margin='0';}
   function sum(l){return l.reduce(function(a,x){return a+x.n;},0);}
   function inYear(l,key,y){return l.filter(function(x){return x[key].slice(0,4)===String(y);});}
@@ -116,41 +116,35 @@ QGPCShell.start({need:function(c){return c.has('stars_and_stitches_chair')||c.is
     return Math.max(0,startFor(y-1,(depth||0)+1)+sum(inYear(ins,'received_on',y-1))-sum(inYear(outs,'given_on',y-1)));
   }
   function load(){
-    return Promise.all([sb.from('stars_log_in').select('*').order('received_on'),sb.from('stars_log_out').select('*').order('given_on'),sb.from('stars_year_start').select('*'),sb.from('stars_orgs').select('id,name').order('sort_order')]).then(function(r){
+    return Promise.all([sb.from('stars_log_in').select('*').order('received_on'),sb.from('stars_log_out').select('*').order('given_on'),sb.from('stars_year_start').select('*')]).then(function(r){
       if(r[0].error||r[1].error||r[2].error){say('Could not load the log. Please refresh and try again.',true);return;}
-      ins=r[0].data||[];outs=r[1].data||[];starts={};(r[2].data||[]).forEach(function(x){starts[x.year]=x.on_hand;});orgs=r[3].data||[];
+      ins=r[0].data||[];outs=r[1].data||[];starts={};(r[2].data||[]).forEach(function(x){starts[x.year]=x.on_hand;});
       fillSelects();draw();
     });
   }
   function fillSelects(){
-    var so=$('out-org'),keep=so.value;so.textContent='';
-    orgs.forEach(function(o){var op=el('option',null,o.name);op.value=o.id;so.appendChild(op);});
-    var ot=el('option',null,'Other');ot.value='other';so.appendChild(ot);if(keep)so.value=keep;
-    $('other-wrap').classList.toggle('hidden',so.value!=='other');
     var ys={};ys[curYear]=1;ys[curYear-1]=1;ins.forEach(function(x){ys[+x.received_on.slice(0,4)]=1;});outs.forEach(function(x){ys[+x.given_on.slice(0,4)]=1;});ys[year]=1;
     var ysel=$('year');ysel.textContent='';Object.keys(ys).map(Number).sort(function(a,b){return b-a;}).forEach(function(y){var o=el('option',null,String(y));o.value=y;ysel.appendChild(o);});ysel.value=year;
   }
-  $('out-org').onchange=function(){$('other-wrap').classList.toggle('hidden',this.value!=='other');};
   $('year').onchange=function(){year=+this.value;confirmId=null;draw();};
   $('in-date').value=today;$('out-date').value=today;
 
   function wholeNum(s){s=String(s).trim();return /^\d+$/.test(s)&&+s>0?+s:null;}
   $('upd').onclick=function(){
     var er=$('log-err'),ok=$('log-ok');er.classList.add('hidden');ok.classList.add('hidden');
-    var inN=$('in-n').value.trim(),outN=$('out-n').value.trim(),jobs=[],msg=[];
-    if(!inN&&!outN){er.textContent='Fill in quilts received, quilts given out, or both.';er.classList.remove('hidden');return;}
+    var inN=$('in-n').value.trim(),who=$('out-who').value.trim(),branch=$('out-branch').value,jobs=[],msg=[];
+    if(!inN&&!who&&!branch){er.textContent='Fill in quilts received, quilts given out, or both.';er.classList.remove('hidden');return;}
     if(inN){var n=wholeNum(inN);if(!n||!$('in-date').value){er.textContent='For quilts received, enter a date and a whole number of quilts (1 or more).';er.classList.remove('hidden');return;}
       jobs.push(sb.from('stars_log_in').insert({received_on:$('in-date').value,n:n}));msg.push(C.plural(n,'quilt')+' received');}
-    if(outN){var m=wholeNum(outN),sel=$('out-org').value,label,orgId=null;
-      if(sel==='other'){label=$('out-other').value.trim();if(!label){er.textContent='Please type the name of the other organization.';er.classList.remove('hidden');return;}}
-      else{var o=orgs.filter(function(x){return x.id===sel;})[0];if(!o){er.textContent='Please choose the receiving organization.';er.classList.remove('hidden');return;}label=o.name;orgId=o.id;}
-      if(!m||!$('out-date').value){er.textContent='For quilts given out, enter a date and a whole number of quilts (1 or more).';er.classList.remove('hidden');return;}
-      jobs.push(sb.from('stars_log_out').insert({given_on:$('out-date').value,n:m,org_id:orgId,org_label:label}));msg.push(C.plural(m,'quilt')+' given out to '+label);}
+    if(who||branch){
+      var bad=!$('out-date').value?'Please enter the date the quilt was given out.':!who?'Please type the name of the receiving person.':!branch?'Please choose the service branch.':'';
+      if(bad){er.textContent=bad;er.classList.remove('hidden');return;}
+      jobs.push(sb.from('stars_log_out').insert({given_on:$('out-date').value,n:1,recipient:who,branch:branch}));msg.push('1 quilt given to '+who+' ('+branch+')');}
     var b=this;b.disabled=true;
     Promise.all(jobs).then(function(rs){b.disabled=false;var e=rs.filter(function(r){return r.error;})[0];
       if(e){er.textContent='That did not save. Please try again.';er.classList.remove('hidden');return;}
       ok.textContent='Log updated: '+msg.join('; ')+'.';ok.classList.remove('hidden');
-      $('in-n').value='';$('out-n').value='';$('out-other').value='';load();});
+      $('in-n').value='';$('out-who').value='';$('out-branch').value='';load();});
   };
   $('start').addEventListener('change',function(){
     var s=this.value.trim(),bad=!/^\d+$/.test(s);$('start-err').classList.toggle('hidden',!bad);if(bad){draw(true);return;}
@@ -198,14 +192,13 @@ QGPCShell.start({need:function(c){return c.has('stars_and_stitches_chair')||c.is
     var ch=chart(startN,mi,mo),box=$('chart');box.textContent='';box.appendChild(ch.svg);
     var desc=[];for(var m=0;m<12;m++)if(mi[m]||mo[m])desc.push(MON[m]+' '+year+': '+mi[m]+' in, '+mo[m]+' out');
     box.setAttribute('aria-label','Quilts in and out by month for '+year+'. Started with '+startN+' on hand. '+(desc.length?desc.join('. ')+'.':'No entries yet.')+' Totals: '+tin+' in, '+tout+' out, '+(startN+tin-tout)+' on hand.');
-    // by organization
-    var by={};yOuts.forEach(function(x){by[x.org_label]=(by[x.org_label]||0)+x.n;});
-    orgs.forEach(function(o){if(by[o.name]===undefined)by[o.name]=0;});
+    // by service branch (entries from before branches were recorded are grouped together)
+    var by={};yOuts.forEach(function(x){var k=x.branch||'No branch recorded';by[k]=(by[k]||0)+x.n;});
     var ul=$('byorg');ul.textContent='';Object.keys(by).sort(function(a,b){return by[b]-by[a]||a.localeCompare(b);}).forEach(function(k){var li=el('li');li.appendChild(el('span',null,k));li.appendChild(el('strong',null,String(by[k])));ul.appendChild(li);});
     $('bo-sub').textContent='Quilts given out in '+year+'.';
     // entries
     var rows=[];yIns.forEach(function(x){rows.push({t:'in',id:x.id,d:x.received_on,txt:C.plural(x.n,'quilt')+' received'+(x.source==='finished'?' (finished from Quilts Needing Work)':'')});});
-    yOuts.forEach(function(x){rows.push({t:'out',id:x.id,d:x.given_on,txt:C.plural(x.n,'quilt')+' given out to '+x.org_label});});
+    yOuts.forEach(function(x){rows.push({t:'out',id:x.id,d:x.given_on,txt:C.plural(x.n,'quilt')+' given out to '+(x.recipient?x.recipient+' ('+x.branch+')':x.org_label)});});
     rows.sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:0;});
     var en=$('entries');en.textContent='';$('no-ent').classList.toggle('hidden',rows.length>0);
     rows.forEach(function(r){

@@ -76,7 +76,7 @@ table.sz td{padding:10px;border-bottom:1px solid var(--sand-dk)}
 <section class="cqc" aria-labelledby="sizes-h"><h2 id="sizes-h">Quilt sizes we need</h2>
 <table class="sz"><thead><tr><th scope="col">Quilt</th><th scope="col">Finished size</th></tr></thead><tbody id="sizes"></tbody></table><p class="empty hidden" id="sizes-none">Sizes have not been added yet.</p></section>
 </div>
-<section class="cqc" aria-labelledby="orgs-h"><div class="cqh"><div><h2 id="orgs-h">Organizations we support</h2><p class="sub">Where your quilts go, and how many each has received this year. Select one for its address and details.</p></div><a class="nbtn hidden" id="edit" href="stars-manager.html">Stars and Stitches Chair tools</a></div>
+<section class="cqc" aria-labelledby="orgs-h"><div class="cqh"><div><h2 id="orgs-h">Organizations we support</h2><p class="sub">The organizations we support. Select one for its address and details.</p></div><a class="nbtn hidden" id="edit" href="stars-manager.html">Stars and Stitches Chair tools</a></div>
 <ul class="orgs" id="orgs"></ul><p class="empty hidden" id="orgs-none">The list of organizations has not been added yet.</p>
 <p id="other" class="hidden" style="margin:0;font-size:var(--fs-md);color:var(--muted-dark)"></p></section>
 </div>
@@ -90,7 +90,7 @@ table.sz td{padding:10px;border-bottom:1px solid var(--sand-dk)}
 <script src="assets/js/supabase-js-2.119.0.js"></script>
 <script src="assets/js/config.js?v=20261118f"></script>
 <script src="assets/js/auth.js?v=20261210a"></script>
-<script src="assets/js/tilebar.js?v=20261215a"></script>
+<script src="assets/js/tilebar.js?v=20261217a"></script>
 <script src="assets/js/newbadge.js?v=20261118f" data-page="stars"></script>
 <script src="assets/js/stars.js?v=20261210a"></script>
 <script>
@@ -104,7 +104,7 @@ table.sz td{padding:10px;border-bottom:1px solid var(--sand-dk)}
     if(w.full){
       var box=$('member-btns');box.classList.remove('hidden');
       box.appendChild(bigBtn('stars-patterns.html','Pattern Library','<img src="assets/tiles/stars-library.svg" alt="" width="24" height="24" style="border-radius:5px">'));
-      var q=bigBtn('stars-quilts-needing-work.html','Quilts Needing Work','<img src="assets/tiles/stars-and-stitches-manager.svg" alt="" width="24" height="24" style="border-radius:5px">');
+      var q=bigBtn('stars-quilts-needing-work.html','Quilts Needing Work','<img src="assets/tiles/stars-needing-work-house.svg" alt="" width="24" height="24" style="border-radius:5px">');
       box.appendChild(q);
       sb.rpc('stars_quilts_unclaimed_count').then(function(r){
         var n=r.data;if(r.error||!n)return;
@@ -143,11 +143,11 @@ table.sz td{padding:10px;border-bottom:1px solid var(--sand-dk)}
     orgs.forEach(function(o,i){
       var g=given[o.id]||0,li=el('li','org'),btn=el('button',null),pid='org-'+i;
       btn.type='button';btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-controls',pid);
-      btn.appendChild(el('span','nm',o.name));btn.appendChild(el('span','pl'+(g?'':' gray'),g?C.plural(g,'quilt'):'None yet'));
+      btn.appendChild(el('span','nm',o.name));if(g)btn.appendChild(el('span','pl',C.plural(g,'quilt')));
       li.appendChild(btn);
       var pn=el('div','pn hidden');pn.id=pid;
       function line(lab,txt){var d=el('div');d.appendChild(el('b',null,lab));d.appendChild(el('span',null,txt));pn.appendChild(d);}
-      line('Quilts given this year',g?C.plural(g,'quilt'):'None yet');
+      if(g)line('Quilts given this year',C.plural(g,'quilt'));
       if(o.address)line('Address',o.address);
       if(o.what)line('What we give them',o.what);
       var u=C.safeUrl(o.website);if(u){var a=el('a',null,'Visit their website');a.href=u;a.target='_blank';a.rel='noopener noreferrer';a.style.cssText='font-weight:600;align-self:flex-start';pn.appendChild(a);}
