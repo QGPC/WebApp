@@ -14,6 +14,44 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/site.css?v=20261210a">
+<style>.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top h2{margin:0;font:400 var(--fs-xl) 'Young Serif',Georgia,serif}
+.yr{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--edge);border-radius:999px;padding:3px}
+.yr b{min-width:64px;text-align:center}
+.yr button{width:44px;height:44px;border:0;border-radius:999px;background:var(--mist);color:var(--cobalt);font-size:22px;cursor:pointer}
+.yr button:disabled{opacity:.35;cursor:default}
+.split{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.split.hidden{display:none}
+.mlist{flex:1 1 260px;display:flex;flex-direction:column;gap:6px}
+.mbtn{min-height:46px;padding:6px 14px;border-radius:12px;border:1px solid var(--stone);background:#fff;color:var(--ink);font:500 var(--fs-md) var(--sans);cursor:pointer;display:flex;align-items:center;gap:10px;text-align:left}
+.mbtn b{flex:0 0 38px;font-weight:700}
+.mbtn span{min-width:0;overflow-wrap:anywhere}
+.mbtn.empty{background:var(--sand);border-color:var(--edge);color:var(--muted)}
+.mbtn[aria-pressed="true"]{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.det{flex:999 1 400px;min-width:0;background:#fff;border:1px solid var(--edge);border-radius:16px;padding:22px 24px;display:flex;flex-direction:column;gap:16px;box-sizing:border-box;scroll-margin-top:12px}
+.det h3{margin:0;font:400 var(--fs-xl) 'Young Serif',Georgia,serif}
+.det .none{margin:0;color:var(--muted)}
+.sp{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.sp+.sp{border-top:1px solid var(--edge);padding-top:14px}
+.sp h4{margin:0;font-size:var(--fs-sm);letter-spacing:.08em;text-transform:uppercase;color:var(--muted-dark)}
+.sp .nm{font-size:var(--fs-lg);font-weight:700}
+.sp .row{display:flex;gap:12px;align-items:center;min-height:40px;max-width:100%}
+.sp .row i{flex:0 0 72px;font-style:normal;color:var(--muted)}
+.sp .row a{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.sp .addr{white-space:pre-line;min-width:0}
+.sp .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.log{border-top:1px solid var(--edge);padding-top:14px;display:flex;flex-direction:column;gap:10px}
+.log h4{margin:0;font-size:var(--fs-sm);letter-spacing:.08em;text-transform:uppercase;color:var(--muted-dark)}
+.log textarea{width:100%;box-sizing:border-box;min-height:84px}
+.log .acts{display:flex;gap:10px;flex-wrap:wrap}
+.log ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.log li{background:var(--cream);border:1px solid var(--edge);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.log time{font-size:var(--fs-sm);font-weight:600;color:var(--muted-dark)}
+.log .txt{white-space:pre-wrap;overflow-wrap:anywhere}
+.log .lk{display:flex;gap:4px}
+.log .lk button{background:none;border:0;min-height:44px;padding:0 8px;font:600 var(--fs-sm) var(--sans);color:var(--cobalt);text-decoration:underline;cursor:pointer}
+.log .lk button.del{color:var(--persimmon-dark)}
+</style>
 </head><body>
 <a class="skip" href="#main">Skip to main content</a>
 <header class="site-head"><div class="wrap">
@@ -27,15 +65,13 @@
 <main id="main">
 <section class="banner hst" aria-labelledby="pg-title"><div class="banner-in" style="padding:32px 24px 40px;align-items:center;justify-content:space-between;gap:20px">
 <div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0"><span class="eyebrow">Executive Board</span>
-<h1 id="pg-title" style="margin:0">Vice President&rsquo;s Page</h1><p class="stat-line">Tools for the Vice President, Administrators and the Superuser.</p></div>
+<h1 id="pg-title" style="margin:0">Vice President&rsquo;s Page</h1><p class="stat-line">Every program and workshop speaker entered in Program Planning, with whatever contact information and contract have been added so far.</p></div>
 </div></section>
-<div class="mwrap" style="max-width:1200px" id="content">
-
-<section class="hubsec" aria-labelledby="tools-h"><h2 id="tools-h">Programs and workshops</h2>
-<div class="ptools">
-<a class="acard" href="vp-speakers.html"><img width="44" height="44" src="assets/tiles/speaker-contracts.svg" alt=""><span class="tx"><b>Speakers and Contracts</b><span>Each month&rsquo;s program and workshop speaker, with address, phone number and contract</span></span></a>
-</div></section>
-
+<div class="mwrap" style="max-width:900px" id="content">
+<div class="top"><h2>Speakers and Contracts</h2>
+<div class="yr"><button type="button" id="y-prev" aria-label="Previous year">&#8249;</button><b id="year" aria-live="polite"></b><button type="button" id="y-next" aria-label="Next year">&#8250;</button></div></div>
+<p id="status" role="status" style="margin:0">Loading&hellip;</p>
+<div class="split hidden" id="split"><div class="mlist" id="months"></div><section class="det" id="detail" aria-live="polite"></section></div>
 <section class="access" aria-labelledby="access-title"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto;margin-top:2px"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
 <div><h2 id="access-title">Who can use this page</h2><p>The Vice President, Administrators and the Superuser. Other members don&rsquo;t see the Vice President&rsquo;s Page tile.</p></div></section>
 </div>
@@ -52,6 +88,142 @@
 <script src="assets/js/tilebar.js?v=20261217c"></script>
 <script src="assets/js/shell.js?v=20261210a"></script>
 <script>
-QGPCShell.start({need:function(c){return c.isAdmin||(c.full&&c.has('vice_president'));}},function(){});
+QGPCShell.start({need:function(c){return c.isAdmin||(c.full&&c.has('vice_president'));}},function(){
+  var $=function(i){return document.getElementById(i)},sb=QGPC.sb;
+  var MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var contacts=[],files=[],planned=[];
+  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+  function say(t,bad){var s=$('status');s.textContent=t;s.className=bad?'msg err':'';s.classList.toggle('hidden',!t);}
+  function open_(f){
+    var w=window.open('','_blank');say('');
+    sb.storage.from('speaker-contracts').createSignedUrl(f.path,300).then(function(x){
+      if(x.error||!x.data){if(w)w.close();say('That contract could not be opened. Please try again.',true);return;}
+      if(w){w.opener=null;w.location.href=x.data.signedUrl;}else location.href=x.data.signedUrl;
+    });
+  }
+  var year,years=[],sel=0;
+  function key(y,i){return y+'-'+(i<9?'0':'')+(i+1)+'-01';}
+  function find(list,m,kind){return list.filter(function(x){return x.month_on===m&&x.kind===kind;});}
+  function has(m){return [planned,contacts,files].some(function(L){return L.some(function(x){return x.month_on===m;});});}
+  function label(m){
+    var p=find(planned,m,'program')[0]||{},c=find(contacts,m,'program')[0]||{},w=find(planned,m,'workshop')[0]||{};
+    return p.name||c.name||p.title||w.name||w.title||(has(m)?'Speaker':'');
+  }
+  function row(d,lab,node){var r=el('div','row');r.appendChild(el('i',null,lab));r.appendChild(node);d.appendChild(r);}
+  function link(text,href){var a=el('a',null,text);a.href=href;return a;}
+  function part(m,kind){
+    var s=find(planned,m,kind)[0],c=find(contacts,m,kind)[0],fs=find(files,m,kind);
+    if(!s&&!c&&!fs.length)return null;
+    var same=kind==='workshop'&&s&&s.same_speaker;
+    var d=el('div','sp');d.appendChild(el('h4',null,(kind==='program'?'Program':'Workshop')+(s&&s.status==='draft'?' (draft)':'')));
+    var nm=(s&&s.name)||(c&&c.name);
+    if(nm&&!same)d.appendChild(el('div','nm',nm));
+    if(s&&s.title)d.appendChild(el('div',null,s.title));
+    if(c&&!same){
+      if(c.phone)row(d,'Phone',link(c.phone,'tel:'+c.phone.replace(/[^0-9+]/g,'')));
+      if(c.email)row(d,'Email',link(c.email,'mailto:'+c.email));
+      if(c.address)row(d,'Address',el('span','addr',c.address));
+    }
+    if(fs.length){
+      var box=el('div','btns');
+      fs.forEach(function(f,i){var b=el('button','nbtn solid','View contract'+(fs.length>1?' ('+(i+1)+' of '+fs.length+')':''));b.type='button';b.title=f.file_name;b.onclick=function(){open_(f);};box.appendChild(b);});
+      d.appendChild(box);
+    }
+    return d;
+  }
+  // ---- contact log (the Vice President's notes for the month) ----
+  var notes=[],logOk=false,typing={},editing=null,logMsg='';
+  function when(t){return new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});}
+  function reloadNotes(){
+    return sb.from('speaker_contact_log').select('*').order('created_at',{ascending:false}).then(function(r){
+      logOk=!r.error;if(logOk)notes=r.data||[];
+    });
+  }
+  function change(req,fail,after){
+    logMsg='';
+    Promise.resolve(req).then(function(x){
+      if(x.error||!x.data||!x.data.length){logMsg=fail;draw();return;}
+      after();return reloadNotes().then(draw);
+    },function(){logMsg=fail;draw();});
+  }
+  function btn(cls,txt,fn){var b=el('button',cls,txt);b.type='button';b.onclick=fn;return b;}
+  function logBox(m){
+    var d=el('div','log');d.appendChild(el('h4',null,'Contact log'));
+    var ta=el('textarea','field');ta.maxLength=5000;ta.value=typing[m]||'';
+    ta.placeholder='e.g., Called to confirm arrival time';ta.setAttribute('aria-label','New contact note');
+    ta.oninput=function(){typing[m]=ta.value;};d.appendChild(ta);
+    var a=el('div','acts');a.appendChild(btn('nbtn solid','Add note',function(){
+      var t=ta.value.trim();if(!t){ta.focus();return;}
+      this.disabled=true;
+      change(sb.from('speaker_contact_log').insert({month_on:m,note:t}).select(),'That note did not save. Please try again.',function(){delete typing[m];});
+    }));d.appendChild(a);
+    if(logMsg){var er=el('p','msg err',logMsg);er.style.margin='0';er.setAttribute('role','alert');d.appendChild(er);}
+    var ul=el('ul');
+    notes.filter(function(x){return x.month_on===m;}).forEach(function(x){
+      var li=el('li'),tm=el('time',null,when(x.created_at));tm.dateTime=x.created_at;li.appendChild(tm);
+      if(editing&&editing.id===x.id){
+        var e=el('textarea','field');e.maxLength=5000;e.value=editing.text;e.setAttribute('aria-label','Change this note');
+        e.oninput=function(){editing.text=e.value;};li.appendChild(e);
+        var ac=el('div','acts');
+        ac.appendChild(btn('nbtn solid','Save',function(){
+          var t=e.value.trim();if(!t){e.focus();return;}
+          change(sb.from('speaker_contact_log').update({note:t}).eq('id',x.id).select(),'That change did not save. Please try again.',function(){editing=null;});
+        }));
+        ac.appendChild(btn('nbtn','Cancel',function(){editing=null;logMsg='';draw();}));
+        li.appendChild(ac);
+      }else{
+        li.appendChild(el('div','txt',x.note));
+        var lk=el('div','lk');
+        lk.appendChild(btn(null,'Edit',function(){editing={id:x.id,text:x.note};logMsg='';draw();}));
+        lk.appendChild(btn('del','Delete',function(){
+          if(!confirm('Delete this note? This can\u2019t be undone.'))return;
+          change(sb.from('speaker_contact_log').delete().eq('id',x.id).select(),'That note was not deleted. Please try again.',function(){});
+        }));
+        li.appendChild(lk);
+      }
+      ul.appendChild(li);
+    });
+    if(ul.children.length)d.appendChild(ul);
+    return d;
+  }
+  function draw(){
+    var L=$('months'),D=$('detail');L.textContent='';D.textContent='';
+    $('year').textContent=year;
+    $('y-prev').disabled=years.indexOf(year)<=0;$('y-next').disabled=years.indexOf(year)>=years.length-1;
+    MON.forEach(function(n,i){
+      var t=label(key(year,i)),b=el('button','mbtn'+(t?'':' empty'));b.type='button';
+      b.setAttribute('aria-pressed',i===sel?'true':'false');
+      b.setAttribute('aria-label',n+(t?', '+t:', no speaker entered'));
+      b.appendChild(el('b',null,n.slice(0,3)));b.appendChild(el('span',null,t));
+      b.onclick=function(){
+        sel=i;editing=null;logMsg='';say('');draw();L.children[i].focus({preventScroll:true});
+        if(D.offsetTop>L.offsetTop+20)D.scrollIntoView({behavior:'smooth',block:'start'});
+      };
+      L.appendChild(b);
+    });
+    var m=key(year,sel),p=part(m,'program'),w=part(m,'workshop');
+    D.appendChild(el('h3',null,MON[sel]+' '+year));
+    if(p)D.appendChild(p);if(w)D.appendChild(w);
+    if(!p&&!w)D.appendChild(el('p','none','No speaker has been entered for this month.'));
+    if(logOk)D.appendChild(logBox(m));
+  }
+  function firstMonth(y){
+    var now=new Date(),from=y===now.getFullYear()?now.getMonth():0,i;
+    for(i=from;i<12;i++)if(has(key(y,i)))return i;
+    for(i=from-1;i>=0;i--)if(has(key(y,i)))return i;
+    return from;
+  }
+  function go(y){year=y;sel=firstMonth(y);editing=null;logMsg='';say('');draw();}
+  Promise.all([sb.from('speaker_contacts').select('*'),sb.from('speaker_contracts').select('*').order('created_at'),sb.rpc('speaker_list'),reloadNotes()]).then(function(r){
+    if(r[0].error||r[1].error||r[2].error){say('This list could not be loaded. Please refresh and try again.',true);return;}
+    contacts=r[0].data||[];files=r[1].data||[];planned=r[2].data||[];
+    var now=new Date().getFullYear(),ys={};ys[now]=1;
+    contacts.concat(files,planned,notes).forEach(function(x){ys[+String(x.month_on).slice(0,4)]=1;});
+    years=Object.keys(ys).map(Number).sort(function(a,b){return a-b;});
+    $('y-prev').onclick=function(){go(years[years.indexOf(year)-1]);};
+    $('y-next').onclick=function(){go(years[years.indexOf(year)+1]);};
+    $('split').classList.remove('hidden');go(now);
+  });
+});
 </script>
 </body></html>
