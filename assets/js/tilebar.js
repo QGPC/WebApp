@@ -13,7 +13,7 @@ window.QGPCTiles=(function(){
     {l:'Newsletter Chair',i:'newsletter-manager',href:'newsletter-manager.html',r:['newsletter_chair'],adm:1},
     {l:'Sunshine & Shadows Review',i:'sunshine-and-shadows-review',href:'sunshine-review.html',r:['sunshine_shadows_chair'],adm:1},
     {l:'Comfort Quilts Chair',i:'comfort-quilts-manager',href:'comfort-manager.html',r:['comfort_quilts_chair'],adm:1},
-    {l:'Stars and Stitches Chair',i:'stars-chair-house',href:'stars-manager.html',r:['stars_and_stitches_chair'],adm:1},
+    {l:'Stars and Stitches Chair',i:'stars-chair-house-2',href:'stars-manager.html',r:['stars_and_stitches_chair'],adm:1},
     {l:'Beekeeper',i:'bees-manager',href:'bees-manage.html',r:['beekeeper'],adm:1},
     {l:'BOM Coordinator',i:'block-of-the-month-manager',href:'block-of-the-month-manage.html',r:['bom_chair'],adm:1},
     {l:'Librarian',i:'library',href:'library-manage.html',r:['librarian'],adm:1},
