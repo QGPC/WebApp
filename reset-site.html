@@ -269,6 +269,7 @@ QGPCShell.start({need:function(c){return c.isSuper;}},function(ctx){
         RESET.ROWS.forEach(function(row){var n=RESET.sum(c,row[1]);if(n)list.appendChild(el('li',null,row[0]+': '+n+' removed'));});
         var files=0,bad=0;
         var bs=(d.buckets||[]).concat('auction-photos','library-files','auction-notes');
+        if(d.kept&&d.kept.content===false)bs.push('speaker-contracts');
         // profile photos: delete those of people who are no longer members; if the list of members
         // cannot be read, delete none
         function oldPhotos(){

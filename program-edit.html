@@ -76,6 +76,10 @@
 .tbl td.rust{color:var(--persimmon-dark);font-weight:700}
 .tbl th small{display:block;font-weight:600;color:var(--muted)}
 .scroll{overflow-x:auto}
+.priv{border:1px solid var(--edge);border-radius:14px;padding:16px 18px;background:var(--cream);display:flex;flex-direction:column;gap:14px}
+.priv h3{margin:0;font:400 var(--fs-lg) 'Young Serif',Georgia,serif}
+.priv .hint{margin:0}
+.priv .drop{align-self:flex-start}
 </style>
 </head><body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -142,6 +146,16 @@
 <div class="two">
 <div><label class="l" for="p-speaker">Speaker</label><input class="field" id="p-speaker" maxlength="120"></div>
 <div><label class="l" for="p-site">Speaker&rsquo;s website (optional)</label><input class="field" id="p-site" maxlength="300" inputmode="url" placeholder="https://"></div>
+</div>
+<div class="priv" id="p-priv"><h3>Speaker contact and contract</h3>
+<p class="hint">Not shown to members or visitors. Only the Program Chair, the Vice President, Administrators and the Superuser can see it. The speaker&rsquo;s name comes from the Speaker box above.</p>
+<div><label class="l" for="p-address">Speaker&rsquo;s address</label><textarea class="field" id="p-address" rows="3" maxlength="400" placeholder="Street&#10;City, State ZIP" style="min-height:84px"></textarea></div>
+<div><label class="l" for="p-phone">Speaker&rsquo;s phone number</label><input class="field" id="p-phone" type="tel" maxlength="40" autocomplete="off"></div>
+<div><span class="l" style="display:block;font-weight:600;font-size:var(--fs-md);margin-bottom:6px">Program contract</span>
+<ul class="pl" id="ct-p-list" style="list-style:none;padding:0;margin:0 0 10px"></ul>
+<label class="drop" for="ct-p-file">Add the contract</label><input type="file" id="ct-p-file" class="hidden" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+<p class="msg hidden" id="ct-p-msg" role="status" style="margin:8px 0 0"></p>
+<p class="hint">A PDF is best: one small file that holds every page. A JPG or PNG photo works too (it is made smaller as it uploads). Up to 10 MB each. Files are added or removed right away; you do not need to press Save.</p></div>
 </div>
 <div><label class="l" for="p-title">Program title</label><input class="field" id="p-title" maxlength="160"></div>
 <div><label class="l" for="p-about">About the program</label><textarea class="field" id="p-about" rows="5" maxlength="3000" style="min-height:120px"></textarea>
@@ -212,6 +226,19 @@
 <label><input type="radio" name="wsame" id="ws-same" value="1" checked> Same speaker as the program</label>
 <label><input type="radio" name="wsame" id="ws-other" value="0"> A different speaker</label></div>
 <div id="ws-spk-box" class="hidden"><label class="l" for="ws-speaker">Workshop speaker</label><input class="field" id="ws-speaker" maxlength="120"></div>
+<div class="priv" id="ws-priv"><h3>Speaker contact and contract</h3>
+<p class="hint">Not shown to members or visitors. Only the Program Chair, the Vice President, Administrators and the Superuser can see it.</p>
+<p class="hint" id="ws-contact-same">The address, phone number and contract are the program speaker&rsquo;s, entered on the Program side.</p>
+<div class="hidden" id="ws-contact-box" style="flex-direction:column;gap:14px">
+<div><label class="l" for="ws-address">Workshop speaker&rsquo;s address</label><textarea class="field" id="ws-address" rows="3" maxlength="400" placeholder="Street&#10;City, State ZIP" style="min-height:84px"></textarea></div>
+<div><label class="l" for="ws-phone">Workshop speaker&rsquo;s phone number</label><input class="field" id="ws-phone" type="tel" maxlength="40" autocomplete="off"></div>
+</div>
+<div id="ct-ws-box" class="hidden"><span class="l" style="display:block;font-weight:600;font-size:var(--fs-md);margin-bottom:6px">Workshop contract</span>
+<ul class="pl" id="ct-ws-list" style="list-style:none;padding:0;margin:0 0 10px"></ul>
+<label class="drop" for="ct-ws-file">Add the contract</label><input type="file" id="ct-ws-file" class="hidden" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+<p class="msg hidden" id="ct-ws-msg" role="status" style="margin:8px 0 0"></p>
+<p class="hint">A PDF is best: one small file that holds every page. A JPG or PNG photo works too (it is made smaller as it uploads). Up to 10 MB each. Files are added or removed right away; you do not need to press Save.</p></div>
+</div>
 <div class="two">
 <div><label class="l" for="ws-date">Date</label><input class="field" type="date" id="ws-date"></div>
 <div><label class="l" for="ws-time">Time</label><input class="field" id="ws-time" maxlength="60" placeholder="e.g., 9:00 AM to 3:00 PM"></div>
@@ -364,10 +391,10 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('program_chair');}},fu
     });
   }
   // A new month has no record yet, so the first time files are added it is saved as a draft in the background.
-  function ensureRow(){
+  function ensureRow(withWs){
     if(row)return Promise.resolve(true);
     matMsg('Saving this month as a draft first…');
-    return sb.from('program_months').upsert({month_on:mkey,status:'draft',has_workshop:true},{onConflict:'month_on'}).select().then(function(r){
+    return sb.from('program_months').upsert({month_on:mkey,status:'draft',has_workshop:withWs},{onConflict:'month_on'}).select().then(function(r){
       if(r.error||!r.data||!r.data.length){matMsg('This month could not be saved as a draft, so the files were not added. Please try again.',true);return false;}
       row=r.data[0];
       $('f-del').classList.remove('hidden');
@@ -378,7 +405,7 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('program_chair');}},fu
   }
   $('mat-file').addEventListener('change',function(e){
     var files=Array.prototype.slice.call(e.target.files||[]);e.target.value='';if(!files.length)return;
-    ensureRow().then(function(ok){if(ok)addFiles(files);});
+    ensureRow(true).then(function(ok){if(ok)addFiles(files);});
   });
   function addFiles(files){
     var n=0,skipped=[];
@@ -399,6 +426,90 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('program_chair');}},fu
     });
     matMsg('Uploading…');
     chain.then(function(){loadMats();matMsg((n?'Added '+n+(n===1?' file. ':' files. '):'')+(skipped.length?'Not added: '+skipped.join(', ')+' (PDF, JPG, PNG or Word, up to 20 MB).':''),skipped.length&&!n);});
+  }
+
+  // ---- speaker contact (saved with the month) and contracts (saved right away); private ----
+  var CB='speaker-contracts',KIND={p:'program',ws:'workshop'},ctCount={p:0,ws:0},spkOk=true;
+  function ctMsg(k,t,bad){var m=$('ct-'+k+'-msg');m.textContent=t;m.className='msg '+(bad?'err':'ok');m.style.margin='8px 0 0';}
+  function loadContracts(){
+    if(!row){['p','ws'].forEach(function(k){drawContracts(k,[]);});return Promise.resolve();}
+    return sb.from('speaker_contracts').select('*').eq('month_on',mkey).order('created_at').then(function(r){
+      if(r.error)return;
+      ['p','ws'].forEach(function(k){drawContracts(k,(r.data||[]).filter(function(f){return f.kind===KIND[k];}));});
+      toggles();refresh();
+    });
+  }
+  function drawContracts(k,list){
+    var ul=$('ct-'+k+'-list');ul.textContent='';ctCount[k]=list.length;
+    list.forEach(function(f){
+      var li=el('li','pi');li.style.alignItems='center';
+      var nm=el('span',null,f.file_name+(f.bytes?' ('+sizeText(f.bytes)+')':''));nm.style.cssText='flex:1 1 200px;overflow-wrap:anywhere';li.appendChild(nm);
+      var v=el('button','nbtn','View');v.type='button';v.setAttribute('aria-label','View '+f.file_name);
+      v.onclick=function(){
+        var w=window.open('','_blank');
+        sb.storage.from(CB).createSignedUrl(f.path,300).then(function(x){
+          if(x.error||!x.data){if(w)w.close();ctMsg(k,'That file could not be opened. Please try again.',true);return;}
+          if(w){w.opener=null;w.location.href=x.data.signedUrl;}else location.href=x.data.signedUrl;
+        });
+      };
+      li.appendChild(v);
+      var b=el('button','nbtn del','Remove');b.type='button';b.setAttribute('aria-label','Remove '+f.file_name);
+      b.onclick=function(){
+        if(!confirm('Remove '+f.file_name+'? This can\u2019t be undone.'))return;
+        b.disabled=true;
+        sb.from('speaker_contracts').delete().eq('id',f.id).select().then(function(x){
+          if(x.error||!x.data||!x.data.length){ctMsg(k,'That file could not be removed. Please try again.',true);b.disabled=false;return;}
+          sb.storage.from(CB).remove([f.path]);ctMsg(k,'Removed '+f.file_name+'.');loadContracts();
+        });
+      };
+      li.appendChild(b);ul.appendChild(li);
+    });
+    if(!list.length)ul.appendChild(el('li','hint','No contract added yet.'));
+  }
+  function addContracts(k,files){
+    var n=0,skipped=[],chain=Promise.resolve();
+    ctMsg(k,'Uploading\u2026');
+    files.forEach(function(f){
+      chain=chain.then(function(){
+        var pdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name),img=/^image\/(jpeg|png)$/.test(f.type)||/\.(jpe?g|png)$/i.test(f.name);
+        if(!pdf&&!img){skipped.push(f.name);return;}
+        return (img?shrink(f):Promise.resolve(f)).then(function(body){
+          if(body.size>10485760){skipped.push(f.name);return;}
+          var name=img?f.name.replace(/\.(jpe?g|png)$/i,'')+'.jpg':f.name;
+          var path=mkey.slice(0,7)+'/'+KIND[k]+'/'+Math.random().toString(36).slice(2,12)+(img?'.jpg':'.pdf');
+          return sb.storage.from(CB).upload(path,body,{contentType:img?'image/jpeg':'application/pdf',upsert:false}).then(function(u){
+            if(u.error){skipped.push(f.name);return;}
+            return sb.from('speaker_contracts').insert({month_on:mkey,kind:KIND[k],file_name:name,path:path,bytes:body.size}).then(function(x){
+              if(x.error){sb.storage.from(CB).remove([path]);skipped.push(f.name);return;}n++;});
+          });
+        },function(){skipped.push(f.name);});
+      });
+    });
+    chain.then(function(){loadContracts();ctMsg(k,(n?'Added '+n+(n===1?' file. ':' files. '):'')+(skipped.length?'Not added: '+skipped.join(', ')+' (PDF, JPG or PNG, up to 10 MB).':''),skipped.length&&!n);});
+  }
+  ['p','ws'].forEach(function(k){
+    $('ct-'+k+'-file').addEventListener('change',function(e){
+      var files=Array.prototype.slice.call(e.target.files||[]);e.target.value='';if(!files.length)return;
+      ensureRow(k==='ws').then(function(ok){
+        if(ok)addContracts(k,files);else ctMsg(k,'This month could not be saved as a draft, so the contract was not added. Please try again.',true);
+      });
+    });
+  });
+  function fillContacts(list){
+    (list||[]).forEach(function(x){var k=x.kind==='workshop'?'ws':'p';$(k+'-address').value=x.address||'';$(k+'-phone').value=x.phone||'';});
+  }
+  function saveContacts(has){
+    if(!spkOk)return Promise.resolve({});
+    var keep=[],drop=[],t=function(id){return $(id).value.trim();};
+    var p={month_on:mkey,kind:'program',name:t('p-speaker'),address:t('p-address'),phone:t('p-phone')};
+    (p.name||p.address||p.phone?keep:drop).push(p);
+    var other=has&&$('ws-other').checked;
+    var w={month_on:mkey,kind:'workshop',name:other?t('ws-speaker'):'',address:other?t('ws-address'):'',phone:other?t('ws-phone'):''};
+    (w.name||w.address||w.phone?keep:drop).push(w);
+    return (keep.length?sb.from('speaker_contacts').upsert(keep,{onConflict:'month_on,kind'}):Promise.resolve({})).then(function(x){
+      if(x.error||!drop.length)return x;
+      return sb.from('speaker_contacts').delete().eq('month_on',mkey).in('kind',drop.map(function(d){return d.kind;}));
+    });
   }
 
   // ---- the Program / Workshop buttons ----
@@ -426,7 +537,8 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('program_chair');}},fu
   function hasWs(){
     var ids=['ws-speaker','ws-date','ws-time','ws-place','ws-title','ws-fee','ws-spots','ws-last','ws-level','ws-kit','ws-kitto','ws-kitdesc','ws-pay','ws-desc'];
     for(var i=0;i<ids.length;i++)if($(ids[i]).value.trim())return true;
-    if(n($('wk-fee').value)>0||$('ws-kitguild').checked||PH.wp.length||matCount>0)return true;
+    if(n($('wk-fee').value)>0||$('ws-kitguild').checked||PH.wp.length||matCount>0||ctCount.ws>0)return true;
+    if($('ws-other').checked&&($('ws-address').value.trim()||$('ws-phone').value.trim()))return true;
     return costs.some(function(c){return c.wsOnly&&(c.cat.trim()||n(c.amt)>0);});
   }
   function fld(label,val,attrs,onin){
@@ -573,7 +685,7 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('program_chair');}},fu
     loadCosts(cr,ci);
     $('loading').classList.add('hidden');$('form').classList.remove('hidden');
   }
-  function toggles(){show('ws-spk-box',$('ws-other').checked,'block');}
+  function toggles(){var o=$('ws-other').checked;show('ws-spk-box',o,'block');show('ws-contact-box',o,'flex');show('ws-contact-same',!o,'block');show('ct-ws-box',o||ctCount.ws>0,'block');}
   $('ws-same').onchange=toggles;$('ws-other').onchange=toggles;
 
   // ---- save ----
@@ -644,6 +756,8 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('program_chair');}},fu
           return sb.rpc('save_workshop_costs',{p_month:mkey,p_fee:has?cv.wfee:0,p_items:has?cv.witems:[]});
         }).then(function(x){
           if(x&&x.error){done();ferr('This month was saved, but its costs did not. Please press Save this month again.');return;}
+          return saveContacts(has).then(function(y){
+          if(y&&y.error){done();ferr('This month was saved, but the speaker\u2019s address and phone number did not. Please press Save this month again.');return;}
           // remove photo files that are no longer used
           if(oldRow){
             var keep={};rec.prog_photos.concat(rec.ws_photos).forEach(function(y){keep[y.path]=1;});
@@ -651,6 +765,7 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('program_chair');}},fu
             if(drop.length)sb.storage.from(BUCKET).remove(drop);
           }
           location.href=back+'&saved='+encodeURIComponent(title+(pub?' is published.':' is saved as a draft.'));
+          });
         });
       });
     },function(){done();if(fresh.length)sb.storage.from(BUCKET).remove(fresh);ferr('A photo did not upload. Please try again.');});
@@ -661,9 +776,14 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('program_chair');}},fu
   $('del-no').onclick=function(){$('del-conf').classList.add('hidden');};
   $('del-yes').onclick=function(){
     this.disabled=true;var self=this;
-    sb.from('program_months').delete().eq('id',row.id).then(function(r){
+    var paths=[];
+    Promise.resolve(spkOk?sb.from('speaker_contracts').select('path').eq('month_on',mkey):{}).then(function(q){
+      paths=((q&&q.data)||[]).map(function(f){return f.path;});
+      return sb.from('program_months').delete().eq('id',row.id);
+    }).then(function(r){
       self.disabled=false;
       if(r.error){ferr('That did not delete. Please try again.');return;}
+      if(paths.length)sb.storage.from(CB).remove(paths);
       var all=(row.prog_photos||[]).concat(row.ws_photos||[]).map(function(x){return x.path;});
       if(all.length)sb.storage.from(BUCKET).remove(all);
       location.href=back+'&saved='+encodeURIComponent(title+' was deleted.');
@@ -675,10 +795,15 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('program_chair');}},fu
   Promise.all([sb.from('program_months').select('*').eq('month_on',mkey).limit(1),
     sb.from('program_month_costs').select('*').eq('month_on',mkey).limit(1),
     sb.from('program_costs').select('*').eq('month_on',mkey).order('sort_order'),
-    sb.from('workshop_settings').select('*').eq('id',1).limit(1)]).then(function(rs){
+    sb.from('workshop_settings').select('*').eq('id',1).limit(1),
+    sb.from('speaker_contacts').select('*').eq('month_on',mkey)]).then(function(rs){
     if(rs[0].error||rs[1].error||rs[2].error){$('loading').textContent='Could not load this month. Please refresh and try again.';return;}
     var st=(rs[3].data&&rs[3].data[0])||{};maxPct=+st.max_subsidy_pct||0;$('fa-att').value=st.avg_attendance||'';
+    // Until 113-speaker-contacts.sql has been run, leave the private boxes out and let the rest of the page work.
+    spkOk=!rs[4].error;
+    if(spkOk)fillContacts(rs[4].data);else{show('p-priv',false);show('ws-priv',false);}
     fill((rs[0].data&&rs[0].data[0])||null,(rs[1].data&&rs[1].data[0])||null,rs[2].data||[]);
+    if(spkOk)loadContracts();
   });
 });
 
