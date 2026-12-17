@@ -14,17 +14,33 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/site.css?v=20261210a">
-<style>.yr{display:flex;align-items:center;gap:12px;font-weight:600}.yr select{width:auto;min-width:130px}
-.slist{display:flex;flex-direction:column;gap:16px}
-.smonth{border:1px solid var(--edge);border-radius:14px;padding:18px 20px;background:#fff;display:flex;flex-direction:column;gap:14px}
-.smonth h3{margin:0;font:400 var(--fs-xl) 'Young Serif',Georgia,serif}
-.sp{display:flex;flex-direction:column;gap:6px;align-items:flex-start;border-top:1px solid var(--edge);padding-top:12px}
-.sp h4{margin:0;font-size:var(--fs-sm);letter-spacing:.06em;text-transform:uppercase;color:var(--muted-dark)}
-.sp .addr{white-space:pre-line}
-.sp .none{color:var(--muted)}
-.sp a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
-.sp .btns{display:flex;gap:10px;flex-wrap:wrap}
-.sp .btns .nbtn{overflow-wrap:anywhere;text-align:left}</style>
+<style>.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top h2{margin:0;font:400 var(--fs-xl) 'Young Serif',Georgia,serif}
+.yr{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--edge);border-radius:999px;padding:3px}
+.yr b{min-width:64px;text-align:center}
+.yr button{width:44px;height:44px;border:0;border-radius:999px;background:var(--mist);color:var(--cobalt);font-size:22px;cursor:pointer}
+.yr button:disabled{opacity:.35;cursor:default}
+.split{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.split.hidden{display:none}
+.mlist{flex:1 1 260px;display:flex;flex-direction:column;gap:6px}
+.mbtn{min-height:46px;padding:6px 14px;border-radius:12px;border:1px solid var(--stone);background:#fff;color:var(--ink);font:500 var(--fs-md) var(--sans);cursor:pointer;display:flex;align-items:center;gap:10px;text-align:left}
+.mbtn b{flex:0 0 38px;font-weight:700}
+.mbtn span{min-width:0;overflow-wrap:anywhere}
+.mbtn.empty{background:var(--sand);border-color:var(--edge);color:var(--muted)}
+.mbtn[aria-pressed="true"]{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.det{flex:999 1 400px;min-width:0;background:#fff;border:1px solid var(--edge);border-radius:16px;padding:22px 24px;display:flex;flex-direction:column;gap:16px;box-sizing:border-box;scroll-margin-top:12px}
+.det h3{margin:0;font:400 var(--fs-xl) 'Young Serif',Georgia,serif}
+.det .none{margin:0;color:var(--muted)}
+.sp{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.sp+.sp{border-top:1px solid var(--edge);padding-top:14px}
+.sp h4{margin:0;font-size:var(--fs-sm);letter-spacing:.08em;text-transform:uppercase;color:var(--muted-dark)}
+.sp .nm{font-size:var(--fs-lg);font-weight:700}
+.sp .row{display:flex;gap:12px;align-items:center;min-height:40px;max-width:100%}
+.sp .row i{flex:0 0 72px;font-style:normal;color:var(--muted)}
+.sp .row a{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.sp .addr{white-space:pre-line;min-width:0}
+.sp .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+</style>
 </head><body>
 <a class="skip" href="#main">Skip to main content</a>
 <header class="site-head"><div class="wrap">
@@ -42,9 +58,10 @@
 </div></section>
 <div class="mwrap" style="max-width:900px" id="content">
 <a class="backlink" href="vice-president.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to the Vice President&rsquo;s Page</a>
-<div class="yr"><label for="year">Year</label><select class="field" id="year"></select></div>
+<div class="top"><h2>Choose a speaker or month</h2>
+<div class="yr"><button type="button" id="y-prev" aria-label="Previous year">&#8249;</button><b id="year" aria-live="polite"></b><button type="button" id="y-next" aria-label="Next year">&#8250;</button></div></div>
 <p id="status" role="status" style="margin:0">Loading&hellip;</p>
-<div id="list" class="slist"></div>
+<div class="split hidden" id="split"><div class="mlist" id="months"></div><section class="det" id="detail" aria-live="polite"></section></div>
 <section class="access" aria-labelledby="access-title"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto;margin-top:2px"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
 <div><h2 id="access-title">Who can use this page</h2><p>The Vice President, Administrators and the Superuser. Other members don&rsquo;t see the Vice President&rsquo;s Page tile.</p></div></section>
 </div>
@@ -74,43 +91,72 @@ QGPCShell.start({need:function(c){return c.isAdmin||(c.full&&c.has('vice_preside
       if(w){w.opener=null;w.location.href=x.data.signedUrl;}else location.href=x.data.signedUrl;
     });
   }
+  var year,years=[],sel=0;
+  function key(y,i){return y+'-'+(i<9?'0':'')+(i+1)+'-01';}
+  function find(list,m,kind){return list.filter(function(x){return x.month_on===m&&x.kind===kind;});}
+  function has(m){return [planned,contacts,files].some(function(L){return L.some(function(x){return x.month_on===m;});});}
+  function label(m){
+    var p=find(planned,m,'program')[0]||{},c=find(contacts,m,'program')[0]||{},w=find(planned,m,'workshop')[0]||{};
+    return p.name||c.name||p.title||w.name||w.title||(has(m)?'Speaker':'');
+  }
+  function row(d,lab,node){var r=el('div','row');r.appendChild(el('i',null,lab));r.appendChild(node);d.appendChild(r);}
+  function link(text,href){var a=el('a',null,text);a.href=href;return a;}
   function part(m,kind){
-    var c=contacts.filter(function(x){return x.month_on===m&&x.kind===kind;})[0];
-    var fs=files.filter(function(x){return x.month_on===m&&x.kind===kind;});
-    var s=planned.filter(function(x){return x.month_on===m&&x.kind===kind;})[0];
+    var s=find(planned,m,kind)[0],c=find(contacts,m,kind)[0],fs=find(files,m,kind);
     if(!s&&!c&&!fs.length)return null;
+    var same=kind==='workshop'&&s&&s.same_speaker;
     var d=el('div','sp');d.appendChild(el('h4',null,(kind==='program'?'Program':'Workshop')+(s&&s.status==='draft'?' (draft)':'')));
-    var nm=(s&&s.name)||(c&&c.name);if(nm&&!(kind==='workshop'&&s&&s.same_speaker))d.appendChild(el('b',null,nm));
-    if(s&&s.title)d.appendChild(el('span',null,s.title));
-    if(kind==='workshop'&&s&&s.same_speaker&&!fs.length)return d;
-    c=c||{};
-    if(c.address)d.appendChild(el('span','addr',c.address));
-    if(c.email){var e=el('a',null,c.email);e.href='mailto:'+c.email;d.appendChild(e);}
-    if(c.phone){var a=el('a',null,c.phone);a.href='tel:'+c.phone.replace(/[^0-9+]/g,'');d.appendChild(a);}
+    var nm=(s&&s.name)||(c&&c.name);
+    if(nm&&!same)d.appendChild(el('div','nm',nm));
+    if(s&&s.title)d.appendChild(el('div',null,s.title));
+    if(c&&!same){
+      if(c.phone)row(d,'Phone',link(c.phone,'tel:'+c.phone.replace(/[^0-9+]/g,'')));
+      if(c.email)row(d,'Email',link(c.email,'mailto:'+c.email));
+      if(c.address)row(d,'Address',el('span','addr',c.address));
+    }
     if(fs.length){
       var box=el('div','btns');
-      fs.forEach(function(f,i){var b=el('button','nbtn','View contract'+(fs.length>1?' ('+(i+1)+' of '+fs.length+')':''));b.type='button';b.title=f.file_name;b.onclick=function(){open_(f);};box.appendChild(b);});
+      fs.forEach(function(f,i){var b=el('button','nbtn solid','View contract'+(fs.length>1?' ('+(i+1)+' of '+fs.length+')':''));b.type='button';b.title=f.file_name;b.onclick=function(){open_(f);};box.appendChild(b);});
       d.appendChild(box);
     }
     return d;
   }
   function draw(){
-    var y=$('year').value,L=$('list');L.textContent='';
-    for(var i=1;i<=12;i++){
-      var m=y+'-'+(i<10?'0':'')+i+'-01',p=part(m,'program'),w=part(m,'workshop');
-      if(!p&&!w)continue;
-      var s=el('section','smonth');s.appendChild(el('h3',null,MON[i-1]));
-      if(p)s.appendChild(p);if(w)s.appendChild(w);L.appendChild(s);
-    }
-    say(L.children.length?'':'Nothing has been entered for '+y+' yet.');
+    var L=$('months'),D=$('detail');L.textContent='';D.textContent='';
+    $('year').textContent=year;
+    $('y-prev').disabled=years.indexOf(year)<=0;$('y-next').disabled=years.indexOf(year)>=years.length-1;
+    MON.forEach(function(n,i){
+      var t=label(key(year,i)),b=el('button','mbtn'+(t?'':' empty'));b.type='button';
+      b.setAttribute('aria-pressed',i===sel?'true':'false');
+      b.setAttribute('aria-label',n+(t?', '+t:', no speaker entered'));
+      b.appendChild(el('b',null,n.slice(0,3)));b.appendChild(el('span',null,t));
+      b.onclick=function(){
+        sel=i;say('');draw();L.children[i].focus({preventScroll:true});
+        if(D.offsetTop>L.offsetTop+20)D.scrollIntoView({behavior:'smooth',block:'start'});
+      };
+      L.appendChild(b);
+    });
+    var m=key(year,sel),p=part(m,'program'),w=part(m,'workshop');
+    D.appendChild(el('h3',null,MON[sel]+' '+year));
+    if(p)D.appendChild(p);if(w)D.appendChild(w);
+    if(!p&&!w)D.appendChild(el('p','none','No speaker has been entered for this month.'));
   }
+  function firstMonth(y){
+    var now=new Date(),from=y===now.getFullYear()?now.getMonth():0,i;
+    for(i=from;i<12;i++)if(has(key(y,i)))return i;
+    for(i=from-1;i>=0;i--)if(has(key(y,i)))return i;
+    return from;
+  }
+  function go(y){year=y;sel=firstMonth(y);say('');draw();}
   Promise.all([sb.from('speaker_contacts').select('*'),sb.from('speaker_contracts').select('*').order('created_at'),sb.rpc('speaker_list')]).then(function(r){
     if(r[0].error||r[1].error||r[2].error){say('This list could not be loaded. Please refresh and try again.',true);return;}
     contacts=r[0].data||[];files=r[1].data||[];planned=r[2].data||[];
-    var now=String(new Date().getFullYear()),ys={};ys[now]=1;
-    contacts.concat(files,planned).forEach(function(x){ys[String(x.month_on).slice(0,4)]=1;});
-    Object.keys(ys).sort().reverse().forEach(function(y){var o=el('option',null,y);o.value=y;o.selected=y===now;$('year').appendChild(o);});
-    $('year').onchange=draw;draw();
+    var now=new Date().getFullYear(),ys={};ys[now]=1;
+    contacts.concat(files,planned).forEach(function(x){ys[+String(x.month_on).slice(0,4)]=1;});
+    years=Object.keys(ys).map(Number).sort(function(a,b){return a-b;});
+    $('y-prev').onclick=function(){go(years[years.indexOf(year)-1]);};
+    $('y-next').onclick=function(){go(years[years.indexOf(year)+1]);};
+    $('split').classList.remove('hidden');go(now);
   });
 });
 </script>
