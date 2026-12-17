@@ -80,16 +80,18 @@ QGPCShell.start({need:function(c){return c.isAdmin||(c.full&&c.has('vice_preside
     var s=planned.filter(function(x){return x.month_on===m&&x.kind===kind;})[0];
     if(!s&&!c&&!fs.length)return null;
     var d=el('div','sp');d.appendChild(el('h4',null,(kind==='program'?'Program':'Workshop')+(s&&s.status==='draft'?' (draft)':'')));
-    d.appendChild(el('b',null,(s&&s.name)||(c&&c.name)||'No speaker name entered'));
+    var nm=(s&&s.name)||(c&&c.name);if(nm&&!(kind==='workshop'&&s&&s.same_speaker))d.appendChild(el('b',null,nm));
     if(s&&s.title)d.appendChild(el('span',null,s.title));
-    if(kind==='workshop'&&s&&s.same_speaker&&!fs.length){d.appendChild(el('span','none','Same speaker, contact information and contract as the program.'));return d;}
+    if(kind==='workshop'&&s&&s.same_speaker&&!fs.length)return d;
     c=c||{};
-    if(c.address)d.appendChild(el('span','addr',c.address));else d.appendChild(el('span','none','No address entered.'));
-    if(c.email){var e=el('a',null,c.email);e.href='mailto:'+c.email;d.appendChild(e);}else d.appendChild(el('span','none','No email entered.'));
-    if(c.phone){var a=el('a',null,c.phone);a.href='tel:'+c.phone.replace(/[^0-9+]/g,'');d.appendChild(a);}else d.appendChild(el('span','none','No phone number entered.'));
-    var box=el('div','btns');
-    fs.forEach(function(f){var b=el('button','nbtn','View contract: '+f.file_name);b.type='button';b.onclick=function(){open_(f);};box.appendChild(b);});
-    if(fs.length)d.appendChild(box);else d.appendChild(el('span','none','No contract added.'));
+    if(c.address)d.appendChild(el('span','addr',c.address));
+    if(c.email){var e=el('a',null,c.email);e.href='mailto:'+c.email;d.appendChild(e);}
+    if(c.phone){var a=el('a',null,c.phone);a.href='tel:'+c.phone.replace(/[^0-9+]/g,'');d.appendChild(a);}
+    if(fs.length){
+      var box=el('div','btns');
+      fs.forEach(function(f,i){var b=el('button','nbtn','View contract'+(fs.length>1?' ('+(i+1)+' of '+fs.length+')':''));b.type='button';b.title=f.file_name;b.onclick=function(){open_(f);};box.appendChild(b);});
+      d.appendChild(box);
+    }
     return d;
   }
   function draw(){
