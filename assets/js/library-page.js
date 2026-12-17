@@ -94,11 +94,13 @@
     var tb=el('div','seg');tb.setAttribute('role','group');tb.setAttribute('aria-label','Type');
     [{id:0,name:'All'}].concat(types).forEach(function(t){var b=btn(t.name,'nbtn'+(ftype===t.id?' solid':''),function(){ftype=t.id;category(id);});b.setAttribute('aria-pressed',ftype===t.id);tb.appendChild(b);});
     box.appendChild(tb);
+    var pt=ftype&&L.type(M,ftype);
+    if(pt&&pt.live_source==='programs'){bar.remove();box.appendChild(QGPCSpeakers.view());return;}
     var list=docs.filter(function(d){return (!ftype||d.type_id===ftype)&&(!fyear||String(d.doc_year)===String(fyear));});
     list.sort(function(a,b){return (L.updated(b)||'').localeCompare(L.updated(a)||'')||a.title.localeCompare(b.title);});
     draw(list,box,'Nothing here yet.');
   }
-  function statusText(d){return d.archived?'Archived':d.live==='auction_notes'?(d.final?'Final':'Working'):(d.live==='role_history'||d.live==='assets')?'Current':d.live==='newsletters'?'Published':L.current(d)?'Approved':'Draft';}
+  function statusText(d){return d.archived?'Archived':d.live==='auction_notes'?(d.final?'Final':'Working'):(d.live==='role_history'||d.live==='assets'||d.live==='programs')?'Current':d.live==='newsletters'?'Published':L.current(d)?'Approved':'Draft';}
   function draw(list,box,none){
     if(!list.length){box.appendChild(el('p','empty',none));return;}
     if(fview==='cards'){var g=el('div','lgrid');list.forEach(function(d){g.appendChild(docCard(d));});box.appendChild(g);return;}
@@ -162,6 +164,10 @@
       p.appendChild(el('p','sub','Kept on the Asset Manager page. It is shown here as it is stored there, with no second copy. Visible to Board members, the Asset Manager and Administrators.'));
       p.appendChild(QGPCAssets.list({rows:M.assetRows,tools:true,views:true,emptyText:'No assets have been entered yet.'}).node);
       if(C.isAdmin||C.has('asset_manager')){var am=el('p','sub'),aa=el('a',null,'Open the Asset Manager page');aa.href='asset-manager.html';am.appendChild(aa);p.appendChild(am);}
+    }
+    if(d.live==='programs'){
+      p.appendChild(el('p','sub','Kept in Program Planning and on the Vice President\u2019s Page. It is shown here as it is stored there, read-only. Visible to the Program Chair, the Vice President and Administrators.'));
+      p.appendChild(QGPCSpeakers.view());
     }
     if(d.live==='auction_notes'){p.appendChild(el('p','sub','Kept on the auction page. It is shown here as it is stored there, with no second copy.'));p.appendChild(auctionNotes(d));}
     var cur=L.current(d);
