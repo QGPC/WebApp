@@ -38,7 +38,7 @@
 <main id="main">
 <section class="banner hst" aria-labelledby="pg-title"><div class="banner-in" style="padding:32px 24px 40px;align-items:center;justify-content:space-between;gap:20px">
 <div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0"><span class="eyebrow">Vice President</span>
-<h1 id="pg-title" style="margin:0">Speakers and Contracts</h1><p class="stat-line">Contact information and contracts, as entered by the Program Chair when planning each month.</p></div>
+<h1 id="pg-title" style="margin:0">Speakers and Contracts</h1><p class="stat-line">Every program and workshop speaker entered in Program Planning, with whatever contact information and contract have been added so far.</p></div>
 </div></section>
 <div class="mwrap" style="max-width:900px" id="content">
 <a class="backlink" href="vice-president.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Back to the Vice President&rsquo;s Page</a>
@@ -64,7 +64,7 @@
 QGPCShell.start({need:function(c){return c.isAdmin||(c.full&&c.has('vice_president'));}},function(){
   var $=function(i){return document.getElementById(i)},sb=QGPC.sb;
   var MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
-  var contacts=[],files=[];
+  var contacts=[],files=[],planned=[];
   function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
   function say(t,bad){var s=$('status');s.textContent=t;s.className=bad?'msg err':'';s.classList.toggle('hidden',!t);}
   function open_(f){
@@ -77,14 +77,16 @@ QGPCShell.start({need:function(c){return c.isAdmin||(c.full&&c.has('vice_preside
   function part(m,kind){
     var c=contacts.filter(function(x){return x.month_on===m&&x.kind===kind;})[0];
     var fs=files.filter(function(x){return x.month_on===m&&x.kind===kind;});
-    if(!c&&!fs.length)return null;
-    var d=el('div','sp');d.appendChild(el('h4',null,kind==='program'?'Program':'Workshop'));
-    if(c){
-      if(c.name)d.appendChild(el('b',null,c.name));
-      if(c.address)d.appendChild(el('span','addr',c.address));
-      if(c.phone){var a=el('a',null,c.phone);a.href='tel:'+c.phone.replace(/[^0-9+]/g,'');d.appendChild(a);}
-      if(!c.address&&!c.phone)d.appendChild(el('span','none','No address or phone number entered.'));
-    }
+    var s=planned.filter(function(x){return x.month_on===m&&x.kind===kind;})[0];
+    if(!s&&!c&&!fs.length)return null;
+    var d=el('div','sp');d.appendChild(el('h4',null,(kind==='program'?'Program':'Workshop')+(s&&s.status==='draft'?' (draft)':'')));
+    d.appendChild(el('b',null,(s&&s.name)||(c&&c.name)||'No speaker name entered'));
+    if(s&&s.title)d.appendChild(el('span',null,s.title));
+    if(kind==='workshop'&&s&&s.same_speaker&&!fs.length){d.appendChild(el('span','none','Same speaker, contact information and contract as the program.'));return d;}
+    c=c||{};
+    if(c.address)d.appendChild(el('span','addr',c.address));else d.appendChild(el('span','none','No address entered.'));
+    if(c.email){var e=el('a',null,c.email);e.href='mailto:'+c.email;d.appendChild(e);}else d.appendChild(el('span','none','No email entered.'));
+    if(c.phone){var a=el('a',null,c.phone);a.href='tel:'+c.phone.replace(/[^0-9+]/g,'');d.appendChild(a);}else d.appendChild(el('span','none','No phone number entered.'));
     var box=el('div','btns');
     fs.forEach(function(f){var b=el('button','nbtn','View contract: '+f.file_name);b.type='button';b.onclick=function(){open_(f);};box.appendChild(b);});
     if(fs.length)d.appendChild(box);else d.appendChild(el('span','none','No contract added.'));
@@ -100,11 +102,11 @@ QGPCShell.start({need:function(c){return c.isAdmin||(c.full&&c.has('vice_preside
     }
     say(L.children.length?'':'Nothing has been entered for '+y+' yet.');
   }
-  Promise.all([sb.from('speaker_contacts').select('*'),sb.from('speaker_contracts').select('*').order('created_at')]).then(function(r){
-    if(r[0].error||r[1].error){say('This list could not be loaded. Please refresh and try again.',true);return;}
-    contacts=r[0].data||[];files=r[1].data||[];
+  Promise.all([sb.from('speaker_contacts').select('*'),sb.from('speaker_contracts').select('*').order('created_at'),sb.rpc('speaker_list')]).then(function(r){
+    if(r[0].error||r[1].error||r[2].error){say('This list could not be loaded. Please refresh and try again.',true);return;}
+    contacts=r[0].data||[];files=r[1].data||[];planned=r[2].data||[];
     var now=String(new Date().getFullYear()),ys={};ys[now]=1;
-    contacts.concat(files).forEach(function(x){ys[String(x.month_on).slice(0,4)]=1;});
+    contacts.concat(files,planned).forEach(function(x){ys[String(x.month_on).slice(0,4)]=1;});
     Object.keys(ys).sort().reverse().forEach(function(y){var o=el('option',null,y);o.value=y;o.selected=y===now;$('year').appendChild(o);});
     $('year').onchange=draw;draw();
   });
