@@ -96,7 +96,7 @@
           var pt=M.types.filter(function(x){return x.live_source==='programs';})[0];
           if(pt&&(c.isAdmin||c.has('vice_president')||c.has('program_chair'))){
             M.live.push({id:'pg',live:'programs',category_id:pt.category_id,type_id:pt.id,title:'Programs',
-              description:'Each month\u2019s program and workshop speakers, with contact information and contracts.',topics:['programs','speakers','workshops','contracts'],audience:'members',
+              description:'Each month\u2019s program and workshop speakers, with websites and contracts.',topics:['programs','speakers','workshops','contracts'],audience:'members',
               doc_year:+L.today().slice(0,4),date:L.today(),body:'',archived:false,versions:[]});
           }
           var rt=M.types.filter(function(x){return x.live_source==='role_history';})[0];

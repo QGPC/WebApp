@@ -239,6 +239,7 @@
 <div class="hidden" id="ws-contact-box" style="flex-direction:column;gap:10px">
 <div><label class="l" for="ws-address">Workshop speaker&rsquo;s address</label><textarea class="field" id="ws-address" rows="2" maxlength="400" placeholder="Street&#10;City, State ZIP" style="min-height:64px"></textarea></div>
 <div class="two">
+<div><label class="l" for="ws-site">Workshop speaker&rsquo;s website (optional)</label><input class="field" id="ws-site" maxlength="300" inputmode="url" placeholder="https://" autocomplete="off"></div>
 <div><label class="l" for="ws-email">Workshop speaker&rsquo;s email</label><input class="field" id="ws-email" type="email" maxlength="254" autocomplete="off"></div>
 <div><label class="l" for="ws-phone">Workshop speaker&rsquo;s phone number</label><input class="field" id="ws-phone" type="tel" maxlength="40" autocomplete="off"></div>
 </div>
@@ -506,7 +507,7 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('program_chair');}},fu
     });
   });
   function fillContacts(list){
-    (list||[]).forEach(function(x){var k=x.kind==='workshop'?'ws':'p';$(k+'-address').value=x.address||'';$(k+'-phone').value=x.phone||'';$(k+'-email').value=x.email||'';});
+    (list||[]).forEach(function(x){var k=x.kind==='workshop'?'ws':'p';$(k+'-address').value=x.address||'';$(k+'-phone').value=x.phone||'';$(k+'-email').value=x.email||'';if(k==='ws')$('ws-site').value=x.website||'';});
   }
   function saveContacts(has){
     if(!spkOk)return Promise.resolve({});
@@ -514,8 +515,8 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('program_chair');}},fu
     var p={month_on:mkey,kind:'program',name:t('p-speaker'),address:t('p-address'),email:t('p-email'),phone:t('p-phone')};
     (p.name||p.address||p.email||p.phone?keep:drop).push(p);
     var other=has&&$('ws-other').checked;
-    var w={month_on:mkey,kind:'workshop',name:other?t('ws-speaker'):'',address:other?t('ws-address'):'',email:other?t('ws-email'):'',phone:other?t('ws-phone'):''};
-    (w.name||w.address||w.email||w.phone?keep:drop).push(w);
+    var w={month_on:mkey,kind:'workshop',name:other?t('ws-speaker'):'',address:other?t('ws-address'):'',email:other?t('ws-email'):'',phone:other?t('ws-phone'):'',website:other?fixUrl($('ws-site').value):''};
+    (w.name||w.address||w.email||w.phone||w.website?keep:drop).push(w);
     return (keep.length?sb.from('speaker_contacts').upsert(keep,{onConflict:'month_on,kind'}):Promise.resolve({})).then(function(x){
       if(x.error||!drop.length)return x;
       return sb.from('speaker_contacts').delete().eq('month_on',mkey).in('kind',drop.map(function(d){return d.kind;}));
@@ -548,7 +549,7 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('program_chair');}},fu
     var ids=['ws-speaker','ws-date','ws-time','ws-place','ws-title','ws-fee','ws-spots','ws-last','ws-level','ws-kit','ws-kitto','ws-kitdesc','ws-pay','ws-desc'];
     for(var i=0;i<ids.length;i++)if($(ids[i]).value.trim())return true;
     if(n($('wk-fee').value)>0||$('ws-kitguild').checked||PH.wp.length||matCount>0||ctCount.ws>0)return true;
-    if($('ws-other').checked&&($('ws-address').value.trim()||$('ws-email').value.trim()||$('ws-phone').value.trim()))return true;
+    if($('ws-other').checked&&($('ws-address').value.trim()||$('ws-email').value.trim()||$('ws-phone').value.trim()||$('ws-site').value.trim()))return true;
     return costs.some(function(c){return c.wsOnly&&(c.cat.trim()||n(c.amt)>0);});
   }
   function fld(label,val,attrs,onin){
@@ -727,6 +728,8 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('program_chair');}},fu
     if(pub&&!$('p-date').value){ferr('Please choose the program date before you publish this month.');F('p-date');return;}
     if(pub&&$('p-auction').checked&&!$('p-time').value.trim()){ferr('Please type the auction\u2019s time before you publish this month.');F('p-time');return;}
     if(has&&pub&&!$('ws-title').value.trim()){ferr('Please type the workshop title, or clear the workshop entries if there is no workshop, before you publish.');F('ws-title');return;}
+    var wsSite=$('ws-other').checked?fixUrl($('ws-site').value):'';
+    if(wsSite&&!/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(wsSite)){ferr('That workshop speaker\u2019s website address does not look right. It should look like https://example.org');F('ws-site');return;}
     var payUrl=fixUrl($('ws-pay').value);
     if(payUrl&&!/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(payUrl)){ferr('That payment link does not look right. It should look like https://example.org');F('ws-pay');return;}
     var fee=num('ws-fee','the fee'),kit=num('ws-kit','the kit fee'),sp=num('ws-spots','the number of spots');
