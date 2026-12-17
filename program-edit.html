@@ -685,7 +685,7 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('program_chair');}},fu
     loadCosts(cr,ci);
     $('loading').classList.add('hidden');$('form').classList.remove('hidden');
   }
-  function toggles(){var o=$('ws-other').checked;show('ws-spk-box',o,'block');show('ws-contact-box',o,'flex');show('ws-contact-same',!o,'block');show('ct-ws-box',o||ctCount.ws>0,'block');}
+  function toggles(){var o=$('ws-other').checked;show('ws-spk-box',o,'block');show('ws-contact-box',o,'flex');show('ws-contact-same',!o,'block');show('ct-ws-box',o||ctCount.ws>0,'block');show('ws-priv',spkOk&&(o||ctCount.ws>0),'flex');}
   $('ws-same').onchange=toggles;$('ws-other').onchange=toggles;
 
   // ---- save ----
