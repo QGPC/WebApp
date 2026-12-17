@@ -76,7 +76,11 @@
 .tbl td.rust{color:var(--persimmon-dark);font-weight:700}
 .tbl th small{display:block;font-weight:600;color:var(--muted)}
 .scroll{overflow-x:auto}
-.priv{border:1px solid var(--edge);border-radius:14px;padding:16px 18px;background:var(--cream);display:flex;flex-direction:column;gap:14px}
+.priv{border:1px solid var(--edge);border-radius:14px;padding:12px 14px;background:var(--cream);display:flex;flex-direction:column;gap:10px}
+.priv label.l{margin-bottom:3px !important}
+.priv .two{gap:10px}
+.priv .pl{gap:6px;margin-bottom:6px !important}
+.priv .pi{padding:6px 10px}
 .priv h3{margin:0;font:400 var(--fs-lg) 'Young Serif',Georgia,serif}
 .priv .hint{margin:0}
 .priv .drop{align-self:flex-start}
@@ -148,15 +152,17 @@
 <div><label class="l" for="p-site">Speaker&rsquo;s website (optional)</label><input class="field" id="p-site" maxlength="300" inputmode="url" placeholder="https://"></div>
 </div>
 <div class="priv" id="p-priv"><h3>Speaker contact and contract</h3>
-<p class="hint">Not shown to members or visitors. Only the Program Chair, the Vice President, Administrators and the Superuser can see it. The speaker&rsquo;s name comes from the Speaker box above.</p>
-<div><label class="l" for="p-address">Speaker&rsquo;s address</label><textarea class="field" id="p-address" rows="3" maxlength="400" placeholder="Street&#10;City, State ZIP" style="min-height:84px"></textarea></div>
+<p class="hint">Private: seen only by the Program Chair, Vice President, Administrators and the Superuser.</p>
+<div><label class="l" for="p-address">Speaker&rsquo;s address</label><textarea class="field" id="p-address" rows="2" maxlength="400" placeholder="Street&#10;City, State ZIP" style="min-height:64px"></textarea></div>
+<div class="two">
 <div><label class="l" for="p-email">Speaker&rsquo;s email</label><input class="field" id="p-email" type="email" maxlength="254" autocomplete="off"></div>
 <div><label class="l" for="p-phone">Speaker&rsquo;s phone number</label><input class="field" id="p-phone" type="tel" maxlength="40" autocomplete="off"></div>
+</div>
 <div><span class="l" style="display:block;font-weight:600;font-size:var(--fs-md);margin-bottom:6px">Program contract</span>
 <ul class="pl" id="ct-p-list" style="list-style:none;padding:0;margin:0 0 10px"></ul>
 <label class="drop" for="ct-p-file">Add the contract</label><input type="file" id="ct-p-file" class="hidden" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
 <p class="msg hidden" id="ct-p-msg" role="status" style="margin:8px 0 0"></p>
-<p class="hint">A PDF is best: one small file that holds every page. A JPG or PNG photo works too (it is made smaller as it uploads). Up to 10 MB each. Files are added or removed right away; you do not need to press Save.</p></div>
+<p class="hint" style="margin-top:4px">PDF is best; JPG or PNG also work, up to 10 MB. Files save as soon as you add them.</p></div>
 </div>
 <div><label class="l" for="p-title">Program title</label><input class="field" id="p-title" maxlength="160"></div>
 <div><label class="l" for="p-about">About the program</label><textarea class="field" id="p-about" rows="5" maxlength="3000" style="min-height:120px"></textarea>
@@ -228,18 +234,20 @@
 <label><input type="radio" name="wsame" id="ws-other" value="0"> A different speaker</label></div>
 <div id="ws-spk-box" class="hidden"><label class="l" for="ws-speaker">Workshop speaker</label><input class="field" id="ws-speaker" maxlength="120"></div>
 <div class="priv" id="ws-priv"><h3>Speaker contact and contract</h3>
-<p class="hint">Not shown to members or visitors. Only the Program Chair, the Vice President, Administrators and the Superuser can see it.</p>
+<p class="hint">Private: seen only by the Program Chair, Vice President, Administrators and the Superuser.</p>
 <p class="hint" id="ws-contact-same">The address, phone number and contract are the program speaker&rsquo;s, entered on the Program side.</p>
-<div class="hidden" id="ws-contact-box" style="flex-direction:column;gap:14px">
-<div><label class="l" for="ws-address">Workshop speaker&rsquo;s address</label><textarea class="field" id="ws-address" rows="3" maxlength="400" placeholder="Street&#10;City, State ZIP" style="min-height:84px"></textarea></div>
+<div class="hidden" id="ws-contact-box" style="flex-direction:column;gap:10px">
+<div><label class="l" for="ws-address">Workshop speaker&rsquo;s address</label><textarea class="field" id="ws-address" rows="2" maxlength="400" placeholder="Street&#10;City, State ZIP" style="min-height:64px"></textarea></div>
+<div class="two">
 <div><label class="l" for="ws-email">Workshop speaker&rsquo;s email</label><input class="field" id="ws-email" type="email" maxlength="254" autocomplete="off"></div>
 <div><label class="l" for="ws-phone">Workshop speaker&rsquo;s phone number</label><input class="field" id="ws-phone" type="tel" maxlength="40" autocomplete="off"></div>
+</div>
 </div>
 <div id="ct-ws-box" class="hidden"><span class="l" style="display:block;font-weight:600;font-size:var(--fs-md);margin-bottom:6px">Workshop contract</span>
 <ul class="pl" id="ct-ws-list" style="list-style:none;padding:0;margin:0 0 10px"></ul>
 <label class="drop" for="ct-ws-file">Add the contract</label><input type="file" id="ct-ws-file" class="hidden" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
 <p class="msg hidden" id="ct-ws-msg" role="status" style="margin:8px 0 0"></p>
-<p class="hint">A PDF is best: one small file that holds every page. A JPG or PNG photo works too (it is made smaller as it uploads). Up to 10 MB each. Files are added or removed right away; you do not need to press Save.</p></div>
+<p class="hint" style="margin-top:4px">PDF is best; JPG or PNG also work, up to 10 MB. Files save as soon as you add them.</p></div>
 </div>
 <div class="two">
 <div><label class="l" for="ws-date">Date</label><input class="field" type="date" id="ws-date"></div>
