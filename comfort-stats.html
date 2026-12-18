@@ -158,7 +158,7 @@ QGPCShell.start({need:function(c){return c.has('comfort_quilts_chair')||c.isAdmi
   });
 
   function chart(startN,mi,mo){
-    var COL=60,PADL=56,TOP=14,PLOT=220,BASE=30,W=PADL+12*COL+16,H=TOP+PLOT+BASE,Y0=TOP+PLOT;
+    var COL=60,PADL=56,TOP=14,PLOT=220,BASE=30,W=PADL+12*COL+64,H=TOP+PLOT+BASE,Y0=TOP+PLOT;
     var ri=0,ro=0,hi=startN,run=[];
     for(var i=0;i<12;i++){ri+=mi[i];ro+=mo[i];var oh=startN+ri-ro;run.push({ri:ri,ro:ro,oh:oh});hi=Math.max(hi,mi[i],mo[i],ri,ro,oh);}
     var steps=[5,10,20,25,50,100,200,250,500,1000,2000],step=steps[steps.length-1];
@@ -176,15 +176,21 @@ QGPCShell.start({need:function(c){return c.has('comfort_quilts_chair')||c.isAdmi
       if(mi[m]){var r1=add('rect',{x:cx-20,y:y(mi[m]),width:18,height:Y0-y(mi[m]),fill:'#0157AE'});add('title',{},MON[m]+' in: '+mi[m]);}
       if(mo[m]){add('rect',{x:cx+2,y:y(mo[m]),width:18,height:Y0-y(mo[m]),fill:'#E87446'});}
     }
+    var labs=[];
     function line(key,color,dash){
       var pts=[];if(key==='oh'&&last>=0)pts.push((PADL)+','+y(startN));
       for(var m=0;m<=last;m++)pts.push((PADL+COL*m+COL/2)+','+y(run[m][key]));
       if(pts.length>1)add('polyline',{points:pts.join(' '),fill:'none',stroke:color,'stroke-width':2.5,'stroke-dasharray':dash||''});
       for(var m=0;m<=last;m++){var c=add('circle',{cx:PADL+COL*m+COL/2,cy:y(run[m][key]),r:4,fill:color});add('title',{},MON[m]+' '+({ri:'total in',ro:'total out',oh:'on hand'})[key]+': '+run[m][key]);
-        var dy=key==='ri'?-9:(key==='ro'?18:-9),dx=key==='oh'?14:0;
-        if(m===last)add('text',{x:PADL+COL*m+COL/2+dx,y:y(run[m][key])+dy,'text-anchor':'middle','font-size':12,'font-weight':700,fill:color,stroke:'#fff','stroke-width':3,'paint-order':'stroke'},String(run[m][key]));}
+        if(m===last)labs.push({key:key,color:color,v:run[m][key],px:PADL+COL*m+COL/2,y:y(run[m][key])});}
     }
     line('ri','#013A75');line('ro','#6B2508');line('oh','#5A9BD5','6 4');
+    // current-month numbers: a column at the right edge, spaced so they never overlap, each tied to its line by a dotted leader
+    if(labs.length){var GX=W-44,ord=labs.slice().sort(function(a,b){return a.y-b.y;}),py=-99;
+      ord.forEach(function(L){L.ly=Math.max(L.y,py+22);py=L.ly;});
+      var over=py-(Y0-2);if(over>0)ord.forEach(function(L){L.ly-=over;});
+      ord.forEach(function(L){add('line',{x1:L.px+5,x2:GX-6,y1:L.y,y2:L.ly-6,stroke:L.color,'stroke-width':1.2,'stroke-dasharray':'2 3'});
+        add('text',{x:GX,y:L.ly,'text-anchor':'start','font-size':18,'font-weight':800,fill:L.color,stroke:'#fff','stroke-width':4,'paint-order':'stroke'},String(L.v));});}
     return {svg:svg,last:last,run:run};
   }
   function draw(keepStart){
