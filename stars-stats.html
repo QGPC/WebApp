@@ -142,7 +142,7 @@ QGPCShell.start({need:function(c){return c.has('stars_and_stitches_chair')||c.is
       jobs.push(sb.from('stars_log_out').insert({given_on:$('out-date').value,n:1,recipient:who,branch:branch}));msg.push('1 quilt given to '+who+' ('+branch+')');}
     var b=this;b.disabled=true;
     Promise.all(jobs).then(function(rs){b.disabled=false;var e=rs.filter(function(r){return r.error;})[0];
-      if(e){er.textContent='That did not save. Please try again.';er.classList.remove('hidden');return;}
+      if(e){if(window.console)console.error('stars log save failed',e.error);var ee=e.error||{};er.textContent=(ee.code==='PGRST204'||ee.code==='42703'||ee.code==='23514')?'That did not save. The database has not been updated for this page yet (run supabase/101-stars-receiving-person.sql). Please tell the Superuser.':'That did not save. Please try again. ('+(ee.message||'unknown error')+')';er.classList.remove('hidden');return;}
       ok.textContent='Log updated: '+msg.join('; ')+'.';ok.classList.remove('hidden');
       $('in-n').value='';$('out-who').value='';$('out-branch').value='';load();});
   };
