@@ -176,7 +176,7 @@ QGPCShell.start({need:function(c){return c.has('stars_and_stitches_chair')||c.is
       if(pts.length>1)add('polyline',{points:pts.join(' '),fill:'none',stroke:color,'stroke-width':2.5,'stroke-dasharray':dash||''});
       for(var m=0;m<=last;m++){var c=add('circle',{cx:PADL+COL*m+COL/2,cy:y(run[m][key]),r:4,fill:color});add('title',{},MON[m]+' '+({ri:'total in',ro:'total out',oh:'on hand'})[key]+': '+run[m][key]);
         var dy=key==='ri'?-9:(key==='ro'?18:-9),dx=key==='oh'?14:0;
-        add('text',{x:PADL+COL*m+COL/2+dx,y:y(run[m][key])+dy,'text-anchor':'middle','font-size':12,'font-weight':700,fill:color,stroke:'#fff','stroke-width':3,'paint-order':'stroke'},String(run[m][key]));}
+        if(m===last)add('text',{x:PADL+COL*m+COL/2+dx,y:y(run[m][key])+dy,'text-anchor':'middle','font-size':12,'font-weight':700,fill:color,stroke:'#fff','stroke-width':3,'paint-order':'stroke'},String(run[m][key]));}
     }
     line('ri','#013A75');line('ro','#6B2508');line('oh','#5A9BD5','6 4');
     return {svg:svg,last:last,run:run};
