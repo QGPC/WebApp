@@ -35,7 +35,12 @@
 .logcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:22px}
 .logcols h3{margin:0 0 10px;font-size:var(--fs-lg)}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:var(--fs-sm)}.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
-.chartwrap{overflow-x:auto}
+.graphrow{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+.chartwrap{flex:1 1 640px;min-width:0;overflow-x:auto}
+.sumcard{flex:0 0 250px;border-radius:14px;padding:6px 18px 12px;border:2px solid #D9D4C7;background:#fff}
+.sumcard .row{display:flex;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid #E4E0D6}
+.sumcard .n{font:800 36px/1 'Young Serif',Georgia,serif;min-width:44px;text-align:right}.sumcard .t{font-weight:700;font-size:var(--fs-lg,17px)}
+.sumcard small{display:block;margin-top:8px;color:var(--muted)}
 .byorg{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .byorg li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--sand-dk)}
 .ent{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
@@ -78,7 +83,11 @@
 <div><label class="lbl" for="start">Quilts on hand on January 1</label><input class="field" id="start" inputmode="numeric"><span class="sub" id="carry" style="display:block;font-size:var(--fs-sm)"></span></div></div></div>
 <p class="msg err hidden" id="start-err" role="alert" style="margin:0">Enter a whole number, 0 or more. Until then the graph starts at 0.</p>
 <div class="legend" aria-hidden="true"><span><i style="background:var(--cobalt)"></i>Quilts in each month</span><span><i style="background:var(--persimmon)"></i>Quilts out each month</span><span><i style="background:#013A75"></i>Total in</span><span><i style="background:#6B2508"></i>Total out</span><span><i style="background:#5A9BD5"></i>On hand</span></div>
-<div class="chartwrap"><div id="chart" role="img"></div></div></section>
+<div class="graphrow"><div class="chartwrap"><div id="chart" role="img"></div></div>
+<div class="sumcard" role="group" aria-label="Quilt totals"><div class="row" style="color:#013A75"><span class="n" id="sc-in">&ndash;</span><span class="t">Total Quilts In</span></div>
+<div class="row" style="color:#6B2508"><span class="n" id="sc-out">&ndash;</span><span class="t">Total Quilts Out</span></div>
+<div class="row" style="color:#2B6CA8;border-bottom:0"><span class="n" id="sc-hand">&ndash;</span><span class="t">Quilts on Hand</span></div>
+<small id="sc-note"></small></div></div></section>
 <section class="cqc" aria-labelledby="bo"><div><h2 id="bo" style="margin:0;font:400 var(--fs-xl) 'Young Serif',Georgia,serif">Quilts out, by service branch</h2><p class="sub" id="bo-sub">Totals for the year shown above.</p></div>
 <ul class="byorg" id="byorg"></ul></section>
 <section class="cqc" aria-labelledby="en"><div><h2 id="en" style="margin:0;font:400 var(--fs-xl) 'Young Serif',Georgia,serif">Entries for the year</h2><p class="sub">Remove an entry if it was typed by mistake.</p></div>
@@ -152,7 +161,7 @@ QGPCShell.start({need:function(c){return c.has('stars_and_stitches_chair')||c.is
   });
 
   function chart(startN,mi,mo){
-    var COL=60,PADL=56,TOP=14,PLOT=220,BASE=30,W=PADL+12*COL+64,H=TOP+PLOT+BASE,Y0=TOP+PLOT;
+    var COL=60,PADL=56,TOP=14,PLOT=220,BASE=30,W=PADL+12*COL+16,H=TOP+PLOT+BASE,Y0=TOP+PLOT;
     var ri=0,ro=0,hi=startN,run=[];
     for(var i=0;i<12;i++){ri+=mi[i];ro+=mo[i];var oh=startN+ri-ro;run.push({ri:ri,ro:ro,oh:oh});hi=Math.max(hi,mi[i],mo[i],ri,ro,oh);}
     var steps=[5,10,20,25,50,100,200,250,500,1000,2000],step=steps[steps.length-1];
@@ -170,21 +179,14 @@ QGPCShell.start({need:function(c){return c.has('stars_and_stitches_chair')||c.is
       if(mi[m]){var r1=add('rect',{x:cx-20,y:y(mi[m]),width:18,height:Y0-y(mi[m]),fill:'#0157AE'});add('title',{},MON[m]+' in: '+mi[m]);}
       if(mo[m]){add('rect',{x:cx+2,y:y(mo[m]),width:18,height:Y0-y(mo[m]),fill:'#E87446'});}
     }
-    var labs=[];
     function line(key,color,dash){
       var pts=[];if(key==='oh'&&last>=0)pts.push((PADL)+','+y(startN));
       for(var m=0;m<=last;m++)pts.push((PADL+COL*m+COL/2)+','+y(run[m][key]));
       if(pts.length>1)add('polyline',{points:pts.join(' '),fill:'none',stroke:color,'stroke-width':2.5,'stroke-dasharray':dash||''});
       for(var m=0;m<=last;m++){var c=add('circle',{cx:PADL+COL*m+COL/2,cy:y(run[m][key]),r:4,fill:color});add('title',{},MON[m]+' '+({ri:'total in',ro:'total out',oh:'on hand'})[key]+': '+run[m][key]);
-        if(m===last)labs.push({key:key,color:color,v:run[m][key],px:PADL+COL*m+COL/2,y:y(run[m][key])});}
+}
     }
     line('ri','#013A75');line('ro','#6B2508');line('oh','#5A9BD5','6 4');
-    // current-month numbers: a column at the right edge, spaced so they never overlap, each tied to its line by a dotted leader
-    if(labs.length){var GX=W-44,ord=labs.slice().sort(function(a,b){return a.y-b.y;}),py=-99;
-      ord.forEach(function(L){L.ly=Math.max(L.y,py+22);py=L.ly;});
-      var over=py-(Y0-2);if(over>0)ord.forEach(function(L){L.ly-=over;});
-      ord.forEach(function(L){add('line',{x1:L.px+5,x2:GX-6,y1:L.y,y2:L.ly-6,stroke:L.color,'stroke-width':1.2,'stroke-dasharray':'2 3'});
-        add('text',{x:GX,y:L.ly,'text-anchor':'start','font-size':18,'font-weight':800,fill:L.color,stroke:'#fff','stroke-width':4,'paint-order':'stroke'},String(L.v));});}
     return {svg:svg,last:last,run:run};
   }
   function draw(keepStart){
@@ -198,6 +200,8 @@ QGPCShell.start({need:function(c){return c.has('stars_and_stitches_chair')||c.is
     $('tot-t').textContent=year===curYear?'Current Year':year+' totals';
     $('t-in').textContent=tin;$('t-out').textContent=tout;$('t-hand').textContent=startN+tin-tout;
     var ch=chart(startN,mi,mo),box=$('chart');box.textContent='';box.appendChild(ch.svg);
+    var cr=ch.last>=0?ch.run[ch.last]:{ri:0,ro:0,oh:startN};$('sc-in').textContent=cr.ri;$('sc-out').textContent=cr.ro;$('sc-hand').textContent=cr.oh;
+    $('sc-note').textContent=year===curYear?'Through this month.':'For all of '+year+'.';
     var desc=[];for(var m=0;m<12;m++)if(mi[m]||mo[m])desc.push(MON[m]+' '+year+': '+mi[m]+' in, '+mo[m]+' out');
     box.setAttribute('aria-label','Quilts in and out by month for '+year+'. Started with '+startN+' on hand. '+(desc.length?desc.join('. ')+'.':'No entries yet.')+' Totals: '+tin+' in, '+tout+' out, '+(startN+tin-tout)+' on hand.');
     // by service branch (entries from before branches were recorded are grouped together)
