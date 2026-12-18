@@ -41,8 +41,8 @@
 .sumcard .row{display:flex;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid #E4E0D6}
 .sumcard .n{font:800 36px/1 'Young Serif',Georgia,serif;min-width:44px;text-align:right}.sumcard .t{font-weight:700;font-size:var(--fs-lg,17px)}
 .sumcard small{display:block;margin-top:8px;color:var(--muted)}
-.branches{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
-.bcard{border:2px solid #D9D4C7;border-radius:14px;padding:12px 14px;text-align:center;background:#fff}
+.branches{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+.bcard{flex:0 0 calc(25% - 11px);min-width:150px;box-sizing:border-box;border:2px solid #D9D4C7;border-radius:14px;padding:18px 14px;text-align:center;background:#fff}
 .bcard .n{font:400 var(--fs-2xl)/1 'Young Serif',Georgia,serif;color:var(--persimmon-dark)}.bcard .t{font-weight:700;margin-top:6px}
 .bcard.zero{background:var(--sand);border-style:dashed}.bcard.zero .n{color:var(--muted)}.bcard.zero .t{color:var(--muted-dark)}
 .btnrow{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
