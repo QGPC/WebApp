@@ -101,6 +101,7 @@ a.evr:hover{background:var(--mist-lt)}
 <script src="assets/js/config.js?v=20261118f"></script>
 <script src="assets/js/auth.js?v=20261210a"></script>
 <script src="assets/js/comfort.js?v=20261210a"></script>
+<script src="assets/js/beginners.js?v=20261231a"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)};
@@ -163,10 +164,13 @@ a.evr:hover{background:var(--mist-lt)}
   $('prev').onclick=function(){var i=months.indexOf(key);if(i>0){key=months[i-1];draw();}};
   $('next').onclick=function(){var i=months.indexOf(key);if(i<months.length-1){key=months[i+1];draw();}};
   QGPC.session().then(function(s){$('visitor').classList.toggle('hidden',!!s);});
-  Promise.all([sb.from('calendars').select('*').eq('active',true).order('sort_order'),sb.from('events').select('*').order('starts_on').order('time_text'),sb.from('program_months').select('id,month_on')]).then(function(r){
+  Promise.all([sb.from('calendars').select('*').eq('active',true).order('sort_order'),sb.from('events').select('*').order('starts_on').order('time_text'),sb.from('program_months').select('id,month_on'),QGPCClass.calendarEvents()]).then(function(r){
     $('loading').classList.add('hidden');
     if(r[0].error||r[1].error){$('loading').classList.remove('hidden');$('loading').textContent='The calendar could not be loaded. Please refresh and try again.';return;}
     cals=r[0].data||[];evs=r[1].data||[];(r[2].data||[]).forEach(function(p){pm[p.id]=p.month_on;});
+    // the class calendar shows only to accepted students, the coordinator and Administrators
+    cals=cals.filter(function(c){return c.slug!=='beginners-class'||!!r[3];});
+    if(r[3])evs=evs.concat(r[3].events).sort(function(a,b){return a.starts_on<b.starts_on?-1:a.starts_on>b.starts_on?1:0;});
     var set={};set[cur]=1;evs.forEach(function(e){set[e.starts_on.slice(0,7)]=1;});
     var lo=Object.keys(set).sort(),a=lo[0],b=lo[lo.length-1],ms=[];
     var y=+a.slice(0,4),m=+a.slice(5,7);

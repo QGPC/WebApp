@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beginner Class Coordinator</title>
+<link rel="icon" href="assets/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="152x152" href="assets/icons/apple-touch-icon-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="assets/icons/apple-touch-icon-167.png">
+<link rel="apple-touch-icon" sizes="120x120" href="assets/icons/apple-touch-icon-120.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2F2B72">
+<meta name="apple-mobile-web-app-title" content="Quilters Guild">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=20261210a">
+<link rel="stylesheet" href="assets/css/beginners.css?v=20261231a">
+</head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-head"><div class="wrap">
+<div class="head-top">
+<a class="brand" href="home.html"><img src="assets/icons/icon-104.png" alt=""><span><b>Quilter&rsquo;s Guild</b><span>of Parker County</span></span></a>
+<nav class="head-actions" aria-label="Home and account">
+<a class="homelink" href="home.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"></path></svg>Home</a>
+<span class="whoami"><span class="avatar sm" id="avatar" aria-hidden="true"></span><span class="who"><b id="who-name">&nbsp;</b><small id="who-role"></small></span></span>
+<button type="button" class="pill out" id="out">Sign out</button>
+</nav></div></div></header>
+<main id="main">
+<section class="banner hst" aria-labelledby="pg-title"><div class="banner-in" style="padding:32px 24px 40px"><div class="greet-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:24px 28px;min-height:0"><span class="eyebrow">Coordinator</span><h1 id="pg-title" style="margin:0">Beginner&rsquo;s Piecing Class</h1><p class="stat-line">Tools for the Beginner Class Coordinator, Administrators and Superuser.</p></div></div></section>
+<div class="mwrap">
+<p class="msg hidden" id="status" role="status" style="margin:0"></p>
+<div class="ptools" id="v-home">
+<a class="acard" href="#registrations"><img width="44" height="44" src="assets/tiles/beginners-class-manager.svg" alt=""><span class="tx"><b>Registrations <span class="cbadge hidden" id="badge"></span></b><span>Accept, waitlist, add or remove people</span></span></a>
+<a class="acard" href="#roster"><img width="44" height="44" src="assets/tiles/membership.svg" alt=""><span class="tx"><b>Class Roster</b><span>View, download or print the class and waitlist</span></span></a>
+<a class="acard" href="#new"><img width="44" height="44" src="assets/tiles/whats-new-class.svg" alt=""><span class="tx"><b>Start a new class</b><span>Save this class to the library and begin the next one</span></span></a>
+<a class="acard" href="#details"><img width="44" height="44" src="assets/tiles/about.svg" alt=""><span class="tx"><b>Class Details</b><span>Time, place, class size and waitlist size</span></span></a>
+<a class="acard" href="#calendar"><img width="44" height="44" src="assets/tiles/manage-events.svg" alt=""><span class="tx"><b>Class Calendar</b><span>Add each class date and its topic</span></span></a>
+<a class="acard" href="#materials"><img width="44" height="44" src="assets/tiles/library-reference.svg" alt=""><span class="tx"><b>Class Materials</b><span>Add supply lists, patterns, instructions and photographs</span></span></a>
+<a class="acard" href="class-history.html"><img width="44" height="44" src="assets/tiles/library.svg" alt=""><span class="tx"><b>Past Classes</b><span>The history kept in the Reference Library</span></span></a>
+<a class="acard" href="beginners-class.html"><img width="44" height="44" src="assets/tiles/beginners-class.svg" alt=""><span class="tx"><b>See the class page</b><span>Check how the page looks after your changes</span></span></a>
+</div>
+<a class="backlink hidden" id="v-back" href="#">&larr; Back to the coordinator page</a>
+
+<section class="pcard view hidden" id="v-registrations"><div class="ph"><h2>Registrations</h2><span class="sub" id="reg-sum"></span></div><div class="stack" id="regs"></div>
+<div class="acts"><button type="button" class="ob" id="ad-open">Add a person</button></div><p class="muted hidden" id="ad-note"></p>
+<form id="addp" class="stack hidden" novalidate><div class="grid2"><div class="f"><label for="ad-nm">Name</label><input class="field" id="ad-nm" maxlength="120" autocomplete="off"></div><div class="f"><label for="ad-ph">Phone number</label><input class="field" id="ad-ph" maxlength="40" autocomplete="off"></div><div class="f"><label for="ad-em">Email address</label><input class="field" id="ad-em" type="email" maxlength="200" autocomplete="off"></div></div><div class="saverow"><button class="btn-save">Add</button></div></form></section>
+
+<section class="pcard view hidden" id="v-roster"><div class="ph"><h2>Class Roster</h2><div class="acts"><button type="button" class="ob fill" id="ros-dl">Download</button><button type="button" class="ob" id="ros-pr">Print</button></div></div><div id="roster"></div></section>
+
+<section class="pcard view hidden" id="v-new"><h2>Start a new class</h2><p>This saves the current class to the Reference Library, then clears the student list and the class dates. Supply lists, patterns, instructions and photographs stay for the next class.</p><p class="muted">The library keeps student names, teachers, dates, topics and materials, but no phone numbers or email addresses. Students keep their access until 30 days after their last class date. Anyone still waiting or on the waitlist is removed.</p>
+<form id="newf" class="stack" novalidate><div class="f"><label for="n-teach">Teacher(s) for the class just finished</label><input class="field" id="n-teach" maxlength="300" autocomplete="off"></div><div class="saverow"><button class="btn-save">Start a new class</button></div></form></section>
+
+<section class="pcard view hidden" id="v-details"><h2>Class Details</h2><form id="det" class="stack">
+<div class="f"><label for="d-desc">Short description</label><input class="field" id="d-desc" maxlength="500"></div>
+<div class="grid2"><div class="f"><label for="d-time">Time</label><input class="field" id="d-time" maxlength="100"></div><div class="f"><label for="d-loc">Location</label><input class="field" id="d-loc" maxlength="200"></div>
+<div class="f"><label for="d-size">Class size</label><input class="field" id="d-size" type="number" min="1" max="500" required></div><div class="f"><label for="d-wsize">Waitlist size</label><input class="field" id="d-wsize" type="number" min="0" max="500" required></div></div>
+<div class="saverow"><button class="btn-save">Save</button></div></form></section>
+
+<section class="pcard view hidden" id="v-calendar"><h2>Class Calendar</h2><form id="addc" class="stack" novalidate><div class="grid2">
+<div class="f"><label for="k-date">Date</label><input class="field" id="k-date" type="date"></div><div class="f"><label for="k-topic">Topic for that day</label><input class="field" id="k-topic" maxlength="200" autocomplete="off"></div></div>
+<div class="saverow"><button class="btn-save" id="k-go">Add date</button><button type="button" class="link-btn hidden" id="k-cancel">Cancel change</button></div></form><div class="stack" id="klist"></div></section>
+
+<section class="pcard view hidden" id="v-materials"><h2>Class Materials</h2><form id="addm" class="stack" novalidate><div class="grid2">
+<div class="f"><label for="m-kind">Kind</label><select class="field" id="m-kind"><option>Supplies</option><option>Pattern</option><option>Instructions</option><option>Photograph</option></select></div>
+<div class="f"><label for="m-name">Name</label><input class="field" id="m-name" maxlength="160" autocomplete="off"></div>
+<div class="f"><label for="m-file">File (PDF, JPG or PNG, up to 20 MB)</label><input class="field" id="m-file" type="file" accept=".pdf,.jpg,.jpeg,.png"></div></div>
+<div class="saverow"><button class="btn-save" id="m-go">Add</button></div></form><div class="stack" id="mlist"></div></section>
+</div>
+</main>
+<footer class="site-foot"><div class="wrap">
+<div><b>Quilter&rsquo;s Guild of Parker County</b>
+<span>[Mailing address] &middot; [City], TX [ZIP]</span><br>
+<a href="privacy.html">Privacy Notice</a></div>
+<span style="align-self:flex-end">&copy; 2026 Quilter&rsquo;s Guild of Parker County</span>
+</div></footer>
+<script src="assets/js/supabase-js-2.119.0.js"></script>
+<script src="assets/js/config.js?v=20261118f"></script>
+<script src="assets/js/auth.js?v=20261210a"></script>
+<script src="assets/js/tilebar.js?v=20261231a"></script>
+<script src="assets/js/beginners.js?v=20261231a"></script>
+<script src="assets/js/shell.js?v=20261210a"></script>
+<script src="assets/js/beginners-manage.js?v=20261231a"></script>
+</body></html>

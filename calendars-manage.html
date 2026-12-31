@@ -108,7 +108,7 @@ QGPCShell.start({need:function(c){return c.isAdmin;}},function(ctx){
       var li=el('li',c.active?'':'offc'),sw=el('span','sw',c.name.slice(0,12));sw.style.background=c.color;li.appendChild(sw);
       var tx=el('span','tx'),role=roles.filter(function(x){return x.role_key===c.editor_role;})[0];
       tx.appendChild(el('b',null,c.name));
-      tx.appendChild(el('small',null,(c.kind==='derived'?'Made automatically from Program Planning':'Typed in on its own page')+' · '+VL[c.visibility]+(c.kind==='manual'?' · Events added by: the President, Vice President, Administrators, Superuser'+(role?' and the '+role.label:''):'')));
+      tx.appendChild(el('small',null,(c.slug==='beginners-class'?'Made automatically from the Beginner\u2019s Class calendar \u00B7 Accepted students, the coordinator and Administrators':(c.kind==='derived'?'Made automatically from Program Planning':'Typed in on its own page')+' · '+VL[c.visibility])+(c.kind==='manual'?' · Events added by: the President, Vice President, Administrators, Superuser'+(role?' and the '+role.label:''):'')));
       li.appendChild(tx);
       var bt=el('span','bt');
       if(c.kind==='manual'){var a=el('a','nbtn','Add or change events');a.href='calendar-manage.html?cal='+encodeURIComponent(c.slug);a.setAttribute('aria-label','Add or change events on the '+c.name+' calendar');bt.appendChild(a);}

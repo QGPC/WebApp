@@ -36,6 +36,7 @@ ul.notices h3{margin:0 0 4px;font-size:var(--fs-lg)}ul.notices p{margin:0;white-
 </div>
 <nav aria-label="Guild areas"><ul class="tiles">
 <li><a class="tile" href="programs.html"><img src="assets/tiles/programs.svg" alt="" width="34" height="34"><span class="lab">Programs &amp; Workshops</span><span class="tip" role="tooltip">Get details about our programs and workshops planned for each month.</span></a></li>
+<li><a class="tile" href="beginners-class.html"><img src="assets/tiles/beginners-class.svg" alt="" width="34" height="34"><span class="lab">Beginner&rsquo;s Piecing Class</span><span class="tip" role="tooltip">Sign up for the class and see the class dates.</span></a></li>
 <li><a class="tile" href="comfort-quilts.html"><img src="assets/tiles/comfort-quilts.svg" alt="" width="34" height="34"><span class="lab">Comfort Quilts</span><span class="tip" role="tooltip">Our outreach program. Learn about the organizations we support and the quilts we give.</span></a></li>
 <li><a class="tile" href="stars-and-stitches.html"><img src="assets/tiles/stars-and-stitches.svg" alt="" width="34" height="34"><span class="lab">Stars and Stitches</span><span class="tip" role="tooltip">Our Stars and Stitches outreach program. See what is needed and the organizations we support.</span></a></li>
 <li><a class="tile" href="bees.html"><img src="assets/tiles/bees.svg" alt="" width="34" height="34"><span class="lab">Bees</span><span class="tip" role="tooltip">Small groups that meet to sew together. Find one to join.</span></a></li>
@@ -54,7 +55,21 @@ ul.notices h3{margin:0 0 4px;font-size:var(--fs-lg)}ul.notices p{margin:0;white-
 <a class="signin-btn" href="join.html"><img src="assets/icons/btn-join.svg" width="42" height="42" alt=""><span class="lbl">Join the Guild</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E87446" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
 <button type="button" class="signin-btn" id="open-signin" aria-expanded="false" aria-controls="signin-card"><img src="assets/icons/btn-signin.svg" width="42" height="42" alt=""><span class="lbl" id="signin-lbl">Member sign in</span>
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0157AE" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="signin-chev" d="M6 9l6 6 6-6"></path></svg></button>
+<button type="button" class="signin-btn" id="open-class" aria-expanded="false" aria-controls="class-card" style="white-space:normal;text-align:left;flex-basis:290px"><img src="assets/icons/btn-class.svg" width="42" height="42" alt=""><span class="lbl" id="class-lbl">Beginner&rsquo;s Piecing Class<br>sign in</span>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0157AE" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="class-chev" d="M6 9l6 6 6-6"></path></svg></button>
 </div></div>
+<form id="class-card" class="signin-card hidden" aria-labelledby="class-title" novalidate>
+<h2 id="class-title">Class sign in</h2>
+<p id="class-note" class="msg hidden" role="status"></p>
+<div class="fld"><label for="class-email">Email</label>
+<input class="field" id="class-email" type="email" autocomplete="username" placeholder="you@example.com"></div>
+<div class="fld" id="class-pw-row"><div class="lblrow"><label for="class-pw">Class password</label><button class="link-btn" id="class-forgot" type="button">Forgot password?</button></div>
+<input class="field" id="class-pw" type="password" autocomplete="current-password">
+<label class="check"><input type="checkbox" id="class-show"> Show password</label></div>
+<button class="btn primary" id="class-go" type="submit">Sign in</button>
+<p class="muted" style="margin:0">For people accepted into the class. Guild members, use Member sign in.</p>
+<button class="link-btn" id="class-close" type="button">Close</button>
+</form>
 <form id="signin-card" class="signin-card hidden" aria-labelledby="sign-title" novalidate>
 <h2 id="sign-title">Member sign in</h2>
 <p id="note" class="msg hidden" role="status"></p>
@@ -92,6 +107,55 @@ ul.notices h3{margin:0 0 4px;font-size:var(--fs-lg)}ul.notices p{margin:0;white-
 <script src="assets/js/auth.js?v=20261210a"></script>
 <script>Promise.resolve(QGPC.sb.rpc('auction_page_open')).then(function(r){if(r.data===true)document.getElementById('auc-tile').style.display='';},function(){});</script>
 <script src="assets/js/special-notices.js?v=20261118f"></script>
+<script src="assets/js/beginners.js?v=20261231a"></script>
+<script>
+// Sign-in for class students who are not using a member sign-in. A signed-in member does not see it.
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var card=$('class-card'),btn=$('open-class'),mode='signin',inClass=false;
+  function note(t,cls){var n=$('class-note');n.textContent=t;n.className='msg '+(cls||'')+(t?'':' hidden');}
+  function show(m){
+    mode=m;$('class-pw-row').classList.toggle('hidden',m!=='signin');
+    $('class-title').textContent=m==='signin'?'Class sign in':'Reset your class password';
+    $('class-go').textContent=m==='signin'?'Sign in':'Email me a link';
+    note(m==='reset'?'Enter the email address you signed up with and we will send you a link.':'');
+    if(m==='signin')$('class-pw-row').querySelector('#class-forgot').textContent='Forgot password?';
+    else $('class-go').insertAdjacentElement('afterend',$('class-back'));
+    $('class-back').classList.toggle('hidden',m==='signin');
+  }
+  var back=QGPCClass.btn('Back to sign in','link-btn hidden',function(){show('signin');});back.id='class-back';$('class-go').insertAdjacentElement('afterend',back);
+  function setOpen(o){
+    card.classList.toggle('hidden',!o);btn.setAttribute('aria-expanded',o?'true':'false');
+    $('class-chev').setAttribute('d',o?'M6 15l6-6 6 6':'M6 9l6 6 6-6');
+    if(o){if(window.QGPCCloseMember)QGPCCloseMember();show('signin');$('class-pw').value='';$('class-go').disabled=false;$('class-email').focus();}
+  }
+  window.QGPCCloseClass=function(){if(!card.classList.contains('hidden'))setOpen(false);};
+  btn.addEventListener('click',function(){if(inClass){location.href='beginners-class.html';return;}setOpen(card.classList.contains('hidden'));});
+  $('class-close').onclick=function(){setOpen(false);btn.focus();};
+  $('class-forgot').onclick=function(){show('reset');};
+  $('class-show').onchange=function(){$('class-pw').type=this.checked?'text':'password';};
+  card.addEventListener('submit',function(e){
+    e.preventDefault();var em=$('class-email').value.trim();
+    if(!em){note('Please enter your email address.','err');return;}
+    if(mode==='signin'&&!$('class-pw').value){note('Please enter your password.','err');return;}
+    $('class-go').disabled=true;
+    if(mode==='reset'){
+      QGPCClass.safe(QGPC.sb.functions.invoke('class-password-link',{body:{email:em}})).then(function(){
+        $('class-go').disabled=false;note('If that email belongs to an accepted class student, a link is on its way. It can take a few minutes. Please check your spam folder too.','ok');});
+      return;
+    }
+    QGPCClass.safe(QGPC.sb.rpc('class_student_signin',{p_email:em,p_password:$('class-pw').value})).then(function(r){
+      if(r.data&&r.data.ok){QGPCClass.token(r.data.token);location.href='beginners-class.html';return;}
+      $('class-go').disabled=false;
+      note(r.data&&r.data.wait?'Too many tries. Please wait 15 minutes and try again.':r.error?'Something went wrong. Please try again.':'That email and password did not match.','err');
+    });
+  });
+  QGPC.session().then(function(s){
+    if(s){setOpen(false);btn.style.display='none';return;}
+    QGPCClass.student().then(function(st){if(!st)return;setOpen(false);inClass=true;$('class-lbl').textContent='My class';btn.removeAttribute('aria-controls');btn.removeAttribute('aria-expanded');});
+  });
+})();
+</script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)};
@@ -106,7 +170,7 @@ ul.notices h3{margin:0 0 4px;font-size:var(--fs-lg)}ul.notices p{margin:0;white-
     note(m==='reset'?'First time here, or forgot your password? Enter your email address and we will send you a link to set your password.':'');
   }
   function setOpen(o){
-    card.classList.toggle('hidden',!o); btn.setAttribute('aria-expanded',o?'true':'false');
+    card.classList.toggle('hidden',!o); if(o&&window.QGPCCloseClass)QGPCCloseClass(); btn.setAttribute('aria-expanded',o?'true':'false');
     $('signin-chev').setAttribute('d',o?'M6 15l6-6 6 6':'M6 9l6 6 6-6');
     if(o){show('signin');$('password').value='';$('show-pw').checked=false;$('password').type='password';$('email').focus();}
   }
@@ -135,6 +199,7 @@ ul.notices h3{margin:0 0 4px;font-size:var(--fs-lg)}ul.notices p{margin:0;white-
     }
   });
   QGPC.session().then(function(s){if(s){btn.dataset.in='1';$('signin-lbl').textContent='Go to my member home';btn.removeAttribute('aria-controls');btn.removeAttribute('aria-expanded');setOpen(false);}});
+  window.QGPCCloseMember=function(){if(!card.classList.contains('hidden'))setOpen(false);};
 })();
 </script>
 <script>
@@ -192,11 +257,12 @@ QGPC.sb.from('welcome_message').select('message').limit(1).then(function(r){
   }
   $('ev-prev').addEventListener('click',function(){if(idx>0){idx--;draw();}});
   $('ev-next').addEventListener('click',function(){if(idx<months.length-1){idx++;draw();}});
-  Promise.all([QGPC.sb.from('calendars').select('*').eq('visibility','public'),QGPC.sb.from('events').select('*').order('starts_on').order('time_text')]).then(function(r){
+  Promise.all([QGPC.sb.from('calendars').select('*').eq('visibility','public'),QGPC.sb.from('events').select('*').order('starts_on').order('time_text'),QGPCClass.calendarEvents()]).then(function(r){
     $('ev-load').classList.add('hidden');
     if(r[0].error||r[1].error){$('ev-none').textContent='Events could not be loaded right now.';$('ev-none').classList.remove('hidden');$('ev-prev').disabled=true;$('ev-next').disabled=true;return;}
     (r[0].data||[]).forEach(function(c){cals[c.id]=c;});
     evs=(r[1].data||[]).filter(function(e){return cals[e.calendar_id];});
+    if(r[2]){cals[r[2].calendar.id]=r[2].calendar;evs=evs.filter(function(e){return e.calendar_id!==r[2].calendar.id;}).concat(r[2].events).sort(function(a,b){return a.starts_on<b.starts_on?-1:a.starts_on>b.starts_on?1:0;});}
     var set={};set[cur]=1;evs.forEach(function(e){set[e.starts_on.slice(0,7)]=1;});
     months=Object.keys(set).sort();idx=months.indexOf(cur);draw();
   });

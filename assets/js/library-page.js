@@ -91,6 +91,13 @@
       var o=el('option',null,'All years');o.value='';sel.appendChild(o);yrs.forEach(function(y){var p=el('option',null,String(y));p.value=y;sel.appendChild(p);});sel.value=fyear;
       sel.onchange=function(){fyear=sel.value;category(id);};lb.appendChild(sel);bar.appendChild(lb);}
     box.appendChild(bar);
+    // past Beginner's Piecing classes, for members
+    if(/^events$/i.test(c.name))QGPC.me().then(function(me){
+      if(!me.member||!bar.parentNode)return;
+      var a=link('','class-history.html','acard');a.id='past-classes';var im=el('img');im.src='assets/tiles/beginners-class.svg';im.alt='';im.width=44;im.height=44;a.appendChild(im);
+      var tx=el('span','tx');tx.appendChild(el('b',null,'Beginner\u2019s Piecing Classes'));tx.appendChild(el('span',null,'Past classes: students, teachers, dates and materials'));a.appendChild(tx);
+      if(!document.getElementById('past-classes'))box.insertBefore(a,bar);
+    });
     var tb=el('div','seg');tb.setAttribute('role','group');tb.setAttribute('aria-label','Type');
     [{id:0,name:'All'}].concat(types).forEach(function(t){var b=btn(t.name,'nbtn'+(ftype===t.id?' solid':''),function(){ftype=t.id;category(id);});b.setAttribute('aria-pressed',ftype===t.id);tb.appendChild(b);});
     box.appendChild(tb);
