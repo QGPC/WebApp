@@ -58,14 +58,25 @@ window.QGPCTiles=(function(){
       this.firstChild.nodeValue=o?'Less ':'More ';
     });
   }
+  // The class tile: only when the coordinator has it on and there is room, or for someone signed up.
+  var classOn=false,CLASS='beginners-class';
+  function classCheck(){
+    var sb=QGPC.sb,t=null;
+    try{t=localStorage.getItem('qgpc_class_token');}catch(e){}
+    var rpc=function(n,a){return Promise.resolve(sb.rpc(n,a)).then(function(r){return (r&&r.data)||{};},function(){return {};});};
+    return Promise.all([rpc('class_tile'),t?rpc('class_student',{p_token:t}):Promise.resolve({}),QGPC.session()]).then(function(r){
+      classOn=!!(r[0].tile||(!r[2]&&r[1].ok));return classOn;
+    }).catch(function(){return false;});
+  }
+  function withClass(list){return classOn?list:list.filter(function(t){return t.i!==CLASS;});}
   // The Auctions tile shows once the Auction Chair opens the page (always for those who manage the auction).
   function member(who,auctionOpen){
-    if(auctionOpen||who.isAdmin||who.has('auction_chair'))return MEMBER;
-    return MEMBER.filter(function(t){return t.l!=='Auctions';});
+    if(auctionOpen||who.isAdmin||who.has('auction_chair'))return withClass(MEMBER);
+    return withClass(MEMBER).filter(function(t){return t.l!=='Auctions';});
   }
   // Tiles for visitors and inactive members; Auctions is added while the Auction Chair has the page open.
   function visitor(auctionOpen){
-    return auctionOpen?PUBLIC.concat([{l:'Auctions',i:'auctions',href:'auctions.html'}]):PUBLIC;
+    var list=withClass(PUBLIC);return auctionOpen?list.concat([{l:'Auctions',i:'auctions',href:'auctions.html'}]):list;
   }
   // The job tiles for this person. who = what QGPC.acting() returns.
   function jobs(who,full,aucRoles){
@@ -111,7 +122,7 @@ window.QGPCTiles=(function(){
       if(roleYear){sa.badgeLabel=sa.badge?sa.badgeLabel+', and board roles need confirming':'board roles need confirming';sa.badge=sa.badge||'!';}
     });
   }
-  return {PUBLIC:PUBLIC,PER_BAR:PER_BAR,show:show,wireMore:wireMore,member:member,visitor:visitor,jobs:jobs,badges:badges};
+  return {PUBLIC:PUBLIC,PER_BAR:PER_BAR,show:show,wireMore:wireMore,member:member,visitor:visitor,jobs:jobs,badges:badges,classCheck:classCheck};
 })();
 
 // The tile bar for pages other than Home (the same tiles, order, role rules, pills and badges).
@@ -170,13 +181,13 @@ window.QGPCTiles=(function(){
     }));
   }
   function showPublic(){
-    var go=function(r){show(tiles.visitor(!!(r&&r.data===true)));};
+    var go=function(r){tiles.classCheck().then(function(){show(tiles.visitor(!!(r&&r.data===true)));});};
     Promise.resolve(sb.rpc('auction_page_open')).then(go,function(){go();});
   }
   QGPC.me().then(function(me){
     var m=me.member;
     if(!m){showPublic();return;}
-    return Promise.all([Promise.resolve(sb.rpc('auction_my_roles')).catch(function(){return {};}),Promise.resolve(sb.rpc('auction_page_open')).catch(function(){return {};}),Promise.resolve(sb.rpc('auction_on_committee')).catch(function(){return {};})]).then(function(two){
+    return Promise.all([Promise.resolve(sb.rpc('auction_my_roles')).catch(function(){return {};}),Promise.resolve(sb.rpc('auction_page_open')).catch(function(){return {};}),Promise.resolve(sb.rpc('auction_on_committee')).catch(function(){return {};}),tiles.classCheck()]).then(function(two){
       var aucRoles=((two[0]&&two[0].data)||[]).slice();if(two[2]&&two[2].data===true)aucRoles.push('committee');
       var who=QGPC.acting(me.held);
       var full=who.isAdmin||m.status==='active'||m.status==='grace';   // Inactive members are treated like visitors
@@ -187,5 +198,5 @@ window.QGPCTiles=(function(){
         show(jobs.concat(member),who.isAdmin?jobs.length:tiles.PER_BAR);
       });
     });
-  }).catch(function(){show(tiles.PUBLIC);});
+  }).catch(function(){show(tiles.visitor(false));});
 })();

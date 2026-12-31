@@ -12,7 +12,7 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('beginner_class_coordi
   var VIEWS=['registrations','roster','new','details','calendar','materials'];
   function route(){
     var v=location.hash.slice(1);if(VIEWS.indexOf(v)<0)v='';
-    $('v-home').classList.toggle('hidden',!!v);$('v-back').classList.toggle('hidden',!v);
+    $('v-home').classList.toggle('hidden',!!v);$('tilecard').classList.toggle('hidden',!!v);$('v-back').classList.toggle('hidden',!v);
     VIEWS.forEach(function(k){$('v-'+k).classList.toggle('hidden',k!==v);});
     say('');window.scrollTo(0,0);
   }
@@ -25,12 +25,28 @@ QGPCShell.start({need:function(c){return c.isAdmin||c.has('beginner_class_coordi
       safe(sb.from('class_info').select('*').limit(1))]).then(function(r){
       if(r.some(function(x){return x.error;})){say('Some of the class information could not be loaded. Please reload the page.',true);return;}
       people=r[0].data||[];days=r[1].data||[];mats=r[2].data||[];info=(r[3].data||[])[0]||{};
-      drawPeople();drawDays();drawMats();
+      drawPeople();drawDays();drawMats();drawTile();
       if(!loaded){loaded=true;$('d-desc').value=info.description||'';$('d-time').value=info.time_text||'';$('d-loc').value=info.location||'';$('d-size').value=info.class_size;$('d-wsize').value=info.waitlist_size;}
     });
   }
   function count(s){return people.filter(function(p){return p.status===s;}).length;}
   function over(){return days.length&&days[days.length-1].class_on<K.today();}
+
+  // ---- the class tile switch ----
+  function drawTile(){
+    var on=!!info.show_tile,full=count('accepted')+count('pending')>=info.class_size&&count('waitlist')>=info.waitlist_size;
+    $('tl-note').textContent=!on?'Turned off. Only people already signed up see it.':
+      over()?'Turned on, but the last class date has passed, so only people signed up see it.':
+      full?'Turned on, but the class and waitlist are full, so only people signed up see it.':'Turned on. Everyone sees it.';
+    var b=$('tl-btn');b.disabled=false;b.textContent=on?'Turn the tile off':'Show the tile';b.className='ob'+(on?'':' fill');
+  }
+  $('tl-btn').onclick=function(){
+    var on=!info.show_tile;this.disabled=true;
+    safe(sb.from('class_info').update({show_tile:on}).eq('id',1).select('id')).then(function(r){
+      if(r.error||!(r.data||[]).length){$('tl-btn').disabled=false;say('That did not save. Please try again.',true);return;}
+      load().then(function(){say(on?'The class tile is turned on.':'The class tile is turned off.');});
+    });
+  };
 
   // ---- registrations ----
   function sendEmail(p){

@@ -149,7 +149,7 @@ ul.evl h3{margin:0;font-size:var(--fs-lg)}ul.evl .sub{font-size:var(--fs-md);col
 <script src="assets/js/config.js?v=20261118f"></script>
 <script src="assets/js/auth.js?v=20261210a"></script>
 <script src="assets/js/newbadge.js?v=20261118f"></script>
-<script src="assets/js/tilebar.js?v=20261231a"></script>
+<script src="assets/js/tilebar.js?v=20261231b"></script>
 <script src="assets/js/beginners.js?v=20261231a"></script>
 <script src="assets/js/special-notices.js?v=20261118f"></script>
 <script src="assets/js/board-todos.js?v=20261231a"></script>
@@ -204,10 +204,11 @@ ul.evl h3{margin:0;font-size:var(--fs-lg)}ul.evl .sub{font-size:var(--fs-md);col
       QGPC.sb.rpc('my_renewal_status'),
       QGPC.sb.rpc('auction_my_roles'),
       QGPC.sb.rpc('auction_page_open'),
-      Promise.resolve(QGPC.sb.rpc('auction_on_committee')).catch(function(){return {};})
+      Promise.resolve(QGPC.sb.rpc('auction_on_committee')).catch(function(){return {};}),
+      tiles.classCheck()
     ]).then(function(res){
       var me=res[0],m=me.member;
-      if(!m){fail('You are signed in, but no membership record is linked to this account yet. Please contact the Membership Chair.');tiles.show(tiles.PUBLIC);return;}
+      if(!m){fail('You are signed in, but no membership record is linked to this account yet. Please contact the Membership Chair.');tiles.show(tiles.visitor(false));return;}
       var labels={};
       (res[1].data||[]).forEach(function(x){labels[x.role_key]=x.label;});
       var rs=res[2]&&res[2].data;var showRenew=!!(rs&&rs.has_member&&rs.open&&!rs.already);

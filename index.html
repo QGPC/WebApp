@@ -36,7 +36,7 @@ ul.notices h3{margin:0 0 4px;font-size:var(--fs-lg)}ul.notices p{margin:0;white-
 </div>
 <nav aria-label="Guild areas"><ul class="tiles">
 <li><a class="tile" href="programs.html"><img src="assets/tiles/programs.svg" alt="" width="34" height="34"><span class="lab">Programs &amp; Workshops</span><span class="tip" role="tooltip">Get details about our programs and workshops planned for each month.</span></a></li>
-<li><a class="tile" href="beginners-class.html"><img src="assets/tiles/beginners-class.svg" alt="" width="34" height="34"><span class="lab">Beginner&rsquo;s Piecing Class</span><span class="tip" role="tooltip">Sign up for the class and see the class dates.</span></a></li>
+<li id="class-tile" style="display:none"><a class="tile" href="beginners-class.html"><img src="assets/tiles/beginners-class.svg" alt="" width="34" height="34"><span class="lab">Beginner&rsquo;s Piecing Class</span><span class="tip" role="tooltip">Sign up for the class and see the class dates.</span></a></li>
 <li><a class="tile" href="comfort-quilts.html"><img src="assets/tiles/comfort-quilts.svg" alt="" width="34" height="34"><span class="lab">Comfort Quilts</span><span class="tip" role="tooltip">Our outreach program. Learn about the organizations we support and the quilts we give.</span></a></li>
 <li><a class="tile" href="stars-and-stitches.html"><img src="assets/tiles/stars-and-stitches.svg" alt="" width="34" height="34"><span class="lab">Stars and Stitches</span><span class="tip" role="tooltip">Our Stars and Stitches outreach program. See what is needed and the organizations we support.</span></a></li>
 <li><a class="tile" href="bees.html"><img src="assets/tiles/bees.svg" alt="" width="34" height="34"><span class="lab">Bees</span><span class="tip" role="tooltip">Small groups that meet to sew together. Find one to join.</span></a></li>
@@ -55,7 +55,7 @@ ul.notices h3{margin:0 0 4px;font-size:var(--fs-lg)}ul.notices p{margin:0;white-
 <a class="signin-btn" href="join.html"><img src="assets/icons/btn-join.svg" width="42" height="42" alt=""><span class="lbl">Join the Guild</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E87446" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
 <button type="button" class="signin-btn" id="open-signin" aria-expanded="false" aria-controls="signin-card"><img src="assets/icons/btn-signin.svg" width="42" height="42" alt=""><span class="lbl" id="signin-lbl">Member sign in</span>
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0157AE" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="signin-chev" d="M6 9l6 6 6-6"></path></svg></button>
-<button type="button" class="signin-btn" id="open-class" aria-expanded="false" aria-controls="class-card" style="white-space:normal;text-align:left;flex-basis:290px"><img src="assets/icons/btn-class.svg" width="42" height="42" alt=""><span class="lbl" id="class-lbl">Beginner&rsquo;s Piecing Class<br>sign in</span>
+<button type="button" class="signin-btn" id="open-class" aria-expanded="false" aria-controls="class-card" style="display:none;white-space:normal;text-align:left;flex-basis:290px"><img src="assets/icons/btn-class.svg" width="42" height="42" alt=""><span class="lbl" id="class-lbl">Beginner&rsquo;s Piecing Class<br>sign in</span>
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0157AE" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="class-chev" d="M6 9l6 6 6-6"></path></svg></button>
 </div></div>
 <form id="class-card" class="signin-card hidden" aria-labelledby="class-title" novalidate>
@@ -150,9 +150,15 @@ ul.notices h3{margin:0 0 4px;font-size:var(--fs-lg)}ul.notices p{margin:0;white-
       note(r.data&&r.data.wait?'Too many tries. Please wait 15 minutes and try again.':r.error?'Something went wrong. Please try again.':'That email and password did not match.','err');
     });
   });
-  QGPC.session().then(function(s){
-    if(s){setOpen(false);btn.style.display='none';return;}
-    QGPCClass.student().then(function(st){if(!st)return;setOpen(false);inClass=true;$('class-lbl').textContent='My class';btn.removeAttribute('aria-controls');btn.removeAttribute('aria-expanded');});
+  // The tile and this button show only when they are any use (see class_tile in the database).
+  Promise.all([QGPCClass.safe(QGPC.sb.rpc('class_tile')),QGPC.session()]).then(function(r){
+    var d=r[0].data||{},s=r[1];
+    if(d.tile)$('class-tile').style.display='';
+    if(s)return;
+    QGPCClass.student().then(function(st){
+      if(st){inClass=true;$('class-tile').style.display='';$('class-lbl').textContent='My class';btn.removeAttribute('aria-controls');btn.removeAttribute('aria-expanded');}
+      if(st||d.signin)btn.style.display='';
+    });
   });
 })();
 </script>

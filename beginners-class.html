@@ -35,6 +35,7 @@
 <section class="pcard" aria-labelledby="cal-h"><div class="chead"><h2 id="cal-h">Class calendar</h2><div class="evstep"><button type="button" class="evb" id="cm-prev" aria-label="Previous month">&lsaquo;</button><span class="evlab" id="cm-lab" aria-live="polite"></span><button type="button" class="evb" id="cm-next" aria-label="Next month">&rsaquo;</button></div></div>
 <div class="days" id="cal"></div></section>
 <section class="pcard" id="signup" aria-labelledby="su-h"><div><h2 id="su-h">Sign up for the class</h2><span class="sub" id="su-sub">You do not need to be a Guild member.</span></div>
+<p class="msg err hidden" id="su-wait" style="margin:0"><span class="chip rust">Waitlist</span> The class is full. You are signing up for a place on the waitlist, not in the class.</p>
 <form id="su" novalidate><div class="grid2">
 <div class="f"><label for="nm">Name</label><input class="field" id="nm" autocomplete="name" maxlength="120"></div>
 <div class="f"><label for="phn">Phone number</label><input class="field" id="phn" type="tel" autocomplete="tel" maxlength="40"></div>
@@ -58,7 +59,7 @@
 <script src="assets/js/supabase-js-2.119.0.js"></script>
 <script src="assets/js/config.js?v=20261118f"></script>
 <script src="assets/js/auth.js?v=20261210a"></script>
-<script src="assets/js/tilebar.js?v=20261231a"></script>
+<script src="assets/js/tilebar.js?v=20261231b"></script>
 <script src="assets/js/beginners.js?v=20261231a"></script>
 <script>
 (function(){
@@ -91,9 +92,9 @@
       var d=el('div');d.appendChild(el('small',null,p[0]));d.appendChild(document.createTextNode(p[1]));f.appendChild(d);});
     calendar();
     var enrolled=who&&who.status,open=!!stu||!!(who&&who.open),st=info.state;
-    $('signup').classList.toggle('hidden',!!enrolled||!!stu||done);
-    $('su-h').textContent=st==='over'?'This class has finished':st==='full'?'The class and waitlist are full':st==='waitlist'?'Join the waitlist':'Sign up for the class';
-    $('su').classList.toggle('hidden',st==='over'||st==='full');
+    $('signup').classList.toggle('hidden',!!enrolled||!!stu||done||st==='over'||st==='full');
+    $('su-wait').classList.toggle('hidden',st!=='waitlist');
+    $('su-h').textContent=st==='waitlist'?'Sign up for the waitlist':'Sign up for the class';
     $('su-go').textContent=st==='waitlist'?'Join the waitlist':'Sign up';
     if(who&&who.member)$('su-sub').textContent='Your information is filled in from your member record.';
     if(enrolled==='accepted')say('You are registered. Your materials are below, and the class dates are on your events card.');
